@@ -1,0 +1,36 @@
+import { type AddAccount } from '../../../domain/usecases/add-account'
+import { badRequest, ok, serverError } from '../../helpers/http/http-helper'
+import { type Controller, type HttpRequest, type HttpResponse } from '../../protocols'
+import { AsyncValidation } from '../../protocols/async-validation'
+import { type Validation } from '../../protocols/validation'
+
+export class SignUpController implements Controller {
+  constructor (
+    private readonly addAccount: AddAccount,
+    private readonly validation: Validation,
+    private readonly asyncValidation: AsyncValidation
+  ) {
+  }
+
+  async handle (httpRequest: HttpRequest): Promise<HttpResponse> {
+    try {
+      const validationError = this.validation.validate(httpRequest.body)
+      if (validationError) {
+        return badRequest(validationError)
+      }
+      const asyncValidationError = await this.asyncValidation.validate(httpRequest.body)
+      if (asyncValidationError) {
+        return badRequest(asyncValidationError)
+      }
+      const { name, email, password } = httpRequest.body
+      const account = await this.addAccount.add({
+        name,
+        email,
+        password
+      })
+      return ok(account)
+    } catch (error) {
+      return serverError(error)
+    }
+  }
+}
