@@ -8,13 +8,12 @@ export class UploadedFileMongoRepository implements AddUploadedFileRepository {
     const uploadCollection = await MongoHelper.getCollection('uploads')
     const result = await uploadCollection.insertOne(fileData)
     const id = result.insertedId
-
-    console.log(result)
-    console.log(id)
-
+    
     const upload = await uploadCollection.findOne({
       _id: id
     })
+
+    console.log(upload)
 
     return MongoHelper.map(upload)
   }
