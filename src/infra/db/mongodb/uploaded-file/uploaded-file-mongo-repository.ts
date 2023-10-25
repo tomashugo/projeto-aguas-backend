@@ -14,8 +14,6 @@ export class UploadedFileMongoRepository implements AddUploadedFileRepository {
       _id: id
     })
 
-    console.log(upload)
-
     return MongoHelper.map(upload)
   }
 }
