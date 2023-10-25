@@ -1,7 +1,7 @@
-import { badRequest, ok, serverError, unauthorized } from "../../helpers/http/http-helper";
-import { Authentication } from "../../../domain/usecases/authentication";
-import { Controller, HttpRequest, HttpResponse } from "../../protocols";
-import { Validation } from "../../protocols/validation";
+import { badRequest, ok, serverError, unauthorized } from '../../helpers/http/http-helper'
+import { Authentication } from '../../../domain/usecases/authentication'
+import { Controller, HttpRequest, HttpResponse } from '../../protocols'
+import { Validation } from '../../protocols/validation'
 
 export class LoginController implements Controller {
   constructor (
