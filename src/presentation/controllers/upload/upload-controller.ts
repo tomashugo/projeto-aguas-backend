@@ -17,7 +17,7 @@ export class UploadController implements Controller {
         return badRequest(error)
       }
 
-      const upload = await this.addUploadedFile.add({ createdBy: 'root', createdAt: new Date(), ...httpRequest.file })
+      const upload = await this.addUploadedFile.add({ createdBy: 'root', status: 'waiting', createdAt: new Date(), ...httpRequest.file })
 
       return ok({ upload })
     } catch (error) {

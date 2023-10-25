@@ -1,6 +1,7 @@
 import { ok, serverError } from '../../helpers/http/http-helper'
 
 import { type ListUploadedFile } from '../../../domain/usecases/list-upload'
+import { MongoHelper } from '../../../infra/db/mongodb/helpers/mongo-helper'
 import { type Controller, type HttpRequest, type HttpResponse } from '../../protocols'
 
 export class ListUploadsController implements Controller {
@@ -10,7 +11,8 @@ export class ListUploadsController implements Controller {
 
   async handle (httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      const uploads = await this.listUploadedFile.list()
+      let uploads = await this.listUploadedFile.list()
+      uploads = uploads.map((item) => MongoHelper.map(item))
 
       return ok({ uploads })
     } catch (error) {
