@@ -1,5 +1,6 @@
-import { type AddAccount } from '../../../domain/usecases/add-account'
 import { badRequest, ok, serverError } from '../../helpers/http/http-helper'
+
+import { type AddAccount } from '../../../domain/usecases/add-account'
 import { type Controller, type HttpRequest, type HttpResponse } from '../../protocols'
 import { type AsyncValidation } from '../../protocols/async-validation'
 import { type Validation } from '../../protocols/validation'

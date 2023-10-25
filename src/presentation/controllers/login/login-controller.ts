@@ -1,5 +1,6 @@
-import { type Authentication } from '../../../domain/usecases/authentication'
 import { badRequest, ok, serverError, unauthorized } from '../../helpers/http/http-helper'
+
+import { type Authentication } from '../../../domain/usecases/authentication'
 import { type Controller, type HttpRequest, type HttpResponse } from '../../protocols'
 import { type Validation } from '../../protocols/validation'
 

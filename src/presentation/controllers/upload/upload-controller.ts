@@ -1,5 +1,6 @@
-import { type AddUploadedFile } from '../../../domain/usecases/add-upload'
 import { badRequest, ok, serverError } from '../../helpers/http/http-helper'
+
+import { type AddUploadedFile } from '../../../domain/usecases/add-upload'
 import { type Controller, type HttpRequest, type HttpResponse } from '../../protocols'
 import { type Validation } from '../../protocols/validation'
 

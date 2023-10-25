@@ -1,5 +1,6 @@
-import { Router, type Express } from 'express'
 import fg from 'fast-glob'
+
+import { Router, type Express } from 'express'
 
 export default (app: Express): void => {
   const router = Router()

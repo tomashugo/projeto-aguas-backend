@@ -1,6 +1,6 @@
-import { LoadAccountByEmailRepository } from "../../../data/protocols/db/account/load-account-by-email-repository";
-import { UserExistsError } from "../../errors/user-exists-error";
-import { AsyncValidation } from "../../protocols/async-validation";
+import { LoadAccountByEmailRepository } from '../../../data/protocols/db/account/load-account-by-email-repository'
+import { UserExistsError } from '../../errors/user-exists-error'
+import { AsyncValidation } from '../../protocols/async-validation'
 
 export class UserNotExists implements AsyncValidation {
     constructor (

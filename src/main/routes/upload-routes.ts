@@ -1,9 +1,9 @@
 import multer from 'multer'
 
-import { type Router } from 'express'
-
 import { adaptRoute } from '../adapters/express/express-route-adapter'
 import { makeUploadController } from '../factories/upload/upload-factory'
+
+import { type Router } from 'express'
 
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {

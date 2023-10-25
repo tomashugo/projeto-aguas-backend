@@ -1,5 +1,6 @@
 import { ServerError } from '../../errors/server-error'
 import { UnauthorizedError } from '../../errors/unauthorized-error'
+
 import { type HttpResponse } from '../../protocols'
 
 export const badRequest = (error: Error): HttpResponse => ({

@@ -3,10 +3,11 @@ import { BcryptAdapter } from '../../../infra/criptography/bcrypt-adapter/bcrypt
 import { AccountMongoRepository } from '../../../infra/db/mongodb/account/account-mongo-repository'
 import { LogMongoRepository } from '../../../infra/db/mongodb/log/log-mongo-repository'
 import { SignUpController } from '../../../presentation/controllers/signup/signup'
-import { type Controller } from '../../../presentation/protocols'
 import { LogControllerDecorator } from '../../decorators/log-controller-decorator'
 import { makeSignUpAsyncValidation } from './signup-async-validation-factory'
 import { makeSignUpValidation } from './signup-validation-factory'
+
+import { type Controller } from '../../../presentation/protocols'
 
 export const makeSignUpController = (): Controller => {
   const salt = 12
