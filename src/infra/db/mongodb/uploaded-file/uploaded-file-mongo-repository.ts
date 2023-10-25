@@ -1,10 +1,11 @@
 import { MongoHelper } from '../helpers/mongo-helper'
 
 import { type AddUploadedFileRepository } from '../../../../data/protocols/db/uploaded-file/add-uploaded-file-repository'
+import { type ListUploadedFileRepository } from '../../../../data/protocols/db/uploaded-file/list-uploaded-file-repository'
 import { type UploadedFileModel } from '../../../../domain/models/uploaded-file'
 import { type AddUploadedFileModel } from '../../../../domain/usecases/add-upload'
 
-export class UploadedFileMongoRepository implements AddUploadedFileRepository {
+export class UploadedFileMongoRepository implements AddUploadedFileRepository, ListUploadedFileRepository {
   async add (fileData: AddUploadedFileModel): Promise<UploadedFileModel> {
     const uploadCollection = await MongoHelper.getCollection('uploads')
     const result = await uploadCollection.insertOne(fileData)
@@ -15,5 +16,17 @@ export class UploadedFileMongoRepository implements AddUploadedFileRepository {
     })
 
     return MongoHelper.map(upload)
+  }
+
+  async list (): Promise<UploadedFileModel[]> {
+    const elements: any = []
+
+    const uploadCollection = await MongoHelper.getCollection('uploads')
+    const result = uploadCollection.find({})
+    while (await result.hasNext()) {
+      const item = await result.next()
+      elements.push(item)
+    }
+    return elements
   }
 }
