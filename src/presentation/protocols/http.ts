@@ -1,4 +1,5 @@
 export interface HttpRequest {
+  file?: any
   body?: any
 }
 

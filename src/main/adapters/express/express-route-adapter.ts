@@ -3,8 +3,8 @@ import { type Controller, type HttpRequest, type HttpResponse } from '../../../p
 
 export const adaptRoute = (controller: Controller) => {
   return async (req: Request, res: Response): Promise<void> => {
-    console.log(req.file)
     const httpRequest: HttpRequest = {
+      file: req.file,
       body: req.body
     }
 

@@ -1,7 +1,7 @@
 import { type AddAccount } from '../../../domain/usecases/add-account'
 import { badRequest, ok, serverError } from '../../helpers/http/http-helper'
 import { type Controller, type HttpRequest, type HttpResponse } from '../../protocols'
-import { AsyncValidation } from '../../protocols/async-validation'
+import { type AsyncValidation } from '../../protocols/async-validation'
 import { type Validation } from '../../protocols/validation'
 
 export class SignUpController implements Controller {
