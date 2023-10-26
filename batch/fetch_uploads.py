@@ -2,6 +2,7 @@ import os
 
 from pymongo import MongoClient
 from openpyxl import load_workbook
+from datetime import datetime
 
 current_directory = os.getcwd()
 
@@ -10,6 +11,17 @@ cols_standard = ['NUM_LIGACAO', 'SUPERINTENDENCIA', 'CIDADE', 'NOM_BAIRRO', 'REF
                  'NUM_NOTA FISCAL', 'DAT VENC', 'DIAS_VENC', 'NOM_CLIENTE', 'NUM_DOC_1', 'SIT_LIG', 'TARIFA POP', 'DEBITO_AUTOMATICO', 'FLAG_CLIENTE_NUNCA_PAGOU', 'UTILIZACAO',
                  'TIPO_FATURAMENTO', 'TOTAL_ECO', 'QTD_ECONOMIAS_RES', 'QTD_ECONOMIAS_COM', 'QTD_ECONOMIAS_IND', 'QTD_ECONOMIAS_PUB', 'QTD_ECONOMIAS_OUT', 'CATEGORIA',
                  'SUB_CATEGORIA', 'RESIDENCIAL_SOCIAL', 'CLASSIFICACAO', 'QTD CONTAS',	'VENCIDO',	'A VENCER',	'ULTIMO STATUS']
+
+
+def include_createdBy_and_createdAt(by, baseId):
+    def inner(item):
+        item['baseId'] = baseId
+        item['createdBy'] = by
+        item['createdAt'] = datetime.now()
+
+        return item
+
+    return inner
 
 
 def validate(collection_name, item):
@@ -70,5 +82,20 @@ if __name__ == "__main__":
         if std.lower() != cols[i].lower():
             invalidate(collection_name, item,
                        f'Coluna esperada {std} coluna encontrada {cols[i]}')
+
+    objects = []
+
+    for row in workbook['Dados'].iter_rows(values_only=True, min_row=2):
+        obj = {}
+
+        for i, col in enumerate(cols_standard):
+            obj[col] = row[i]
+
+        objects.append(obj)
+
+        objects = list(
+            map(include_createdBy_and_createdAt('root', item['_id']), objects))
+
+    dbname['base-clients'].insert_many(objects)
 
     validate(collection_name, item)

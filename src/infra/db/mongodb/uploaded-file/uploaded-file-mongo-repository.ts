@@ -30,4 +30,17 @@ export class UploadedFileMongoRepository implements AddUploadedFileRepository, L
     }
     return elements
   }
+
+  async listValid (): Promise<UploadedFileModel[]> {
+    const elements: any = []
+
+    const uploadCollection = await MongoHelper.getCollection('uploads')
+    const result = uploadCollection.find({ status: 'valid' })
+
+    while (await result.hasNext()) {
+      const item = await result.next()
+      elements.push(item)
+    }
+    return elements
+  }
 }
