@@ -1,10 +1,11 @@
 import os
+import sys
 
 from pymongo import MongoClient
 from openpyxl import load_workbook
 from datetime import datetime
 
-current_directory = os.getcwd()
+current_directory = sys.argv[1]
 
 cols_standard = ['NUM_LIGACAO', 'SUPERINTENDENCIA', 'CIDADE', 'NOM_BAIRRO', 'REFERENCIA', 'DATA_BASE', 'END_LIGACAO', 'NOM_LOGRADOURO', 'NRO',
                  'DSC_COMPLEMENTO', 'COD_LATITUDE', 'COD_LONGITUDE', 'FONTE_COORD', 'TIPO_LIGACAO', 'DAT_LEITURA', 'DSC_OCORRENCIA', 'VALIDA_LEITURA', 'TIPO_ENTREGA',
@@ -37,7 +38,7 @@ def invalidate(collection_name, item, message):
 
 
 def get_database():
-    CONNECTION_STRING = "mongodb://localhost:27017/"
+    CONNECTION_STRING = "mongodb+srv://aguas:PuDN3fzRGGewBf6U@cluster1.t60la.mongodb.net/aguas-do-rio?retryWrites=true&w=majority"
     client = MongoClient(CONNECTION_STRING)
     return client['aguas-do-rio']
 
