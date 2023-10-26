@@ -6,7 +6,7 @@ export interface UploadedFileModel {
   destination: string
   filename: string
   size: number
-  status: 'valid' | 'invalid' | 'waiting'
+  status: 'valid' | 'invalid' | 'waiting' | 'working'
   createdAt: Date
   createdBy: string
 }

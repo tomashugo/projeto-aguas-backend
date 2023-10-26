@@ -1,9 +1,12 @@
 import os
 import sys
+import time
 
 from pymongo import MongoClient
 from openpyxl import load_workbook
 from datetime import datetime
+
+start_time = time.time()
 
 current_directory = sys.argv[1]
 
@@ -39,7 +42,7 @@ def invalidate(collection_name, item, message):
 
 def get_database():
     CONNECTION_STRING = "mongodb+srv://aguas:PuDN3fzRGGewBf6U@cluster1.t60la.mongodb.net/aguas-do-rio?retryWrites=true&w=majority"
-    client = MongoClient(CONNECTION_STRING)
+    client = MongoClient(CONNECTION_STRING, maxPoolSize=2000)
     return client['aguas-do-rio']
 
 
@@ -61,8 +64,13 @@ if __name__ == "__main__":
     file_path = os.path.join(
         current_directory, 'uploads', item['filename'])
 
+    print(f"Antes de abrir o excel {time.time()}")
+
     workbook = load_workbook(
-        os.path.join(current_directory, 'uploads', item['filename']))
+        os.path.join(current_directory, 'uploads', item['filename']),
+        read_only=True)
+
+    print(f"Depois de abrir o excel {time.time()}")
 
     sheetnames = workbook.sheetnames
 
@@ -86,17 +94,24 @@ if __name__ == "__main__":
 
     objects = []
 
+    print(f"Antes de carregar os objetos {time.time()}")
+
     for row in workbook['Dados'].iter_rows(values_only=True, min_row=2):
         obj = {}
 
         for i, col in enumerate(cols_standard):
+            col = "_".join(col.split(' '))
             obj[col] = row[i]
 
         objects.append(obj)
 
-        objects = list(
-            map(include_createdBy_and_createdAt('root', item['_id']), objects))
+    objects = list(
+        map(include_createdBy_and_createdAt('root', item['_id']), objects))
+
+    print(f"Depois de carregar os objetos {time.time()}")
 
     dbname['base-clients'].insert_many(objects)
+
+    print("--- %s seconds ---" % (time.time() - start_time))
 
     validate(collection_name, item)

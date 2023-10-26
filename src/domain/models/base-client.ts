@@ -1,0 +1,50 @@
+import { type ObjectId } from 'mongodb'
+
+export interface BaseClientModel {
+  NUM_LIGACAO: number
+  SUPERINTENDENCIA: string
+  CIDADE: string
+  NOM_BAIRRO: string
+  REFERENCIA: Date
+  DATA_BASE: Date
+  END_LIGACAO: string
+  NOM_LOGRADOURO: string
+  NRO: string
+  DSC_COMPLEMENTO: string
+  COD_LATITUDE: string
+  COD_LONGITUDE: string
+  FONTE_COORD: string
+  TIPO_LIGACAO: string
+  DAT_LEITURA: Date
+  DSC_OCORRENCIA: string
+  VALIDA_LEITURA: string
+  TIPO_ENTREGA: string
+  NUM_NOTA_FISCAL: number
+  DAT_VENC: Date
+  DIAS_VENC: number
+  NOM_CLIENTE: string
+  NUM_DOC_1: string
+  SIT_LIG: string
+  TARIFA_POP: string
+  DEBITO_AUTOMATICO: string
+  FLAG_CLIENTE_NUNCA_PAGOU: string
+  UTILIZACAO: string
+  TIPO_FATURAMENTO: string
+  TOTAL_ECO: number
+  QTD_ECONOMIAS_RES: number
+  QTD_ECONOMIAS_COM: number
+  QTD_ECONOMIAS_IND: number
+  QTD_ECONOMIAS_PUB: number
+  QTD_ECONOMIAS_OUT: number
+  CATEGORIA: string
+  SUB_CATEGORIA: string
+  RESIDENCIAL_SOCIAL: string
+  CLASSIFICACAO: string
+  QTD_CONTAS: number
+  VENCIDO: number
+  A_VENCER: number
+  ULTIMO_STATUS: string
+  baseId: ObjectId
+  createdBy: string
+  createdAt: Date
+}

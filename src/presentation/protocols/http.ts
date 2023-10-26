@@ -1,6 +1,7 @@
 export interface HttpRequest {
   file?: any
   body?: any
+  params?: any
 }
 
 export interface HttpResponse {

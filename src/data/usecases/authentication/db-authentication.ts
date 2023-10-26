@@ -1,8 +1,8 @@
-import { Authentication, AuthenticationModel } from "../../../domain/usecases/authentication";
-import { Encrypter } from "../../protocols/criptography/encrypter";
-import { HashComparer } from "../../protocols/criptography/hash-comparer";
-import { LoadAccountByEmailRepository } from "../../protocols/db/account/load-account-by-email-repository";
-import { UpdateAccessTokenRepository } from "../../protocols/db/account/update-access-token-repository";
+import { type Authentication, type AuthenticationModel } from '../../../domain/usecases/authentication'
+import { type Encrypter } from '../../protocols/criptography/encrypter'
+import { type HashComparer } from '../../protocols/criptography/hash-comparer'
+import { type LoadAccountByEmailRepository } from '../../protocols/db/account/load-account-by-email-repository'
+import { type UpdateAccessTokenRepository } from '../../protocols/db/account/update-access-token-repository'
 
 export class DbAuthentication implements Authentication {
   constructor (
@@ -10,7 +10,7 @@ export class DbAuthentication implements Authentication {
     private readonly hashComparer: HashComparer,
     private readonly encrypter: Encrypter,
     private readonly updateAccessTokenRepository: UpdateAccessTokenRepository
-  ) {}
+  ) { }
 
   async auth (authentication: AuthenticationModel): Promise<string | null> {
     const account = await this.loadAccountByEmailRepository.loadByEmail(authentication.email)
