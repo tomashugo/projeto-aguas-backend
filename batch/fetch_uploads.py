@@ -1,0 +1,74 @@
+import os
+
+from pymongo import MongoClient
+from openpyxl import load_workbook
+
+current_directory = os.getcwd()
+
+cols_standard = ['NUM_LIGACAO', 'SUPERINTENDENCIA', 'CIDADE', 'NOM_BAIRRO', 'REFERENCIA', 'DATA_BASE', 'END_LIGACAO', 'NOM_LOGRADOURO', 'NRO',
+                 'DSC_COMPLEMENTO', 'COD_LATITUDE', 'COD_LONGITUDE', 'FONTE_COORD', 'TIPO_LIGACAO', 'DAT_LEITURA', 'DSC_OCORRENCIA', 'VALIDA_LEITURA', 'TIPO_ENTREGA',
+                 'NUM_NOTA FISCAL', 'DAT VENC', 'DIAS_VENC', 'NOM_CLIENTE', 'NUM_DOC_1', 'SIT_LIG', 'TARIFA POP', 'DEBITO_AUTOMATICO', 'FLAG_CLIENTE_NUNCA_PAGOU', 'UTILIZACAO',
+                 'TIPO_FATURAMENTO', 'TOTAL_ECO', 'QTD_ECONOMIAS_RES', 'QTD_ECONOMIAS_COM', 'QTD_ECONOMIAS_IND', 'QTD_ECONOMIAS_PUB', 'QTD_ECONOMIAS_OUT', 'CATEGORIA',
+                 'SUB_CATEGORIA', 'RESIDENCIAL_SOCIAL', 'CLASSIFICACAO', 'QTD CONTAS',	'VENCIDO',	'A VENCER',	'ULTIMO STATUS']
+
+
+def validate(collection_name, item):
+    collection_name.update_one({'_id': item['_id']}, {
+        '$set': {'status': 'valid'}})
+    exit()
+
+
+def invalidate(collection_name, item, message):
+    collection_name.update_one({'_id': item['_id']}, {
+        '$set': {'status': 'invalid', 'invalidation': message}})
+    exit()
+
+
+def get_database():
+    CONNECTION_STRING = "mongodb://localhost:27017/"
+    client = MongoClient(CONNECTION_STRING)
+    return client['aguas-do-rio']
+
+
+if __name__ == "__main__":
+    dbname = get_database()
+    collection_name = dbname['uploads']
+
+    item_details = collection_name.find(
+        {'status': 'waiting'}).sort('createdAt', 1).limit(1)
+
+    try:
+        item = item_details.next()
+    except:
+        exit()
+
+    collection_name.update_one({'_id': item['_id']}, {
+        '$set': {'status': 'working'}})
+
+    file_path = os.path.join(
+        current_directory, 'uploads', item['filename'])
+
+    workbook = load_workbook(
+        os.path.join(current_directory, 'uploads', item['filename']))
+
+    sheetnames = workbook.sheetnames
+
+    if "Dados" not in sheetnames:
+        invalidate(collection_name, item,
+                   'O arquivo não tem uma aba chamada "Dados"')
+
+    cols = []
+
+    for col in workbook['Dados'][1]:
+        cols.append(col.value.strip())
+
+    if len(cols_standard) != len(cols):
+        invalidate(collection_name, item,
+                   'Colunas do arquivo fora do padrão adotado')
+
+    for i, std in enumerate(cols_standard):
+        if std.lower() != cols[i].lower():
+            invalidate(collection_name, item,
+                       f'Coluna esperada {std} coluna encontrada {cols[i]}')
+
+    validate(collection_name, item)
