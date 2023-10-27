@@ -45,7 +45,8 @@ export class FilterController implements Controller {
         // eslint-disable-next-line @typescript-eslint/naming-convention
         qt_coletores,
         // eslint-disable-next-line @typescript-eslint/naming-convention
-        qt_notas
+        qt_notas,
+        baseOriginalName
       } = httpRequest.body
 
       const filter = await this.addFilter.add({
@@ -56,6 +57,7 @@ export class FilterController implements Controller {
         consumo_fixo,
         cortada,
         gss,
+        baseOriginalName,
         hidrometrado,
         leitura,
         nao_enviado,

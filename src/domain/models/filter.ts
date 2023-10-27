@@ -13,6 +13,7 @@ export interface FilterModel {
   pendente: boolean
   reambulacao_adrcv: boolean
   reambulacao_vcg: boolean
+  baseOriginalName: string
   retorno: boolean
   roteirizado: boolean
   dados_coletores: string

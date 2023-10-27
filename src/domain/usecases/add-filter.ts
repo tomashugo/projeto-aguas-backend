@@ -20,6 +20,7 @@ export interface AddFilterModel {
   lig_ref?: string
   qt_coletores: number
   qt_notas: number
+  baseOriginalName: string
   createdAt: Date
   createdBy: string
 }

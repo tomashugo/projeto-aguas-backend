@@ -28,6 +28,12 @@ def include_createdBy_and_createdAt(by, baseId):
     return inner
 
 
+def update_qty_clients(collection_name, item):
+    collection_name.update_one({'_id': item['_id']}, {
+        '$set': {'qty_clients': item['qty_clients']}
+    })
+
+
 def validate(collection_name, item):
     collection_name.update_one({'_id': item['_id']}, {
         '$set': {'status': 'valid'}})
@@ -114,4 +120,6 @@ if __name__ == "__main__":
 
     print("--- %s seconds ---" % (time.time() - start_time))
 
+    item['qty_clients'] = len(objects)
+    update_qty_clients(collection_name, item)
     validate(collection_name, item)
