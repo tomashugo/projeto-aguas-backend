@@ -20,12 +20,10 @@ export const makeFilterValidation = (): ValidationComposite => {
     'reambulacao_adrcv',
     'reambulacao_vcg',
     'retorno',
-    'roteirizado',
     'dados_coletores',
     'qt_coletores',
     'qt_notas'
   ]) {
-    console.log(field)
     validations.push(new RequiredFieldValidation(field))
   }
   return new ValidationComposite(validations)
