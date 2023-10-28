@@ -1,10 +1,10 @@
+import { type LoadBaseFilterById } from '../../../domain/usecases/load-base-filter-by-id'
 import { ok, serverError } from '../../helpers/http/http-helper'
 
-import { type DbLoadBaseFilterById } from '../../../data/usecases/load-base-filter/db-load-base-filter-by-id'
 import { type Controller, type HttpRequest, type HttpResponse } from '../../protocols'
 
 export class LoadBaseFilterController implements Controller {
-  constructor (private readonly dbLoadBaseFilterById: DbLoadBaseFilterById) {
+  constructor (private readonly dbLoadBaseFilterById: LoadBaseFilterById) {
   }
 
   async handle (httpRequest: HttpRequest): Promise<HttpResponse> {

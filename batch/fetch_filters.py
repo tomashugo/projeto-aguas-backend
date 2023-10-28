@@ -25,10 +25,12 @@ def get_vertex(base):
     if len(initialMultipoint) > 2:
         multiponto = MultiPoint(initialMultipoint)
 
-        convex_hull_json = shapely.to_geojson(
-            multiponto.convex_hull, indent=2)
+        convex_hull = []
 
-        return convex_hull_json
+        for coord in multiponto.convex_hull.exterior.coords[:]:
+            convex_hull.append({'lat': coord[0], 'lng': coord[1]})
+
+        return convex_hull
 
 
 def update_qty(collection_name, item):

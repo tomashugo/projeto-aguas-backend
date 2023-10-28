@@ -1,11 +1,21 @@
 import { MongoHelper } from '../helpers/mongo-helper'
 
+import { ObjectId } from 'mongodb'
 import { type AddFilterRepository } from '../../../../data/protocols/db/filter/add-filter-repository'
 import { type ListFilterRepository } from '../../../../data/protocols/db/filter/list-filter-repository'
+import { type LoadFilterByIdRepository } from '../../../../data/protocols/db/filter/load-filter-by-id-repository'
 import { type FilterModel } from '../../../../domain/models/filter'
 import { type AddFilterModel } from '../../../../domain/usecases/add-filter'
 
-export class FilterMongoRepository implements AddFilterRepository, ListFilterRepository {
+export class FilterMongoRepository implements AddFilterRepository, ListFilterRepository, LoadFilterByIdRepository {
+  async load (id: string): Promise<FilterModel | null> {
+    const filterCollection = await MongoHelper.getCollection('filters')
+
+    const result = await filterCollection.findOne({ _id: new ObjectId(id) })
+
+    return MongoHelper.map(result)
+  }
+
   async list (): Promise<FilterModel[]> {
     const elements: any = []
 

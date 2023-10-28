@@ -1,6 +1,6 @@
-export interface VertexModel {
-  type: string
-  coordinates: any[]
+export interface BaseFilterLatLng {
+  lat: number
+  lng: number
 }
 
 export interface FilterClientModel {
@@ -11,6 +11,6 @@ export interface FilterClientModel {
 
 export interface BaseFilterModel {
   filterId: string
-  vertex: VertexModel
+  vertex: BaseFilterLatLng[]
   clients: FilterClientModel[]
 }
