@@ -1,10 +1,7 @@
 from openpyxl import Workbook
-import json
-
-nome_pasta = "Piloto Baixada 1"
 
 
-def criar_xlsx_json_roteiro(matriculas, roteiro, distancias, coletores):
+def criar_xlsx_json_roteiro(matriculas, roteiro, distancias, coletores, path):
     print(coletores[0])
     json_roteiro = []
 
@@ -66,7 +63,7 @@ def criar_xlsx_json_roteiro(matriculas, roteiro, distancias, coletores):
         if (i+1) % 14 == 0:
             index_coletor += 1
 
-    wb.save(f"roteiro.xlsx")
+    wb.save(path)
     wb.close()
 
     # jsonFile = open(f"polyline.json", "w")

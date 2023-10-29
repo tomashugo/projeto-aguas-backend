@@ -1,7 +1,11 @@
+import sys
+import os
 from pymongo import MongoClient
 from osrm import osrm_raw_table
 from fazer_roteiro import fazer_roteiro
 from criar_xlsx_json_roteiro import criar_xlsx_json_roteiro
+
+path = sys.argv[1]
 
 
 def get_database():
@@ -74,8 +78,10 @@ candidatos_distancias_roteiros.append(distancias_roteiro)
 
 print(matriculas_roteirizadas)
 
+path = os.path.join(path, "xlsx", str(filter['_id']) + ".xlsx")
+
 roteiro = criar_xlsx_json_roteiro(matriculas,
-                                  matriculas_roteirizadas, distancias_roteiro, coletores)
+                                  matriculas_roteirizadas, distancias_roteiro, coletores, path)
 
 update_roteirizado(filters_collection, filter)
 update_base_filter_roteiro(base_filters_collection, base_filter, roteiro)

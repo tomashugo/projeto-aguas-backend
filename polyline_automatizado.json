@@ -1,0 +1,422 @@
+[
+  {
+    "num_ligacao": 100664604,
+    "cidade": "SAO GONCALO",
+    "bairro": "ITAUNA",
+    "endereco_completo": "AVN PAULA LEMOS,425-ANT 431-ITAUNA-SAO GONCALO-RJ-cep:24461000",
+    "lat": -22.80991,
+    "lng": -43.038371,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2248"
+  },
+  {
+    "num_ligacao": 100664864,
+    "cidade": "SAO GONCALO",
+    "bairro": "ITAUNA",
+    "endereco_completo": "TRV CONCEICAO,67-LOJA 2-ITAUNA-SAO GONCALO-RJ-cep:24400000",
+    "lat": -22.809384,
+    "lng": -43.038281,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2248"
+  },
+  {
+    "num_ligacao": 101577021,
+    "cidade": "SAO GONCALO",
+    "bairro": "MUTUAGUACU",
+    "endereco_completo": "AVN PAULA LEMOS,36-LJ 1 ABATEDOURO-MUTUAGUACU-SAO GONCALO-RJ-cep:24461000",
+    "lat": -22.808634,
+    "lng": -43.03809,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2248"
+  },
+  {
+    "num_ligacao": 100665628,
+    "cidade": "SAO GONCALO",
+    "bairro": "MUTUA",
+    "endereco_completo": "AVN PAULA LEMOS,135-LT 96 LJ 02-MUTUA-SAO GONCALO-RJ-cep:24461000",
+    "lat": -22.808061,
+    "lng": -43.038362,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2248"
+  },
+  {
+    "num_ligacao": 100664783,
+    "cidade": "SAO GONCALO",
+    "bairro": "MUTUAGUACU",
+    "endereco_completo": "AVN PAULA LEMOS,108-FRENTE-MUTUAGUACU-SAO GONCALO-RJ-cep:24461000",
+    "lat": -22.807914,
+    "lng": -43.038098,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2248"
+  },
+  {
+    "num_ligacao": 101361359,
+    "cidade": "SAO GONCALO",
+    "bairro": "MUTUAGUACU",
+    "endereco_completo": "AVN PAULA LEMOS,131-LT131 LJ.A eFDS-MUTUAGUACU-SAO GONCALO-RJ-cep:24461000",
+    "lat": -22.807472,
+    "lng": -43.038436,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2248"
+  },
+  {
+    "num_ligacao": 100901934,
+    "cidade": "SAO GONCALO",
+    "bairro": "MUTUAGUACU",
+    "endereco_completo": "RUA PROF ALTIVO,236-MUTUAGUACU-SAO GONCALO-RJ-cep:24461240",
+    "lat": -22.807011,
+    "lng": -43.038849,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2248"
+  },
+  {
+    "num_ligacao": 100901930,
+    "cidade": "SAO GONCALO",
+    "bairro": "MUTUAGUACU",
+    "endereco_completo": "RUA PROF ALTIVO,0-LOTE 144-MUTUAGUACU-SAO GONCALO-RJ-cep:24461240",
+    "lat": -22.806685,
+    "lng": -43.038912,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2248"
+  },
+  {
+    "num_ligacao": 100678273,
+    "cidade": "SAO GONCALO",
+    "bairro": "NOVO MEXICO",
+    "endereco_completo": "RUA PROF ALTIVO,143-LOTE 300-NOVO MEXICO-SAO GONCALO-RJ-cep:24461240",
+    "lat": -22.808367,
+    "lng": -43.039089,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2248"
+  },
+  {
+    "num_ligacao": 100664700,
+    "cidade": "SAO GONCALO",
+    "bairro": "MUTUAGUACU",
+    "endereco_completo": "RUA GAL CANROBERT,186-LOTE 570-MUTUAGUACU-SAO GONCALO-RJ-cep:24461270",
+    "lat": -22.807556,
+    "lng": -43.040376,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2248"
+  },
+  {
+    "num_ligacao": 101908560,
+    "cidade": "SAO GONCALO",
+    "bairro": "MUTUAGUACU",
+    "endereco_completo": "RUA GAL CANROBERT,222-LOJAS 1 E 2-MUTUAGUACU-SAO GONCALO-RJ-cep:24461270",
+    "lat": -22.807596,
+    "lng": -43.041107,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2248"
+  },
+  {
+    "num_ligacao": 100956689,
+    "cidade": "SAO GONCALO",
+    "bairro": "MUTUA",
+    "endereco_completo": "RUA CEL FRANCISCO NUNES,584-LT 584 E/F 557-MUTUA-SAO GONCALO-RJ-cep:24460370",
+    "lat": -22.808692,
+    "lng": -43.040838,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2248"
+  },
+  {
+    "num_ligacao": 100678132,
+    "cidade": "SAO GONCALO",
+    "bairro": "MUTUAGUACU",
+    "endereco_completo": "RUA AUGUSTO VIEIRA,95-LOTE 619-MUTUAGUACU-SAO GONCALO-RJ-cep:24461280",
+    "lat": -22.808703,
+    "lng": -43.041586,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2248"
+  },
+  {
+    "num_ligacao": 100678172,
+    "cidade": "SAO GONCALO",
+    "bairro": "MUTUAGUACU",
+    "endereco_completo": "RUA ADEMARIO FIGUEIREDO,120-MUTUAGUACU-SAO GONCALO-RJ-cep:24461350",
+    "lat": -22.807196,
+    "lng": -43.042119,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2248"
+  },
+  {
+    "num_ligacao": 101792475,
+    "cidade": "SAO GONCALO",
+    "bairro": "MUTUAGUACU",
+    "endereco_completo": "RUA ADEMARIO FIGUEIREDO,514-CASA-3-MUTUAGUACU-SAO GONCALO-RJ-cep:24461350",
+    "lat": -22.806982,
+    "lng": -43.041357,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2245"
+  },
+  {
+    "num_ligacao": 102461147,
+    "cidade": "SAO GONCALO",
+    "bairro": "MUTUAGUACU",
+    "endereco_completo": "RUA ERNESTO FRANCA,325-LT 753 CASA 01-MUTUAGUACU-SAO GONCALO-RJ-cep:24461290",
+    "lat": -22.80582,
+    "lng": -43.041489,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2245"
+  },
+  {
+    "num_ligacao": 100665079,
+    "cidade": "SAO GONCALO",
+    "bairro": "MUTUAGUACU",
+    "endereco_completo": "RUA ERNESTO FRANCA,0-LT.448 CASAS-MUTUAGUACU-SAO GONCALO-RJ-cep:24461290",
+    "lat": -22.805686,
+    "lng": -43.041189,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2245"
+  },
+  {
+    "num_ligacao": 100665025,
+    "cidade": "SAO GONCALO",
+    "bairro": "MUTUAGUACU",
+    "endereco_completo": "RUA ERNESTO FRANCA,365-FDS LOTE 746-MUTUAGUACU-SAO GONCALO-RJ-cep:24461290",
+    "lat": -22.804978,
+    "lng": -43.041357,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2245"
+  },
+  {
+    "num_ligacao": 100665007,
+    "cidade": "SAO GONCALO",
+    "bairro": "MUTUAGUACU",
+    "endereco_completo": "RUA ERNESTO FRANCA,371-LOTE 745-MUTUAGUACU-SAO GONCALO-RJ-cep:24461290",
+    "lat": -22.8049,
+    "lng": -43.041365,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2245"
+  },
+  {
+    "num_ligacao": 100665060,
+    "cidade": "SAO GONCALO",
+    "bairro": "MUTUAGUACU",
+    "endereco_completo": "RUA ERNESTO FRANCA,413-LOTE 737-MUTUAGUACU-SAO GONCALO-RJ-cep:24461290",
+    "lat": -22.804011,
+    "lng": -43.041375,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2245"
+  },
+  {
+    "num_ligacao": 100665063,
+    "cidade": "SAO GONCALO",
+    "bairro": "MUTUAGUACU",
+    "endereco_completo": "RUA ERNESTO FRANCA,433-LOTE 735-MUTUAGUACU-SAO GONCALO-RJ-cep:24461290",
+    "lat": -22.803785,
+    "lng": -43.041434,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2245"
+  },
+  {
+    "num_ligacao": 101251651,
+    "cidade": "SAO GONCALO",
+    "bairro": "PORTO DO ROSA",
+    "endereco_completo": "RUA ALVARO COSTA,297-PORTO DO ROSA-SAO GONCALO-RJ-cep:24400000",
+    "lat": -22.803458,
+    "lng": -43.040751,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2245"
+  },
+  {
+    "num_ligacao": 100678309,
+    "cidade": "SAO GONCALO",
+    "bairro": "PORTO DO ROSA",
+    "endereco_completo": "RUA ALVARO COSTA,134-CASA 1A4-PORTO DO ROSA-SAO GONCALO-RJ-cep:24400000",
+    "lat": -22.803631,
+    "lng": -43.040465,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2245"
+  },
+  {
+    "num_ligacao": 100678336,
+    "cidade": "SAO GONCALO",
+    "bairro": "PORTO DO ROSA",
+    "endereco_completo": "RUA ALVARO COSTA,141-FUNDOS-PORTO DO ROSA-SAO GONCALO-RJ-cep:24400000",
+    "lat": -22.803688,
+    "lng": -43.040906,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2245"
+  },
+  {
+    "num_ligacao": 100678308,
+    "cidade": "SAO GONCALO",
+    "bairro": "PORTO DO ROSA",
+    "endereco_completo": "RUA ALVARO COSTA,133-LT 483 E FUNDOS-PORTO DO ROSA-SAO GONCALO-RJ-cep:24400000",
+    "lat": -22.803791,
+    "lng": -43.040724,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2245"
+  },
+  {
+    "num_ligacao": 101027237,
+    "cidade": "SAO GONCALO",
+    "bairro": "PORTO DO ROSA",
+    "endereco_completo": "RUA ALVARO COSTA,125-PORTO DO ROSA-SAO GONCALO-RJ-cep:24400000",
+    "lat": -22.804156,
+    "lng": -43.040829,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2245"
+  },
+  {
+    "num_ligacao": 100678333,
+    "cidade": "SAO GONCALO",
+    "bairro": "PORTO DO ROSA",
+    "endereco_completo": "RUA ALVARO COSTA,113-E FUNDOS-PORTO DO ROSA-SAO GONCALO-RJ-cep:24400000",
+    "lat": -22.804258,
+    "lng": -43.040691,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2245"
+  },
+  {
+    "num_ligacao": 100697583,
+    "cidade": "SAO GONCALO",
+    "bairro": "PORTO DO ROSA",
+    "endereco_completo": "RUA ALVARO COSTA,103-E FUNDOS-PORTO DO ROSA-SAO GONCALO-RJ-cep:24400000",
+    "lat": -22.804327,
+    "lng": -43.040727,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2245"
+  },
+  {
+    "num_ligacao": 100678322,
+    "cidade": "SAO GONCALO",
+    "bairro": "PORTO DO ROSA",
+    "endereco_completo": "RUA ALVARO COSTA,96-PORTO DO ROSA-SAO GONCALO-RJ-cep:24400000",
+    "lat": -22.804565,
+    "lng": -43.040397,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2249"
+  },
+  {
+    "num_ligacao": 100678321,
+    "cidade": "SAO GONCALO",
+    "bairro": "PORTO DO ROSA",
+    "endereco_completo": "RUA ALVARO COSTA,90-L 395-PORTO DO ROSA-SAO GONCALO-RJ-cep:24400000",
+    "lat": -22.804744,
+    "lng": -43.04039,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2249"
+  },
+  {
+    "num_ligacao": 100678320,
+    "cidade": "SAO GONCALO",
+    "bairro": "PORTO DO ROSA",
+    "endereco_completo": "RUA ALVARO COSTA,78-LT 393-PORTO DO ROSA-SAO GONCALO-RJ-cep:24400000",
+    "lat": -22.804812,
+    "lng": -43.040389,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2249"
+  },
+  {
+    "num_ligacao": 100678315,
+    "cidade": "SAO GONCALO",
+    "bairro": "PORTO DO ROSA",
+    "endereco_completo": "RUA ALVARO COSTA,26-L 384-PORTO DO ROSA-SAO GONCALO-RJ-cep:24400000",
+    "lat": -22.805868,
+    "lng": -43.040335,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2249"
+  },
+  {
+    "num_ligacao": 100678083,
+    "cidade": "SAO GONCALO",
+    "bairro": "MUTUAGUACU",
+    "endereco_completo": "RUA LIBORIO VIANA,323-ANT LT 370-MUTUAGUACU-SAO GONCALO-RJ-cep:24461250",
+    "lat": -22.805241,
+    "lng": -43.039921,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2249"
+  },
+  {
+    "num_ligacao": 100678062,
+    "cidade": "SAO GONCALO",
+    "bairro": "MUTUAGUACU",
+    "endereco_completo": "RUA LIBORIO VIANA,500-LT233 ACR5-MUTUAGUACU-SAO GONCALO-RJ-cep:24461250",
+    "lat": -22.804784,
+    "lng": -43.039684,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2249"
+  },
+  {
+    "num_ligacao": 101251636,
+    "cidade": "SAO GONCALO",
+    "bairro": "MUTUAGUACU",
+    "endereco_completo": "RUA ISMAEL PASSOS,125-MUTUAGUACU-SAO GONCALO-RJ-cep:24461330",
+    "lat": -22.803351,
+    "lng": -43.040208,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2249"
+  },
+  {
+    "num_ligacao": 102233739,
+    "cidade": "SAO GONCALO",
+    "bairro": "MUTUAGUACU",
+    "endereco_completo": "RUA OSORIO DUTRA,0-LT 726-MUTUAGUACU-SAO GONCALO-RJ-cep:24461300",
+    "lat": -22.804466,
+    "lng": -43.041811,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2249"
+  },
+  {
+    "num_ligacao": 101253712,
+    "cidade": "SAO GONCALO",
+    "bairro": "MUTUAGUACU",
+    "endereco_completo": "RUA MARINHO COSTA,874-LT 874-MUTUAGUACU-SAO GONCALO-RJ-cep:24461310",
+    "lat": -22.804667,
+    "lng": -43.042306,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2249"
+  },
+  {
+    "num_ligacao": 101253716,
+    "cidade": "SAO GONCALO",
+    "bairro": "MUTUAGUACU",
+    "endereco_completo": "RUA MARINHO COSTA,276-LT 773-MUTUAGUACU-SAO GONCALO-RJ-cep:24461310",
+    "lat": -22.80508,
+    "lng": -43.042384,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2249"
+  },
+  {
+    "num_ligacao": 102224389,
+    "cidade": "SAO GONCALO",
+    "bairro": "MUTUAGUACU",
+    "endereco_completo": "RUA MARINHO COSTA,0-LT 868-MUTUAGUACU-SAO GONCALO-RJ-cep:24461310",
+    "lat": -22.805112,
+    "lng": -43.042856,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2249"
+  },
+  {
+    "num_ligacao": 101253714,
+    "cidade": "SAO GONCALO",
+    "bairro": "MUTUAGUACU",
+    "endereco_completo": "RUA MARINHO COSTA,777-LT 777-MUTUAGUACU-SAO GONCALO-RJ-cep:24461310",
+    "lat": -22.805294,
+    "lng": -43.042787,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2249"
+  },
+  {
+    "num_ligacao": 101253707,
+    "cidade": "SAO GONCALO",
+    "bairro": "MUTUAGUACU",
+    "endereco_completo": "RUA MARINHO COSTA,861-LT 861-MUTUAGUACU-SAO GONCALO-RJ-cep:24461310",
+    "lat": -22.805684,
+    "lng": -43.043384,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2249"
+  },
+  {
+    "num_ligacao": 102332455,
+    "cidade": "SAO GONCALO",
+    "bairro": "MUTUAGUACU",
+    "endereco_completo": "RUA MARINHO COSTA,860-MUTUAGUACU-SAO GONCALO-RJ-cep:24461310",
+    "lat": -22.8058,
+    "lng": -43.043415,
+    "equipe": "MOISES RAIMUNDO DE CARVALHO",
+    "coletor": "RIOPOPB2249"
+  }
+]
