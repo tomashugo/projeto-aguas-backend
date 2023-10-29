@@ -4,3 +4,4 @@ uploads
 base_json
 .env
 .vscode
+batch/__pycache__
