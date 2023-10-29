@@ -17,9 +17,11 @@ export interface FilterModel {
   retorno: boolean
   roteirizado: boolean
   dados_coletores: string
-  lig_ref: string
+  lig_ref?: string
   qt_coletores: number
   qt_notas: number
+  qty_clients?: number
+  qty_filtered?: number
   createdAt: Date
   createdBy: string
 }

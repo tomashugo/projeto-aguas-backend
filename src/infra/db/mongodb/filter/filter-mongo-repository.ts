@@ -1,13 +1,27 @@
+import { ObjectId } from 'mongodb'
 import { MongoHelper } from '../helpers/mongo-helper'
 
-import { ObjectId } from 'mongodb'
 import { type AddFilterRepository } from '../../../../data/protocols/db/filter/add-filter-repository'
+import { type EditFilterRepository } from '../../../../data/protocols/db/filter/edit-filter-repository'
 import { type ListFilterRepository } from '../../../../data/protocols/db/filter/list-filter-repository'
 import { type LoadFilterByIdRepository } from '../../../../data/protocols/db/filter/load-filter-by-id-repository'
 import { type FilterModel } from '../../../../domain/models/filter'
 import { type AddFilterModel } from '../../../../domain/usecases/add-filter'
 
-export class FilterMongoRepository implements AddFilterRepository, ListFilterRepository, LoadFilterByIdRepository {
+export class FilterMongoRepository implements AddFilterRepository, ListFilterRepository, LoadFilterByIdRepository, EditFilterRepository {
+  async edit (filterData: FilterModel): Promise<FilterModel> {
+    console.log(filterData)
+    const filterCollection = await MongoHelper.getCollection('filters')
+
+    await filterCollection.updateOne({ _id: new ObjectId(filterData.id) }, {
+      $set: { qt_coletores: filterData.qt_coletores, qt_notas: filterData.qt_notas, dados_coletores: filterData.dados_coletores, lig_ref: filterData.lig_ref }
+    })
+
+    const filter = await this.load(filterData.id)
+
+    return filter as FilterModel
+  }
+
   async load (id: string): Promise<FilterModel | null> {
     const filterCollection = await MongoHelper.getCollection('filters')
 

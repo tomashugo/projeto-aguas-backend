@@ -4,7 +4,6 @@ import time
 from pymongo import MongoClient
 from bson.objectid import ObjectId
 from shapely.geometry import MultiPoint
-import shapely
 
 from filtrar_bases import filtrar_bases
 
@@ -77,7 +76,7 @@ if __name__ == "__main__":
     clients = []
 
     for tmp in nova_base:
-        clients.append({'num_ligacao': tmp['NUM_LIGACAO'], 'lat': float(
+        clients.append({'num_ligacao': tmp['NUM_LIGACAO'], 'cidade': tmp['CIDADE'], 'bairro': tmp['NOM_BAIRRO'], 'endereco_completo': tmp['END_LIGACAO'], 'lat': float(
             tmp['COD_LATITUDE']), 'lng': float(tmp['COD_LONGITUDE'])})
 
     dbname['base-filters'].insert_one({
