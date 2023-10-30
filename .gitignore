@@ -5,3 +5,4 @@ base_json
 .env
 .vscode
 batch/__pycache__
+xlsx
