@@ -48,21 +48,26 @@ def invalidate(collection_name, item, message):
 
 def get_database():
     CONNECTION_STRING = "mongodb+srv://aguas:PuDN3fzRGGewBf6U@cluster1.t60la.mongodb.net/aguas-do-rio?retryWrites=true&w=majority"
+    # CONNECTION_STRING = "mongodb://localhost:27017"
+
     client = MongoClient(CONNECTION_STRING, maxPoolSize=2000)
     return client['aguas-do-rio']
 
 
 if __name__ == "__main__":
+    print("entrei aqui")
     dbname = get_database()
     collection_name = dbname['uploads']
 
     item_details = collection_name.find(
-        {'status': 'waiting'}).sort('createdAt', 1).limit(1)
+        {'status': 'waiting'}).sort('createdAt', 1).limit(1)    
 
     try:
         item = item_details.next()
     except:
         exit()
+
+    print(item)
 
     collection_name.update_one({'_id': item['_id']}, {
         '$set': {'status': 'working'}})
@@ -74,7 +79,7 @@ if __name__ == "__main__":
 
     workbook = load_workbook(
         os.path.join(current_directory, 'uploads', item['filename']),
-        read_only=True)
+        read_only=True, data_only=True)
 
     print(f"Depois de abrir o excel {time.time()}")
 
@@ -103,6 +108,9 @@ if __name__ == "__main__":
     print(f"Antes de carregar os objetos {time.time()}")
 
     for row in workbook['Dados'].iter_rows(values_only=True, min_row=2):
+        if row[0] is None:
+            break
+        
         obj = {}
 
         for i, col in enumerate(cols_standard):

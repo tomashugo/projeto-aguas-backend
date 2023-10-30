@@ -10,6 +10,8 @@ path = sys.argv[1]
 
 def get_database():
     CONNECTION_STRING = "mongodb+srv://aguas:PuDN3fzRGGewBf6U@cluster1.t60la.mongodb.net/aguas-do-rio?retryWrites=true&w=majority"
+    # CONNECTION_STRING = "mongodb://localhost:27017"
+
     client = MongoClient(CONNECTION_STRING, maxPoolSize=2000)
     return client['aguas-do-rio']
 
@@ -62,11 +64,14 @@ coords = []
 for item in matriculas:
     coords.append(f"{item['lng']},{item['lat']}")
 
-# print(len(coords))
+print(len(coords))
 # input('...')
 
 coords = ";".join(coords)
+print(coords)
 distancias = osrm_raw_table(coords)
+
+print("depois osrm_raw_table")
 
 candidatos_matriculas_roteirizadas = []
 candidatos_distancias_roteiros = []

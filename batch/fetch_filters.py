@@ -38,8 +38,11 @@ def update_qty(collection_name, item):
     })
 
 
+
 def get_database():
     CONNECTION_STRING = "mongodb+srv://aguas:PuDN3fzRGGewBf6U@cluster1.t60la.mongodb.net/aguas-do-rio?retryWrites=true&w=majority"
+    # CONNECTION_STRING = "mongodb://localhost:27017"
+
     client = MongoClient(CONNECTION_STRING, maxPoolSize=2000)
     return client['aguas-do-rio']
 
@@ -56,6 +59,7 @@ if __name__ == "__main__":
     except:
         exit()
 
+
     bases_itr = dbname['base-clients'].find(
         {'baseId':  ObjectId(item['base'])})
 
@@ -64,7 +68,11 @@ if __name__ == "__main__":
     for base in bases_itr:
         bases.append(base)
 
+    print(bases)
+
     nova_base = filtrar_bases(bases, item)
+    
+    print(nova_base)
 
     item['qty_clients'] = len(bases)
     item['qty_filtered'] = len(nova_base)
