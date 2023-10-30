@@ -10,7 +10,7 @@ def get_url_raw_table(coords):
 
 def get_response(url, params, internal_token):
     response = requests.get(
-        url + params, headers={"Authorization": "Bearer " + internal_token})
+        url + params)
 
     return response.json()
 

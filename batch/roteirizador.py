@@ -53,13 +53,17 @@ matriculas = base_filter['clients']
 coletores = []
 
 for coletor in filter['dados_coletores'].split('\n'):
-    coletor = coletor.split(',')
-    coletores.append({'equipe': coletor[0], 'coletor': coletor[1]})
+    if coletor != '':
+        coletor = coletor.split(',')
+        coletores.append({'equipe': coletor[0], 'coletor': coletor[1]})
 
 coords = []
 
 for item in matriculas:
     coords.append(f"{item['lng']},{item['lat']}")
+
+# print(len(coords))
+# input('...')
 
 coords = ";".join(coords)
 distancias = osrm_raw_table(coords)

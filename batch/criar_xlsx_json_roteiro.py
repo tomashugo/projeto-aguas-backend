@@ -24,6 +24,7 @@ def criar_xlsx_json_roteiro(matriculas, roteiro, distancias, coletores, path):
     for i, item in enumerate(roteiro):
         row = i + 2
         ordem = i + 1
+        print(matriculas[item])
         num_ligacao = matriculas[item]['num_ligacao']
         cidade = matriculas[item]['cidade']
         bairro = matriculas[item]['bairro']
