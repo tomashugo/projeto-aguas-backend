@@ -1,5 +1,8 @@
 import { type Request, type Response } from 'express'
 import { type Controller, type HttpRequest, type HttpResponse } from '../../../presentation/protocols'
+import path from 'path'
+import mime from 'mime'
+import fs from 'fs'
 
 export const adaptRoute = (controller: Controller) => {
   return async (req: Request, res: Response): Promise<void> => {
@@ -10,6 +13,20 @@ export const adaptRoute = (controller: Controller) => {
     }
 
     const httpResponse: HttpResponse = await controller.handle(httpRequest)
+
+    if (httpResponse.file !== undefined) {
+      const file = httpResponse.file
+
+      var filename = path.basename(file)
+      var mimetype = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+
+      res.setHeader('Content-disposition', 'attachment; filename=' + filename)
+      res.setHeader('Content-type', mimetype)
+
+      var filestream = fs.createReadStream(file)
+      filestream.pipe(res)
+      return
+    }
 
     if (httpResponse.statusCode === 200) {
       res.status(httpResponse.statusCode).json(httpResponse.body)

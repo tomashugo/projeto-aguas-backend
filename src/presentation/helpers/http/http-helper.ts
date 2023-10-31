@@ -3,6 +3,12 @@ import { UnauthorizedError } from '../../errors/unauthorized-error'
 
 import { type HttpResponse } from '../../protocols'
 
+export const download = (file: any): HttpResponse => ({
+  statusCode: 200,
+  file,
+  body: 'download'
+})
+
 export const badRequest = (error: Error): HttpResponse => ({
   statusCode: 400,
   body: error

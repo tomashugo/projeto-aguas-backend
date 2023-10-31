@@ -21,6 +21,10 @@ def update_roteirizado(collection_name, item):
         '$set': {'roteirizado': True}
     })
 
+def update_qty_roteiro(collection_name, item):
+    collection_name.update_one({'_id': item['_id']}, {
+        '$set': {'qty_roteiro': item['qty_roteiro']}
+    })
 
 def update_base_filter_roteiro(collection_name, item, roteiro):
     collection_name.update_one({'_id': item['_id']}, {
@@ -90,7 +94,9 @@ print(matriculas_roteirizadas)
 path = os.path.join(path, "xlsx", str(filter['_id']) + ".xlsx")
 
 roteiro = criar_xlsx_json_roteiro(matriculas,
-                                  matriculas_roteirizadas, distancias_roteiro, coletores, path)
+                                  matriculas_roteirizadas, distancias_roteiro, coletores, path, qt_notas=int(filter['qt_notas']))
 
+filter['qty_roteiro'] = len(matriculas_roteirizadas)
 update_roteirizado(filters_collection, filter)
+update_qty_roteiro(filters_collection, filter)
 update_base_filter_roteiro(base_filters_collection, base_filter, roteiro)

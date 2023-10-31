@@ -1,7 +1,7 @@
 from openpyxl import Workbook
 
 
-def criar_xlsx_json_roteiro(matriculas, roteiro, distancias, coletores, path):
+def criar_xlsx_json_roteiro(matriculas, roteiro, distancias, coletores, path, qt_notas):
     print(coletores[0])
     json_roteiro = []
 
@@ -34,7 +34,7 @@ def criar_xlsx_json_roteiro(matriculas, roteiro, distancias, coletores, path):
 
         distancia = 0
 
-        if (i) % 14 != 0:
+        if (i) % qt_notas != 0:
             distancia = distancias[i]
 
         print(index_coletor)
@@ -61,7 +61,7 @@ def criar_xlsx_json_roteiro(matriculas, roteiro, distancias, coletores, path):
             'coletor': coletores[index_coletor]['coletor']
         })
 
-        if (i+1) % 14 == 0:
+        if (i+1) % qt_notas == 0:
             index_coletor += 1
 
     wb.save(path)
