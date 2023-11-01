@@ -68,11 +68,10 @@ coords = []
 for item in matriculas:
     coords.append(f"{item['COD_LONGITUDE']},{item['COD_LATITUDE']}")
 
-print(len(coords))
 # input('...')
 
 coords = ";".join(coords)
-print(coords)
+# print(coords)
 distancias = osrm_raw_table(coords)
 
 print("depois osrm_raw_table")

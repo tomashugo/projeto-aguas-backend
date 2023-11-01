@@ -22,6 +22,10 @@ def get_vertex(base):
     initialMultipoint = []
 
     for unid in base:
+        if not isinstance(unid['COD_LATITUDE'], float) and "," in unid['COD_LATITUDE']:
+            unid['COD_LATITUDE'] = ".".join(unid['COD_LATITUDE'].split(','))
+            unid['COD_LONGITUDE'] = ".".join(unid['COD_LONGITUDE'].split(','))
+
         lat = float(unid['COD_LATITUDE'])
         lng = float(unid['COD_LONGITUDE'])
 

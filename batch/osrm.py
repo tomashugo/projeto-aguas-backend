@@ -5,19 +5,19 @@ token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjo4LCJlbWFpbCI6In
 
 def get_url_raw_table(coords):
     uri = f"http://137.184.42.183:5000/table/v1/foot/{coords}?annotations=duration,distance"
+    print(uri)
     return uri
 
 
-def get_response(url, params, internal_token):
-    response = requests.get(
-        url + params)
+def get_response(url):
+    response = requests.get(url)
 
     return response.json()
 
 
 def osrm_raw_table(coords):
     # print(coords)
-    response = get_response(get_url_raw_table(coords=coords), "", token)
+    response = get_response(get_url_raw_table(coords=coords))
     print(response)
     # print(response)
     return response['distances']
