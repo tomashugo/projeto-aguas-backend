@@ -11,6 +11,12 @@ start_time = time.time()
 
 current_directory = sys.argv[1]
 
+cols_standard = ['NUM_LIGACAO', 'SUPERINTENDENCIA', 'CIDADE', 'NOM_BAIRRO', 'REFERENCIA', 'DATA_BASE', 'END_LIGACAO', 'NOM_LOGRADOURO', 'NRO',
+                 'DSC_COMPLEMENTO', 'COD_LATITUDE', 'COD_LONGITUDE', 'FONTE_COORD', 'TIPO_LIGACAO', 'DAT_LEITURA', 'DSC_OCORRENCIA', 'VALIDA_LEITURA', 'TIPO_ENTREGA',
+                 'NUM_NOTA FISCAL', 'DAT VENC', 'DIAS_VENC', 'NOM_CLIENTE', 'NUM_DOC_1', 'SIT_LIG', 'TARIFA POP', 'DEBITO_AUTOMATICO', 'FLAG_CLIENTE_NUNCA_PAGOU', 'UTILIZACAO',
+                 'TIPO_FATURAMENTO', 'TOTAL_ECO', 'QTD_ECONOMIAS_RES', 'QTD_ECONOMIAS_COM', 'QTD_ECONOMIAS_IND', 'QTD_ECONOMIAS_PUB', 'QTD_ECONOMIAS_OUT', 'CATEGORIA',
+                 'SUB_CATEGORIA', 'RESIDENCIAL_SOCIAL', 'CLASSIFICACAO', 'QTD CONTAS',	'VENCIDO',	'A VENCER',	'ULTIMO STATUS']
+
 
 def get_vertex(base):
     initialMultipoint = []
@@ -77,21 +83,26 @@ if __name__ == "__main__":
     item['qty_clients'] = len(bases)
     item['qty_filtered'] = len(nova_base)
 
-    update_qty(collection_name, item)
-
     vertex = get_vertex(nova_base)
 
     clients = []
 
     for tmp in nova_base:
-        clients.append({'num_ligacao': tmp['NUM_LIGACAO'], 'cidade': tmp['CIDADE'], 'bairro': tmp['NOM_BAIRRO'], 'endereco_completo': tmp['END_LIGACAO'], 'lat': float(
-            tmp['COD_LATITUDE']), 'lng': float(tmp['COD_LONGITUDE'])})
+        obj = {}
+        # print(tmp.keys())
+        # input('...')
+        for col in cols_standard:
+            col_tmp = "_".join(col.split(' '))
+            obj[col] = tmp[col_tmp]
+        clients.append(obj)
 
     dbname['base-filters'].insert_one({
         'filterId': item['_id'],
         'vertex': vertex,
         'clients': clients
     })
+
+    update_qty(collection_name, item)
 
     print('-----')
     print(len(bases))

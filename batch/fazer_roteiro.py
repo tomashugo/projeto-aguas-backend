@@ -9,7 +9,7 @@ def fazer_roteiro(matriz_distancias, matriculas, matricula_inicio, qt_coletores,
     distancias_roteiro = []
 
     for index, matricula in enumerate(matriculas):
-        if (str(matricula['num_ligacao']) == str(matricula_inicio)):
+        if (str(matricula['NUM_LIGACAO']) == str(matricula_inicio)):
             index_inicio = index
             break
 

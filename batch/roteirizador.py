@@ -66,7 +66,7 @@ for coletor in filter['dados_coletores'].split('\n'):
 coords = []
 
 for item in matriculas:
-    coords.append(f"{item['lng']},{item['lat']}")
+    coords.append(f"{item['COD_LONGITUDE']},{item['COD_LATITUDE']}")
 
 print(len(coords))
 # input('...')
