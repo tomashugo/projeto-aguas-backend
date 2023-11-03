@@ -4,7 +4,7 @@ export interface BaseFilterLatLng {
 }
 
 export interface FilterClientModel {
-  num_ligacao: number
+  NUM_LIGACAO: number
   lat: number
   lng: number
 }
@@ -13,4 +13,5 @@ export interface BaseFilterModel {
   filterId: string
   vertex: BaseFilterLatLng[]
   clients: FilterClientModel[]
+  roteiro?: FilterClientModel[]
 }
