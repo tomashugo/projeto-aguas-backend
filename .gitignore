@@ -6,3 +6,4 @@ base_json
 .vscode
 batch/__pycache__
 xlsx
+sobras

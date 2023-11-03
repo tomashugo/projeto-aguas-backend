@@ -25,20 +25,27 @@ def fazer_roteiro(matriz_distancias, matriculas, matricula_inicio, qt_coletores,
         indice = []
 
         while continuar and len(matriculas_roteirizadas) < quantidade:
-            indices = [i for i, x in enumerate(
-                matriz_distancias[index_inicio]) if x == vetor_distancias[inicio_busca]]
+            print(index_inicio)
+            print(inicio_busca)
+            try:
+                indices = [i for i, x in enumerate(
+                    matriz_distancias[index_inicio]) if x == vetor_distancias[inicio_busca]]
 
-            indice = [x for x in indices if x not in matriculas_roteirizadas]
+                indice = [x for x in indices if x not in matriculas_roteirizadas]
 
-            if len(indice) > 0:
-                continuar = False
-                if len(distancias_roteiro) == 0:
-                    distancias_roteiro.append(0)
+                if len(indice) > 0:
+                    continuar = False
+                    if len(distancias_roteiro) == 0:
+                        distancias_roteiro.append(0)
+                    else:
+                        distancias_roteiro.append(vetor_distancias[inicio_busca])
                 else:
-                    distancias_roteiro.append(vetor_distancias[inicio_busca])
-            else:
-                continuar = True
-                inicio_busca += 1
+                    continuar = True
+                    inicio_busca += 1
+            except:
+                print(len(matriculas_roteirizadas))
+                input('...')
+                True
 
         try:
             index_inicio = indice[0]
