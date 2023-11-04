@@ -6,6 +6,7 @@ import { badRequest, download, ok, serverError } from '../../helpers/http/http-h
 
 import { type Controller, type HttpRequest, type HttpResponse } from '../../protocols'
 import { InvalidParamError } from '../../errors/invalid-param-error'
+import env from '../../../main/config/env'
 
 export class DownloadSobrasController implements Controller {
   constructor (private readonly loadBaseFilterById: LoadBaseFilterById) {}
@@ -31,7 +32,7 @@ export class DownloadSobrasController implements Controller {
           worksheet.addRow(item)
         })
   
-        const exportPath = path.resolve('/home/tomas/dev/projeto-aguas-backend/sobras', `sobras-${id}.xlsx`)
+        const exportPath = path.resolve(`${env.fullPath}/sobras`, `sobras-${id}.xlsx`)
         await workbook.xlsx.writeFile(exportPath)
         return download(exportPath)
       }
