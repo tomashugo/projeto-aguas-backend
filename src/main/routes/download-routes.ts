@@ -5,5 +5,5 @@ import { type Router } from 'express'
 
 export default (router: Router): void => {
   // eslint-disable-next-line @typescript-eslint/no-misused-promises
-  router.get('/download/:id', adaptRoute(makeDownloadController()))
+  router.get('/download/:id/:accessToken', adaptRoute(makeDownloadController()))
 }

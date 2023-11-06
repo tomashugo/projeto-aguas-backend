@@ -1,19 +1,31 @@
 import Excel from 'exceljs'
 import path from 'path'
 
-import { LoadBaseFilterById } from '../../../domain/usecases/load-base-filter-by-id'
-import { badRequest, download, ok, serverError } from '../../helpers/http/http-helper'
+import { type LoadBaseFilterById } from '../../../domain/usecases/load-base-filter-by-id'
+import { badRequest, download, serverError, unauthorized } from '../../helpers/http/http-helper'
 
-import { type Controller, type HttpRequest, type HttpResponse } from '../../protocols'
-import { InvalidParamError } from '../../errors/invalid-param-error'
 import env from '../../../main/config/env'
 
+import { InvalidParamError } from '../../errors/invalid-param-error'
+
+import { type LoadAccountByAccessToken } from '../../../domain/usecases/load-account-by-access-token'
+import { type Controller, type HttpRequest, type HttpResponse } from '../../protocols'
+
 export class DownloadSobrasController implements Controller {
-  constructor (private readonly loadBaseFilterById: LoadBaseFilterById) {}
+  constructor (
+    private readonly loadBaseFilterById: LoadBaseFilterById,
+    private readonly loadAccountByAccessToken: LoadAccountByAccessToken
+  ) { }
 
   async handle (httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      const { id } = httpRequest.params
+      const { id, accessToken } = httpRequest.params
+
+      const user = await this.loadAccountByAccessToken.loadByAccessToken(accessToken)
+      if (user === null) {
+        return unauthorized()
+      }
+
       const baseFilter = await this.loadBaseFilterById.load(id)
       const clients = baseFilter?.clients
       const filter = baseFilter?.roteiro?.map((item: any) => item.num_ligacao)
@@ -24,19 +36,18 @@ export class DownloadSobrasController implements Controller {
 
       if (filteredClients !== undefined) {
         const columnsNames = Object.getOwnPropertyNames(filteredClients[0])
-        const columns = columnsNames.map((item) => ({key: item, header: item}))
-  
+        const columns = columnsNames.map((item) => ({ key: item, header: item }))
+
         worksheet.columns = columns
 
         filteredClients?.forEach((item) => {
           worksheet.addRow(item)
         })
-  
+
         const exportPath = path.resolve(`${env.fullPath}/sobras`, `sobras-${id}.xlsx`)
         await workbook.xlsx.writeFile(exportPath)
         return download(exportPath)
-      }
-      else {
+      } else {
         return badRequest(new InvalidParamError('id'))
       }
     } catch (error) {
