@@ -17,7 +17,7 @@ export class UploadController implements Controller {
         return badRequest(error)
       }
 
-      const { accountName } = httpRequest.params.accountName
+      const { accountName } = httpRequest.params
 
       const upload = await this.addUploadedFile.add({ createdBy: accountName, status: 'waiting', createdAt: new Date(), ...httpRequest.file })
 
