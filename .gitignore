@@ -7,3 +7,4 @@ base_json
 batch/__pycache__
 xlsx
 sobras
+src/main/config/env.ts
