@@ -14,6 +14,8 @@ export class FilterController implements Controller {
   async handle (httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
       const validationError = this.validation.validate(httpRequest.body)
+      const { accountName } = httpRequest.params
+
       if (validationError) {
         return badRequest(validationError)
       }
@@ -71,7 +73,7 @@ export class FilterController implements Controller {
         qt_coletores,
         qt_notas,
         createdAt: new Date(),
-        createdBy: 'root'
+        createdBy: accountName
       })
       return ok(filter)
     } catch (error) {
