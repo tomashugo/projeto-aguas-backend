@@ -23,7 +23,7 @@ export class UploadedFileMongoRepository implements AddUploadedFileRepository, L
     const elements: any = []
 
     const uploadCollection = await MongoHelper.getCollection('uploads')
-    const result = uploadCollection.find({})
+    const result = uploadCollection.find({}).sort('createdAt', -1).limit(10)
     while (await result.hasNext()) {
       const item = await result.next()
       elements.push(item)
