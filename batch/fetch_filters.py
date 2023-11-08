@@ -18,6 +18,21 @@ cols_standard = ['NUM_LIGACAO', 'SUPERINTENDENCIA', 'CIDADE', 'NOM_BAIRRO', 'REF
                  'SUB_CATEGORIA', 'RESIDENCIAL_SOCIAL', 'CLASSIFICACAO', 'QTD CONTAS',	'VENCIDO',	'A VENCER',	'ULTIMO STATUS']
 
 
+def load_new_coords(collection_name):
+    item_details = collection_name.find({})
+
+    coords = {}
+
+    for coord in item_details:
+        num_ligacao = coord['num_ligacao']
+        if coord['lat_posterior'] != 0 and coord['lng_posterior'] != 0:
+            coords[num_ligacao] = {
+                'lat_posterior': coord['lat_posterior'], 'lng_posterior': coord['lng_posterior']
+            }
+
+    return coords
+
+
 def get_vertex(base):
     initialMultipoint = []
 
@@ -48,7 +63,6 @@ def update_qty(collection_name, item):
     })
 
 
-
 def get_database():
     CONNECTION_STRING = "mongodb+srv://aguas:PuDN3fzRGGewBf6U@cluster1.t60la.mongodb.net/aguas-do-rio?retryWrites=true&w=majority"
     # CONNECTION_STRING = "mongodb://localhost:27017"
@@ -69,7 +83,6 @@ if __name__ == "__main__":
     except:
         exit()
 
-
     bases_itr = dbname['base-clients'].find(
         {'baseId':  ObjectId(item['base'])})
 
@@ -78,11 +91,11 @@ if __name__ == "__main__":
     for base in bases_itr:
         bases.append(base)
 
-    print(bases)
+    # print(bases)
 
     nova_base = filtrar_bases(bases, item)
-    
-    print(nova_base)
+
+    # print(nova_base)
 
     item['qty_clients'] = len(bases)
     item['qty_filtered'] = len(nova_base)
@@ -100,6 +113,29 @@ if __name__ == "__main__":
             obj[col] = tmp[col_tmp]
         clients.append(obj)
 
+    new_coords = load_new_coords(dbname['new-coords'])
+
+    qt_ajustada = 0
+
+    for client in clients:
+        try:
+            num_ligacao = client['num_ligacao']
+            lat = new_coords[num_ligacao]['lat_posterior']
+            lng = new_coords[num_ligacao]['lng_posterior']
+
+            client['COD_LATITUDE'] = lat
+            client['COD_LONGITUDE'] = lng
+
+            qt_ajustada = qt_ajustada + 1
+        except:
+            True
+
+    print('-----')
+    print(len(bases))
+    print(len(nova_base))
+    print(len(list(new_coords.keys())))
+    print(qt_ajustada)
+
     dbname['base-filters'].insert_one({
         'filterId': item['_id'],
         'vertex': vertex,
@@ -107,7 +143,3 @@ if __name__ == "__main__":
     })
 
     update_qty(collection_name, item)
-
-    print('-----')
-    print(len(bases))
-    print(len(nova_base))
