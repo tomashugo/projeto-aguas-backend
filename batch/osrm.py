@@ -4,7 +4,8 @@ token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjo4LCJlbWFpbCI6In
 
 
 def get_url_raw_table(coords):
-    uri = f"http://137.184.42.183:5000/table/v1/foot/{coords}?annotations=duration,distance"
+    # uri = f"http://137.184.42.183:5000/table/v1/foot/{coords}?annotations=duration,distance"
+    uri = f"http://51.222.183.158:5000/table/v1/foot/{coords}?annotations=duration,distance"
     print(uri)
     return uri
 
