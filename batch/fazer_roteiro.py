@@ -46,7 +46,7 @@ def fazer_roteiro(matriz_distancias, matriculas, matricula_inicio, qt_coletores,
             except:
                 if len(matriculas_roteirizadas) >= quantidade:
                     break
-                print(len(matriculas_roteirizadas))
+                print(f"{len(matriculas_roteirizadas)} {quantidade}")
                 True
 
         try:
