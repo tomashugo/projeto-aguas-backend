@@ -38,13 +38,15 @@ def fazer_roteiro(matriz_distancias, matriculas, matricula_inicio, qt_coletores,
                     if len(distancias_roteiro) == 0:
                         distancias_roteiro.append(0)
                     else:
-                        distancias_roteiro.append(vetor_distancias[inicio_busca])
+                        distancias_roteiro.append(
+                            vetor_distancias[inicio_busca])
                 else:
                     continuar = True
                     inicio_busca += 1
             except:
+                if len(matriculas_roteirizadas) >= quantidade:
+                    break
                 print(len(matriculas_roteirizadas))
-                input('...')
                 True
 
         try:
