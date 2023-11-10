@@ -27,6 +27,9 @@ def fazer_roteiro(matriz_distancias, matriculas, matricula_inicio, qt_coletores,
         while continuar and len(matriculas_roteirizadas) < quantidade:
             print(index_inicio)
             print(inicio_busca)
+
+            len_anterior = len(matriculas_roteirizadas)
+
             try:
                 indices = [i for i, x in enumerate(
                     matriz_distancias[index_inicio]) if x == vetor_distancias[inicio_busca]]
@@ -46,8 +49,12 @@ def fazer_roteiro(matriz_distancias, matriculas, matricula_inicio, qt_coletores,
             except:
                 if len(matriculas_roteirizadas) >= quantidade:
                     break
-                print(f"{len(matriculas_roteirizadas)} {quantidade}")
+                print(
+                    f"matriculas_roteirizadas {len(matriculas_roteirizadas)} quantidade {quantidade}")
                 True
+
+            if len_anterior == len(matriculas_roteirizadas):
+                break
 
         try:
             index_inicio = indice[0]
