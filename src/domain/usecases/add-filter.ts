@@ -21,6 +21,7 @@ export interface AddFilterModel {
   qt_coletores: number
   qt_notas: number
   baseOriginalName: string
+  includeComunidades: boolean
   createdAt: Date
   createdBy: string
 }

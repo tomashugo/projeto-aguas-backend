@@ -48,7 +48,8 @@ export class FilterController implements Controller {
         qt_coletores,
         // eslint-disable-next-line @typescript-eslint/naming-convention
         qt_notas,
-        baseOriginalName
+        baseOriginalName,
+        includeComunidades
       } = httpRequest.body
 
       const filter = await this.addFilter.add({
@@ -72,6 +73,7 @@ export class FilterController implements Controller {
         lig_ref,
         qt_coletores,
         qt_notas,
+        includeComunidades,
         createdAt: new Date(),
         createdBy: accountName
       })

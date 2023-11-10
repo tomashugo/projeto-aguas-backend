@@ -119,7 +119,7 @@ if __name__ == "__main__":
 
     for client in clients:
         try:
-            num_ligacao = client['num_ligacao']
+            num_ligacao = client['NUM_LIGACAO']
             lat = new_coords[num_ligacao]['lat_posterior']
             lng = new_coords[num_ligacao]['lng_posterior']
 
