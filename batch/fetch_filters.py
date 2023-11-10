@@ -171,6 +171,8 @@ if __name__ == "__main__":
     print(len(list(new_coords.keys())))
     print(qt_ajustada)
 
+    item['qty_filtered'] = len(clients)
+
     dbname['base-filters'].insert_one({
         'filterId': item['_id'],
         'vertex': vertex,
