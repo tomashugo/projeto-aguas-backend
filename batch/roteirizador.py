@@ -1,7 +1,7 @@
 import sys
 import os
 from pymongo import MongoClient
-from osrm import osrm_raw_table
+from osrm import osrm_raw_table, osrm_raw_trip
 from fazer_roteiro import fazer_roteiro
 from criar_xlsx_json_roteiro import criar_xlsx_json_roteiro
 
@@ -10,7 +10,6 @@ path = sys.argv[1]
 
 def get_database():
     CONNECTION_STRING = "mongodb+srv://aguas:PuDN3fzRGGewBf6U@cluster1.t60la.mongodb.net/aguas-do-rio?retryWrites=true&w=majority"
-    # CONNECTION_STRING = "mongodb://localhost:27017"
 
     client = MongoClient(CONNECTION_STRING, maxPoolSize=2000)
     return client['aguas-do-rio']
@@ -21,10 +20,12 @@ def update_roteirizado(collection_name, item):
         '$set': {'roteirizado': True}
     })
 
+
 def update_qty_roteiro(collection_name, item):
     collection_name.update_one({'_id': item['_id']}, {
         '$set': {'qty_roteiro': item['qty_roteiro']}
     })
+
 
 def update_base_filter_roteiro(collection_name, item, roteiro):
     collection_name.update_one({'_id': item['_id']}, {
@@ -68,32 +69,18 @@ coords = []
 for item in matriculas:
     coords.append(f"{item['COD_LONGITUDE']},{item['COD_LATITUDE']}")
 
-# input('...')
-
 coords = ";".join(coords)
-# print(coords)
-distancias = osrm_raw_table(coords)
+order = osrm_raw_trip(coords)
 
-print("depois osrm_raw_table")
-
-candidatos_matriculas_roteirizadas = []
-candidatos_distancias_roteiros = []
-candidatos_distancias = []
-
-matriculas_roteirizadas, distancias_roteiro = fazer_roteiro(matriz_distancias=distancias,
-                                                            matriculas=matriculas, matricula_inicio=filter[
-                                                                'lig_ref'],
-                                                            qt_coletores=len(coletores), qt_notas=int(filter['qt_notas']))
-
-candidatos_matriculas_roteirizadas.append(matriculas_roteirizadas)
-candidatos_distancias_roteiros.append(distancias_roteiro)
+matriculas_roteirizadas = order[0:len(
+    coletores)*int(filter['qt_notas'])]
 
 print(matriculas_roteirizadas)
 
 path = os.path.join(path, "xlsx", str(filter['_id']) + ".xlsx")
 
 roteiro = criar_xlsx_json_roteiro(matriculas,
-                                  matriculas_roteirizadas, distancias_roteiro, coletores, path, qt_notas=int(filter['qt_notas']))
+                                  matriculas_roteirizadas, coletores, path, qt_notas=int(filter['qt_notas']))
 
 filter['qty_roteiro'] = len(matriculas_roteirizadas)
 update_roteirizado(filters_collection, filter)
