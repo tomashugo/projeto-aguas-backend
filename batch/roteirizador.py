@@ -59,12 +59,33 @@ except:
 matriculas = base_filter['clients']
 coletores = []
 
+print(matriculas)
+# input('...')
+
 for coletor in filter['dados_coletores'].split('\n'):
     if coletor != '':
         coletor = coletor.split(',')
         coletores.append({'equipe': coletor[0], 'coletor': coletor[1]})
 
 coords = []
+
+lig_ref = filter['lig_ref']
+print(lig_ref)
+# input('...')
+
+index_matricula = -1
+
+for i, item in enumerate(matriculas):
+    if int(item['NUM_LIGACAO']) == int(lig_ref):
+        print("encontrei um igual")
+        index_matricula = i
+        break
+
+matricula_inicio = matriculas.pop(index_matricula)
+print(f"matricula inicio: {matricula_inicio}")
+matriculas.insert(0, matricula_inicio)
+print(matriculas[0])
+# input('...')
 
 for item in matriculas:
     coords.append(f"{item['COD_LONGITUDE']},{item['COD_LATITUDE']}")
