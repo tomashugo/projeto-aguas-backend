@@ -17,6 +17,19 @@ def fazer_roteiro(matriz_distancias, matriculas, matricula_inicio, qt_coletores,
         matriculas_roteirizadas.append(index_inicio)
 
         vetor_distancias = matriz_distancias[index_inicio].copy()
+        max_vetor_distancias = -1
+
+        for item in vetor_distancias:
+            if (not item is None) and (item > max_vetor_distancias):
+                max_vetor_distancias = item
+
+        print(f"max vetor distancias: {max_vetor_distancias}")
+        # input('...')
+
+        for i, item in enumerate(vetor_distancias):
+            if item is None:
+                vetor_distancias[i] = max_vetor_distancias
+
         vetor_distancias.sort()
 
         continuar = True
@@ -45,7 +58,7 @@ def fazer_roteiro(matriz_distancias, matriculas, matricula_inicio, qt_coletores,
                     inicio_busca += 1
             except:
                 print(len(matriculas_roteirizadas))
-                input('...')
+                # input('...')
                 True
 
         try:

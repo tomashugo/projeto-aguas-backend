@@ -4,6 +4,7 @@ from pymongo import MongoClient
 from osrm import osrm_raw_table
 from fazer_roteiro import fazer_roteiro
 from criar_xlsx_json_roteiro import criar_xlsx_json_roteiro
+import bson
 
 path = sys.argv[1]
 
@@ -39,6 +40,9 @@ filters_collection = dbname['filters']
 
 filter_details = filters_collection.find(
     {'roteirizado': False, 'lig_ref': {'$ne': None}}).sort('createdAt', 1).limit(1)
+
+filter_details = filters_collection.find(
+    {'_id': bson.objectid.ObjectId('65525e87f21b6eb43238374b')}).sort('createdAt', 1).limit(1)
 
 try:
     filter = filter_details.next()
