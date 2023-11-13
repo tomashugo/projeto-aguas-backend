@@ -41,8 +41,8 @@ filters_collection = dbname['filters']
 filter_details = filters_collection.find(
     {'roteirizado': False, 'lig_ref': {'$ne': None}}).sort('createdAt', 1).limit(1)
 
-filter_details = filters_collection.find(
-    {'_id': bson.objectid.ObjectId('65525e87f21b6eb43238374b')}).sort('createdAt', 1).limit(1)
+# filter_details = filters_collection.find(
+#     {'_id': bson.objectid.ObjectId('65525e87f21b6eb43238374b')}).sort('createdAt', 1).limit(1)
 
 try:
     filter = filter_details.next()
