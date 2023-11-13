@@ -12,7 +12,7 @@ def get_url_raw_table(coords):
 
 def get_url_raw_trip(coords):
     # uri = f"http://137.184.42.183:5000/table/v1/foot/{coords}?annotations=duration,distance"
-    uri = f"http://51.222.183.158:5000/trip/v1/foot/{coords}?annotations=duration,distance"
+    uri = f"http://51.222.183.158:5000/trip/v1/foot/{coords}?source=first"
     # print(uri)
     return uri
 
