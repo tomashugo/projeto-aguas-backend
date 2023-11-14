@@ -6,7 +6,14 @@ token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjo4LCJlbWFpbCI6In
 def get_url_raw_table(coords):
     # uri = f"http://137.184.42.183:5000/table/v1/foot/{coords}?annotations=duration,distance"
     uri = f"http://51.222.183.158:5000/table/v1/foot/{coords}?annotations=duration,distance"
-    print(uri)
+    # print(uri)
+    return uri
+
+
+def get_url_raw_trip(coords):
+    # uri = f"http://137.184.42.183:5000/table/v1/foot/{coords}?annotations=duration,distance"
+    uri = f"http://51.222.183.158:5000/trip/v1/foot/{coords}?source=first"
+    # print(uri)
     return uri
 
 
@@ -14,6 +21,16 @@ def get_response(url):
     response = requests.get(url)
 
     return response.json()
+
+
+def osrm_raw_trip(coords):
+    response = get_response(get_url_raw_trip(coords=coords))
+    waypoints = []
+
+    for item in response['waypoints']:
+        waypoints.append(item['waypoint_index'])
+
+    return waypoints
 
 
 def osrm_raw_table(coords):

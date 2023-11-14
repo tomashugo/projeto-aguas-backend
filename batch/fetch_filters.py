@@ -6,6 +6,8 @@ from bson.objectid import ObjectId
 from shapely.geometry import MultiPoint
 
 from filtrar_bases import filtrar_bases
+from filtro_comunidades_online import filtro_comunidades_online
+from filtro_ligacoes_dentro_da_base import filtro_ligacoes_dentro_da_base
 
 start_time = time.time()
 
@@ -16,6 +18,27 @@ cols_standard = ['NUM_LIGACAO', 'SUPERINTENDENCIA', 'CIDADE', 'NOM_BAIRRO', 'REF
                  'NUM_NOTA FISCAL', 'DAT VENC', 'DIAS_VENC', 'NOM_CLIENTE', 'NUM_DOC_1', 'SIT_LIG', 'TARIFA POP', 'DEBITO_AUTOMATICO', 'FLAG_CLIENTE_NUNCA_PAGOU', 'UTILIZACAO',
                  'TIPO_FATURAMENTO', 'TOTAL_ECO', 'QTD_ECONOMIAS_RES', 'QTD_ECONOMIAS_COM', 'QTD_ECONOMIAS_IND', 'QTD_ECONOMIAS_PUB', 'QTD_ECONOMIAS_OUT', 'CATEGORIA',
                  'SUB_CATEGORIA', 'RESIDENCIAL_SOCIAL', 'CLASSIFICACAO', 'QTD CONTAS',	'VENCIDO',	'A VENCER',	'ULTIMO STATUS']
+
+
+def filtrar_comunidades(collection_name, base):
+    nova_base = []
+    condition = []
+
+    for item in base:
+        condition.append({'num_ligacao': item['NUM_LIGACAO']})
+
+    itr = collection_name.find({'$or': condition})
+
+    estao_em_comunidades = []
+
+    for item in itr:
+        estao_em_comunidades.append(item['num_ligacao'])
+
+    for item in base:
+        if item['NUM_LIGACAO'] not in estao_em_comunidades:
+            nova_base.append(item)
+
+    return nova_base, len(base), len(nova_base)
 
 
 def load_new_coords(collection_name):
@@ -119,7 +142,7 @@ if __name__ == "__main__":
 
     for client in clients:
         try:
-            num_ligacao = client['num_ligacao']
+            num_ligacao = client['NUM_LIGACAO']
             lat = new_coords[num_ligacao]['lat_posterior']
             lng = new_coords[num_ligacao]['lng_posterior']
 
@@ -130,11 +153,25 @@ if __name__ == "__main__":
         except:
             True
 
+    clients = filtro_ligacoes_dentro_da_base(vertex, clients)
+
+    if item['includeComunidades'] == False:
+        # clients, antes, depois = filtrar_comunidades(
+        #     dbname['layer-comunidades'], clients)
+
+        clients, antes, depois = filtro_comunidades_online(
+            vertex=vertex, base=clients)
+
+        print(f"Clientes antes do filtro: {antes}")
+        print(f"Clientes depois do filtro: {depois}")
+
     print('-----')
     print(len(bases))
-    print(len(nova_base))
+    print(len(clients))
     print(len(list(new_coords.keys())))
     print(qt_ajustada)
+
+    item['qty_filtered'] = len(clients)
 
     dbname['base-filters'].insert_one({
         'filterId': item['_id'],

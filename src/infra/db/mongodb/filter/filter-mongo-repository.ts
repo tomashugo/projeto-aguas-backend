@@ -34,7 +34,7 @@ export class FilterMongoRepository implements AddFilterRepository, ListFilterRep
     const elements: any = []
 
     const filterCollection = await MongoHelper.getCollection('filters')
-    const result = filterCollection.find({}).sort('createdAt', -1)//.limit(20)
+    const result = filterCollection.find({}).sort('createdAt', -1) // .limit(20)
 
     while (await result.hasNext()) {
       const item = await result.next()

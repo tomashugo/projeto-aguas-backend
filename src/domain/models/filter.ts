@@ -22,6 +22,7 @@ export interface FilterModel {
   qt_notas: number
   qty_clients?: number
   qty_filtered?: number
+  includeComunidades?: boolean
   createdAt: Date
   createdBy: string
 }
