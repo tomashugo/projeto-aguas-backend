@@ -6,6 +6,12 @@ from pymongo import MongoClient
 from openpyxl import load_workbook
 from datetime import datetime
 
+if 'MONGO_URL' in list(os.environ.keys()):
+    CONNECTION_STRING = os.environ['MONGO_URL']
+else:
+    CONNECTION_STRING = "mongodb://localhost:27017/aguas-do-rio"
+
+
 start_time = time.time()
 
 current_directory = sys.argv[1]
@@ -47,15 +53,15 @@ def invalidate(collection_name, item, message):
 
 
 def get_database():
-    CONNECTION_STRING = "mongodb+srv://aguas:PuDN3fzRGGewBf6U@cluster1.t60la.mongodb.net/aguas-do-rio?retryWrites=true&w=majority"
+    # CONNECTION_STRING = "mongodb+srv://aguas:PuDN3fzRGGewBf6U@cluster1.t60la.mongodb.net/aguas-do-rio?retryWrites=true&w=majority"
     # CONNECTION_STRING = "mongodb://localhost:27017"
-
     client = MongoClient(CONNECTION_STRING, maxPoolSize=2000)
+    print(CONNECTION_STRING)
     return client['aguas-do-rio']
 
 
 if __name__ == "__main__":
-    print("entrei aqui")
+    print("MAIN")
     dbname = get_database()
     collection_name = dbname['uploads']
 

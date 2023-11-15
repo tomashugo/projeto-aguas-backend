@@ -4,13 +4,17 @@ from pymongo import MongoClient
 from osrm import osrm_raw_table
 from fazer_roteiro import fazer_roteiro
 from criar_xlsx_json_roteiro import criar_xlsx_json_roteiro
-import bson
+
+if 'MONGO_URL' in list(os.environ.keys()):
+    CONNECTION_STRING = os.environ['MONGO_URL']
+else:
+    CONNECTION_STRING = "mongodb://localhost:27017/aguas-do-rio"
 
 path = sys.argv[1]
 
 
 def get_database():
-    CONNECTION_STRING = "mongodb+srv://aguas:PuDN3fzRGGewBf6U@cluster1.t60la.mongodb.net/aguas-do-rio?retryWrites=true&w=majority"
+    # CONNECTION_STRING = "mongodb+srv://aguas:PuDN3fzRGGewBf6U@cluster1.t60la.mongodb.net/aguas-do-rio?retryWrites=true&w=majority"
     # CONNECTION_STRING = "mongodb://localhost:27017"
 
     client = MongoClient(CONNECTION_STRING, maxPoolSize=2000)

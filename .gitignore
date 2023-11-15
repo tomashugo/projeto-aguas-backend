@@ -4,7 +4,8 @@ uploads
 base_json
 .env
 .vscode
-batch/__pycache__
 xlsx
 sobras
 src/main/config/env.ts
+*.pyc
+batch/__pycache__/

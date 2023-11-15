@@ -1,5 +1,6 @@
 import sys
 import time
+import os
 
 from pymongo import MongoClient
 from bson.objectid import ObjectId
@@ -8,6 +9,11 @@ from shapely.geometry import MultiPoint
 from filtrar_bases import filtrar_bases
 from filtro_comunidades_online import filtro_comunidades_online
 from filtro_ligacoes_dentro_da_base import filtro_ligacoes_dentro_da_base
+
+if 'MONGO_URL' in list(os.environ.keys()):
+    CONNECTION_STRING = os.environ['MONGO_URL']
+else:
+    CONNECTION_STRING = "mongodb://localhost:27017/aguas-do-rio"
 
 start_time = time.time()
 
@@ -87,9 +93,9 @@ def update_qty(collection_name, item):
 
 
 def get_database():
-    CONNECTION_STRING = "mongodb+srv://aguas:PuDN3fzRGGewBf6U@cluster1.t60la.mongodb.net/aguas-do-rio?retryWrites=true&w=majority"
+    # CONNECTION_STRING = "mongodb+srv://aguas:PuDN3fzRGGewBf6U@cluster1.t60la.mongodb.net/aguas-do-rio?retryWrites=true&w=majority"
     # CONNECTION_STRING = "mongodb://localhost:27017"
-
+    print(CONNECTION_STRING)
     client = MongoClient(CONNECTION_STRING, maxPoolSize=2000)
     return client['aguas-do-rio']
 
@@ -105,6 +111,8 @@ if __name__ == "__main__":
         item = item_details.next()
     except:
         exit()
+    
+    print(item)
 
     bases_itr = dbname['base-clients'].find(
         {'baseId':  ObjectId(item['base'])})
