@@ -10,7 +10,6 @@ import { type AddFilterModel } from '../../../../domain/usecases/add-filter'
 
 export class FilterMongoRepository implements AddFilterRepository, ListFilterRepository, LoadFilterByIdRepository, EditFilterRepository {
   async edit (filterData: FilterModel): Promise<FilterModel> {
-    console.log(filterData)
     const filterCollection = await MongoHelper.getCollection('filters')
 
     await filterCollection.updateOne({ _id: new ObjectId(filterData.id) }, {
