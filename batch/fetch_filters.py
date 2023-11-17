@@ -9,6 +9,7 @@ from shapely.geometry import MultiPoint
 from filtrar_bases import filtrar_bases
 from filtro_comunidades_online import filtro_comunidades_online
 from filtro_ligacoes_dentro_da_base import filtro_ligacoes_dentro_da_base
+from filtro_rede_only import filtro_rede_only
 
 if 'MONGO_URL' in list(os.environ.keys()):
     CONNECTION_STRING = os.environ['MONGO_URL']
@@ -164,11 +165,16 @@ if __name__ == "__main__":
     clients = filtro_ligacoes_dentro_da_base(vertex, clients)
 
     if item['includeComunidades'] == False:
-        # clients, antes, depois = filtrar_comunidades(
-        #     dbname['layer-comunidades'], clients)
-
         clients, antes, depois = filtro_comunidades_online(
             vertex=vertex, base=clients)
+
+        print(f"Clientes antes do filtro: {antes}")
+        print(f"Clientes depois do filtro: {depois}")
+
+    item['includeOnlyRede'] = True
+
+    if item['includeOnlyRede'] == True:
+        clients, antes, depois = filtro_rede_only(vertex=vertex, base=clients, collection=dbname['rede-agua'])
 
         print(f"Clientes antes do filtro: {antes}")
         print(f"Clientes depois do filtro: {depois}")
