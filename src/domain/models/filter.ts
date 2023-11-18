@@ -23,6 +23,7 @@ export interface FilterModel {
   qty_clients?: number
   qty_filtered?: number
   includeComunidades?: boolean
+  includeOnlyRede?: boolean
   createdAt: Date
   createdBy: string
 }

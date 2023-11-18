@@ -10,6 +10,7 @@ from filtrar_bases import filtrar_bases
 from filtro_comunidades_online import filtro_comunidades_online
 from filtro_ligacoes_dentro_da_base import filtro_ligacoes_dentro_da_base
 from filtro_rede_only import filtro_rede_only
+from get_rede_agua import get_rede_agua
 
 if 'MONGO_URL' in list(os.environ.keys()):
     CONNECTION_STRING = os.environ['MONGO_URL']
@@ -171,13 +172,17 @@ if __name__ == "__main__":
         print(f"Clientes antes do filtro: {antes}")
         print(f"Clientes depois do filtro: {depois}")
 
-    item['includeOnlyRede'] = True
+    # item['includeOnlyRede'] = True
+
+    rede_de_agua = None
 
     if item['includeOnlyRede'] == True:
-        clients, antes, depois = filtro_rede_only(vertex=vertex, base=clients, collection=dbname['rede-agua'])
+        clients, antes, depois, rede_de_agua = filtro_rede_only(vertex=vertex, base=clients, collection=dbname['rede-agua'])
 
         print(f"Clientes antes do filtro: {antes}")
         print(f"Clientes depois do filtro: {depois}")
+    else:
+        rede_de_agua = get_rede_agua(vertex=vertex, base=clients, collection=dbname['rede-agua'])
 
     print('-----')
     print(len(bases))
@@ -190,7 +195,8 @@ if __name__ == "__main__":
     dbname['base-filters'].insert_one({
         'filterId': item['_id'],
         'vertex': vertex,
-        'clients': clients
+        'clients': clients,
+        'rede_de_agua': rede_de_agua
     })
 
     update_qty(collection_name, item)

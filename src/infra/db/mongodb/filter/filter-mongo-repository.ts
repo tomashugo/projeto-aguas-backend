@@ -44,6 +44,7 @@ export class FilterMongoRepository implements AddFilterRepository, ListFilterRep
   }
 
   async add (filterData: AddFilterModel): Promise<FilterModel> {
+    console.log(filterData)
     const filterCollection = await MongoHelper.getCollection('filters')
     const result = await filterCollection.insertOne(filterData)
     const id = result.insertedId

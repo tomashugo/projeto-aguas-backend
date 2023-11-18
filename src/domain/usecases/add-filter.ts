@@ -22,6 +22,7 @@ export interface AddFilterModel {
   qt_notas: number
   baseOriginalName: string
   includeComunidades: boolean
+  includeOnlyRede: boolean
   createdAt: Date
   createdBy: string
 }

@@ -85,4 +85,4 @@ def filtro_rede_only(vertex, base, collection):
             if to_break == True:
                 break
 
-    return base_de_retorno, len(base), len(base_de_retorno)
+    return base_de_retorno, len(base), len(base_de_retorno), redes_under_test
