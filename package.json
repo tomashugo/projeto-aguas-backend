@@ -1,7 +1,7 @@
 {
   "name": "backend-projeto-aguas",
-  "version": "1.0.0",
-  "description": "",
+  "version": "1.5.0",
+  "description": "Backend do aria, sistema de roteirização de serviços",
   "main": "index.js",
   "scripts": {
     "build": "rimraf dist && tsc",
