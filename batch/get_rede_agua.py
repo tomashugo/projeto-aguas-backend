@@ -49,11 +49,11 @@ def get_rede_agua(vertex, base, collection):
         line = LineString(coords)
         
         if 'DIAMETRO' in list(rede.keys()):
-            if polygon_under_test.intersects(line) and (rede['DIAMETRO'] <= 250.0):
+            if polygon_under_test.intersects(line) and (rede['DIAMETRO'] <= 500.0):
                 redes_under_test.append(rede)
 
         if 'D' in list(rede.keys()):
-            if polygon_under_test.intersects(line) and (rede['D'] <= 250.0):
+            if polygon_under_test.intersects(line) and (rede['D'] <= 500.0):
                 redes_under_test.append(rede)
 
     return redes_under_test

@@ -4,8 +4,12 @@ from shapely import Polygon, Point
 def filtro_ligacoes_dentro_da_base(vertex, base):
     vertex_points = []
 
-    for p in vertex:
-        vertex_points.append([p['lat'], p['lng']])
+    try:
+        for p in vertex:
+            vertex_points.append([p['lat'], p['lng']])
+    except:
+        print(vertex)
+        input('..')
 
     polygon_under_test = Polygon(vertex_points)
 

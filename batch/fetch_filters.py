@@ -124,11 +124,14 @@ if __name__ == "__main__":
     for base in bases_itr:
         bases.append(base)
 
-    # print(bases)
-
+    print(f"length bases {len(bases)}")
+    print(bases[0])
+    print(item)
     nova_base = filtrar_bases(bases, item)
 
-    # print(nova_base)
+    print("nova base")
+    print(nova_base)
+    # input('...')
 
     item['qty_clients'] = len(bases)
     item['qty_filtered'] = len(nova_base)
@@ -139,8 +142,7 @@ if __name__ == "__main__":
 
     for tmp in nova_base:
         obj = {}
-        # print(tmp.keys())
-        # input('...')
+
         for col in cols_standard:
             col_tmp = "_".join(col.split(' '))
             obj[col] = tmp[col_tmp]
@@ -152,17 +154,20 @@ if __name__ == "__main__":
 
     for client in clients:
         try:
-            num_ligacao = client['NUM_LIGACAO']
-            lat = new_coords[num_ligacao]['lat_posterior']
-            lng = new_coords[num_ligacao]['lng_posterior']
+            if client['FONTE_COORD'].lower() != 'REAMBULACAO ADRCV' and client['FONTE_COORD'].lower() != 'REAMBULACAO VCG':
+                num_ligacao = client['NUM_LIGACAO']
+                lat = new_coords[num_ligacao]['lat_posterior']
+                lng = new_coords[num_ligacao]['lng_posterior']
 
-            client['COD_LATITUDE'] = lat
-            client['COD_LONGITUDE'] = lng
+                client['COD_LATITUDE'] = lat
+                client['COD_LONGITUDE'] = lng
 
-            qt_ajustada = qt_ajustada + 1
+                qt_ajustada = qt_ajustada + 1
         except:
             True
 
+    print(vertex)
+    # input('...')
     clients = filtro_ligacoes_dentro_da_base(vertex, clients)
 
     if item['includeComunidades'] == False:
@@ -175,6 +180,7 @@ if __name__ == "__main__":
     # item['includeOnlyRede'] = True
 
     rede_de_agua = None
+
 
     if item['includeOnlyRede'] == True:
         clients, antes, depois, rede_de_agua = filtro_rede_only(vertex=vertex, base=clients, collection=dbname['rede-agua'])

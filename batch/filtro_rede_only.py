@@ -77,7 +77,7 @@ def filtro_rede_only(vertex, base, collection):
                 lat_rede = coord['lat']
                 lng_rede = coord['lng']
 
-                if haversine((latitude_cliente, longitude_cliente), (lat_rede, lng_rede),unit=Unit.METERS) <= 35.0:
+                if haversine((latitude_cliente, longitude_cliente), (lat_rede, lng_rede),unit=Unit.METERS) <= 55.0:
                     base_de_retorno.append(item_base)
                     to_break = True
                     break

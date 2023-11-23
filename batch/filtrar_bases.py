@@ -1,4 +1,7 @@
 def filtrar_bases(base, filtro):
+    print("ENTROU FILTRAR BASES")
+    print(len(base))
+    print(filtro)
     filtrado_fonte_coord = []
 
     for item in base:
@@ -17,6 +20,8 @@ def filtrar_bases(base, filtro):
         if filtro['reambulacao_vcg'] and item['FONTE_COORD'].lower() == 'REAMBULACAO VCG'.lower():
             filtrado_fonte_coord.append(item)
 
+    print(f'filtrado_fonte_coord: {len(filtrado_fonte_coord)}')
+
     filtrado_tipo_ligacao = []
 
     for item in filtrado_fonte_coord:
@@ -25,6 +30,9 @@ def filtrar_bases(base, filtro):
 
         if filtro['consumo_fixo'] and item['TIPO_LIGACAO'].lower() == 'CONSUMO FIXO'.lower():
             filtrado_tipo_ligacao.append(item)
+
+
+    print(f'filtrado_tipo_ligacao: {len(filtrado_tipo_ligacao)}')
 
     filtrado_situacao_ligacao = []
 
