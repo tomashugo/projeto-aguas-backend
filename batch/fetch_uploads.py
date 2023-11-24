@@ -98,6 +98,8 @@ if __name__ == "__main__":
     cols = []
 
     for col in workbook['Dados'][1]:
+        if col.value is None:
+            break
         cols.append(col.value.strip())
 
     if len(cols_standard) != len(cols):

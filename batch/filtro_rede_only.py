@@ -53,11 +53,11 @@ def filtro_rede_only(vertex, base, collection):
         line = LineString(coords)
         
         if 'DIAMETRO' in list(rede.keys()):
-            if polygon_under_test.intersects(line) and (rede['DIAMETRO'] <= 250.0):
+            if polygon_under_test.intersects(line) and (rede['DIAMETRO'] <= 500.0):
                 redes_under_test.append(rede)
 
         if 'D' in list(rede.keys()):
-            if polygon_under_test.intersects(line) and (rede['D'] <= 250.0):
+            if polygon_under_test.intersects(line) and (rede['D'] <= 500.0):
                 redes_under_test.append(rede)
 
     print(f"redes under test: {len(redes_under_test)}")
