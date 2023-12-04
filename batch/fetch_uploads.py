@@ -103,6 +103,7 @@ if __name__ == "__main__":
         cols.append(col.value.strip())
 
     if len(cols_standard) != len(cols):
+        print(f"len(cols_standard): {len(cols_standard)} len(cols): {len(cols)}")
         invalidate(collection_name, item,
                    'Colunas do arquivo fora do padrão adotado')
 
