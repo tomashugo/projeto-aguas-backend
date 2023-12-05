@@ -19,22 +19,28 @@ def criar_xlsx_json_roteiro(matriculas, roteiro, distancias, coletores, path, qt
 
     ws.append(cols_standard)
 
+    sequencia = 1
+
     for i, item in enumerate(roteiro):
         obj = []
 
-        for col in cols_standard[:-2]:
+        for col in cols_standard[:-3]:
             obj.append(matriculas[item][col])
 
         distancia = 0
 
         if (i) % qt_notas != 0:
             distancia = distancias[i]
+        else:
+            sequencia = 1
 
         print(index_coletor)
 
         obj.append(coletores[index_coletor]['equipe'])
         obj.append(coletores[index_coletor]['coletor'])
-        obj.append(i % qt_notas + 1)
+        obj.append(sequencia)
+
+        sequencia += 1
 
         ws.append(obj)
 

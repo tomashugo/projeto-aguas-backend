@@ -7,7 +7,7 @@ export class DbLoadConfig implements LoadConfig {
     private readonly loadConfigRepository: LoadConfigRepository
   ) { }
 
-  async load (configName: string): Promise<ConfigModel | null> {
+  async load (configName: string): Promise<ConfigModel[] | null> {
     return await this.loadConfigRepository.load(configName)
   }
 }
