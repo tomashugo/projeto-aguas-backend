@@ -283,3 +283,7 @@ if resp.status_code == 200:
     'body': resp,
     'createdAt': datetime.now()
   }) 
+  
+  dbname['uploads'].update_one({'_id': upload['_id']}, {
+      '$set': {'roteirizado': True}
+  })
