@@ -1,11 +1,10 @@
 import requests
 import json
-from openpyxl import load_workbook
+from openpyxl import Workbook
 from get_prioridade import get_prioridade
 import os
+import sys
 from datetime import datetime
-
-
 from pymongo import MongoClient
 
 if 'DATABASE_NAME' in list(os.environ.keys()):
@@ -23,6 +22,8 @@ def get_database():
   print(CONNECTION_STRING)
   return client[DATABASE_NAME]
 
+current_directory = sys.argv[1]
+
 hash_coordenadas = {}
 
 sheets = ['Dados - Geral', 'Dados - Primárias', 'Dados - Comunidade', 'Dados - Comunicação','Dados - CMB']
@@ -33,6 +34,7 @@ hash_equipe_skills = {}
 hash_area_por_cp = {}
 hash_nota_prioridade = {}
 hash_instalacao_lat_lng = {}
+hash_base = {}
 
 ## init create vehicles json - OK
 
@@ -77,7 +79,7 @@ collection_name = dbname['coordenadas-telemedidos']
 coordenadas_telemedidos_fetch = collection_name.find({})
 
 for item in coordenadas_telemedidos_fetch:
-  instalacao = item['instalacao']
+  instalacao = str(item['instalacao'])
   lat = item['lat']
   lng = item['lng']
 
@@ -103,6 +105,9 @@ try:
 except:
     exit()
 
+collection_name.update_one({'_id': upload['_id']}, {
+      '$set': {'status': 'routing'}})
+
 collection_name = dbname['base-clients']
 base_clients_fetch = collection_name.find({'baseId': upload['_id']})
 
@@ -111,9 +116,9 @@ base_clients = []
 for item in base_clients_fetch:
   base_clients.append(item)
 
-
 jobs = []
 ausencia_coordenadas = []
+instalacoes_nao_roteirizadas = []
 
 for i, item in enumerate(base_clients):
   direcionamento = item['DIRECIONAMENTO'].strip()
@@ -132,11 +137,13 @@ for i, item in enumerate(base_clients):
   endereco = list(map(lambda x: x.strip(), endereco))
   endereco = " ".join(endereco)
 
-  # try:
-  #   endereco = f"{item['ENDEREÇO'].strip()} {item['BAIRRO'].strip()} {item['MUNICIPIO'].strip()}"
-  # except:
-  #   continue
-  
+  if not instalacao is None:
+    hash_base[str(instalacao)] = {
+      'direcionamento': direcionamento,
+      'cp': cp,
+      'endereco': endereco
+    }
+
   print("depois")
 
   prioridade = get_prioridade(direcionamento, hash_nota_prioridade)
@@ -232,52 +239,134 @@ for i, item in enumerate(base_clients):
       break # break no loop de skills no primeiro skill que for encontrado e que satisfaça as condições
 
 
+  if skill == -1:
+    instalacoes_nao_roteirizadas.append(
+      {'motivo': 'Não foi possível identificar o skill necessário para o serviço', 'instalacao': instalacao, 'nota_de_servico': nota_de_servico, 'cp': cp, 'direcionamento': direcionamento, 'endereco': endereco}
+    )
+      
   print(f"prioridade: {prioridade}, area: {area}, direcionamento: {direcionamento}, skill: {skill}")
-  # input('...')
   
   if skill != -1:
     try:
       jobs.append({"id": (i+1), "description": f"{nota_de_servico},{instalacao}" , "service": 300, "delivery": [1], "skills": [skill], "priority": prioridade, "location": [hash_instalacao_lat_lng[str(instalacao)]['lng'], hash_instalacao_lat_lng[str(instalacao)]['lat']]})
     except:
       if not endereco is None:
-        endereco = endereco.split(' ')
-        endereco = list(map(lambda x: x.strip(), endereco))
-        # endereco = " ".join(endereco)
+        endereco_google = endereco.split(' ')
+        endereco_google = list(map(lambda x: x.strip(), endereco_google))
 
-        print('xxxx')
-        print(endereco)
-        # input('...')
-
-        endereco = "%20".join(endereco)
-        endereco = f'https://maps.googleapis.com/maps/api/geocode/json?address={endereco}&key=AIzaSyAkXmdY_UYjmDnrVqGpeiHwqWPeANggV1Y'
-        resp = requests.get(endereco)
+        endereco_google = "%20".join(endereco_google)
+        endereco_google = f'https://maps.googleapis.com/maps/api/geocode/json?address={endereco_google}&key=AIzaSyAkXmdY_UYjmDnrVqGpeiHwqWPeANggV1Y'
+        resp = requests.get(endereco_google)
         resp = resp.json()
 
         if resp['status'] == 'OK':      
-          coordinates = resp['results'][0]['geometry']['location']
-          jobs.append({"id": (i+1), "description": f"{nota_de_servico},{instalacao}" , "service": 300, "delivery": [1], "skills": [skill], "priority": prioridade, "location": [coordinates['lng'], coordinates['lat']]})
+          insert_coord = False
+
+          for address_component in resp['results'][0]['address_components']:
+            if 'administrative_area_level_1' in address_component['types'] and address_component['short_name'] == 'RJ':
+              insert_coord = True
+          
+
+          if insert_coord:
+            coordinates = resp['results'][0]['geometry']['location']
+            jobs.append({"id": (i+1), "description": f"{nota_de_servico},{instalacao}" , "service": 300, "delivery": [1], "skills": [skill], "priority": prioridade, "location": [coordinates['lng'], coordinates['lat']]})
+            print(f"Coordenada será aproveitada")
+          else:
+            print(f"Coordenada não será aproveitada: {resp['results'][0]['address_components']}")
+            # input('...')
 
 
-          if not instalacao is None:
+          if not instalacao is None and insert_coord:
             dbname['coordenadas-telemedidos'].insert_one({
               'instalacao': instalacao,
               'lat': coordinates['lat'],
               'lng': coordinates['lng'],
               'from_google_api': True
             })          
-
+        else:
+          instalacoes_nao_roteirizadas.append(
+            {'motivo': 'Não foi possível identificar coordenada do cliente', 'instalacao': instalacao, 'nota_de_servico': nota_de_servico, 'cp': cp, 'direcionamento': direcionamento, 'endereco': endereco}
+          )
 
 jobs_json = json.dumps(jobs, indent=2)
 dados = json.dumps({"vehicles": vehicles, "jobs": jobs}, indent=4)
 
-vroom_url = 'http://localhost:3000'
+vroom_url = 'http://64.23.130.86:3000'
 
 resp = requests.post(vroom_url, json={"vehicles": vehicles, "jobs": jobs})
+
+workbook = Workbook()
+ws = workbook.create_sheet('Roteiro')
+
+del workbook['Sheet']
+
+ws_errors = workbook.create_sheet('NãoRoteirizados')
+
+ws = workbook['Roteiro']
+
+ws.append([
+  'Ordem',
+  'Equipe',
+  'Nota',
+  'Instalação',
+  'Direcionamento',
+  'CP',
+  'Endereco',
+  'Lat',
+  'Lng',
+  'Tempo de Deslocamento'
+])
 
 if resp.status_code == 200:
   resp = (resp.json())
   print(resp)
+
+  for item in resp['routes']:
+    vehicle = item['vehicle']
+    steps = item['steps']
+
+    actualVehicle = -1
+    order = 1
+
+    for step in steps:
+      if step['type'] == 'job':
+        location = step['location']
+        description = step['description'].split(",")
+        duration = step['duration']
+
+        nota = description[0]
+        instalacao = description[1]
+        lat = location[1]
+        lng = location[0] 
+        tempo_deslocamento = duration/60
+
+        if vehicle != actualVehicle:
+          order = 1
+          actualVehicle = vehicle
+
+        print(f"Equipe: {vehicle}, Nota: {nota}, Instalação: {instalacao}, Lat: {lat}, Lng: {lng}, Tempo de deslocamento: {tempo_deslocamento}")
+
+        if not instalacao is None:
+          direcionamento = hash_base[str(instalacao)]['direcionamento']
+          cp = hash_base[str(instalacao)]['cp']
+          endereco = hash_base[str(instalacao)]['endereco']
+
+        ws.append([
+          order,
+          vehicle,
+          nota,
+          instalacao,
+          direcionamento,
+          cp,
+          endereco,
+          lat,
+          lng,
+          tempo_deslocamento
+        ])
+
+        order += 1
   
+
   dbname['vroom-response'].insert_one({
     'uploadId': upload['_id'],
     'body': resp,
@@ -287,3 +376,24 @@ if resp.status_code == 200:
   dbname['uploads'].update_one({'_id': upload['_id']}, {
       '$set': {'roteirizado': True}
   })
+  
+  ws_errors.append([
+    'Motivo',
+    'Instalação',
+    'Nota de Serviço',
+    'Cp',
+    'Direcionamento',
+    'Endereço'
+  ])
+
+  for item in instalacoes_nao_roteirizadas:
+    ws_errors.append([
+      item['motivo'],
+      item['instalacao'],
+      item['nota_de_servico'],
+      item['cp'],
+      item['direcionamento'],
+      item['endereco']
+    ])
+
+  workbook.save(f"{current_directory}/multi-routes/{upload['_id']}.xlsx")
