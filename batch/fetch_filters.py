@@ -154,7 +154,7 @@ if __name__ == "__main__":
 
     for client in clients:
         try:
-            if client['FONTE_COORD'].lower() != 'REAMBULACAO ADRCV' and client['FONTE_COORD'].lower() != 'REAMBULACAO VCG':
+            if client['FONTE_COORD'].lower() != 'REAMBULACAO ADRCV' and client['FONTE_COORD'].lower() != 'REAMBULACAO VCG' and client['SUPERINTENDENCIA'] != 'LESTE':
                 num_ligacao = client['NUM_LIGACAO']
                 lat = new_coords[num_ligacao]['lat_posterior']
                 lng = new_coords[num_ligacao]['lng_posterior']
