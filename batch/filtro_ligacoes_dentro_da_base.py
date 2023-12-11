@@ -21,7 +21,7 @@ def filtro_ligacoes_dentro_da_base(vertex, base):
 
         ponto = Point(lat, lng)
 
-        if polygon_under_test.contains(ponto):
+        if polygon_under_test.intersects(ponto):
             nova_base.append(item)
 
     return nova_base

@@ -129,8 +129,8 @@ if __name__ == "__main__":
     print(item)
     nova_base = filtrar_bases(bases, item)
 
-    print("nova base")
-    print(nova_base)
+    print(f"nova base: {len(nova_base)}")
+    # print(nova_base)
     # input('...')
 
     item['qty_clients'] = len(bases)
@@ -167,8 +167,10 @@ if __name__ == "__main__":
             True
 
     print(vertex)
-    # input('...')
+    
     clients = filtro_ligacoes_dentro_da_base(vertex, clients)
+
+    print(f"len(clients): {len(clients)} pós filtro_ligacoes_dentro_da_base")
 
     if item['includeComunidades'] == False:
         clients, antes, depois = filtro_comunidades_online(
@@ -181,8 +183,8 @@ if __name__ == "__main__":
 
     rede_de_agua = None
 
-
     if item['includeOnlyRede'] == True:
+        print("dentro do filtro includeOnlyRede")
         clients, antes, depois, rede_de_agua = filtro_rede_only(vertex=vertex, base=clients, collection=dbname['rede-agua'])
 
         print(f"Clientes antes do filtro: {antes}")
