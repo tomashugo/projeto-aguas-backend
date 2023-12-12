@@ -24,7 +24,7 @@ export class DownloadController implements Controller {
       let file
 
       for (var i=0;i<files.length;i++) {
-        if (files[i].includes(id)) {
+        if (files[i].includes(`${id}.xlsx`)) {
           file = files[i]
           break
         }
