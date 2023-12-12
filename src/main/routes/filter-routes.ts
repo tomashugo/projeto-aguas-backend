@@ -13,6 +13,8 @@ export default (router: Router): void => {
   // eslint-disable-next-line @typescript-eslint/no-misused-promises
   router.get('/list-filter', auth, adaptRoute(makeListFilterController()))
   // eslint-disable-next-line @typescript-eslint/no-misused-promises
+  router.get('/list-filter/:skip', auth, adaptRoute(makeListFilterController()))
+  // eslint-disable-next-line @typescript-eslint/no-misused-promises
   router.get('/load-filter-by-id/:id', auth, adaptRoute(makeLoadFilterByIdController()))
   // eslint-disable-next-line @typescript-eslint/no-misused-promises
   router.post('/edit-filter', auth, adaptRoute(makeEditFilterController()))

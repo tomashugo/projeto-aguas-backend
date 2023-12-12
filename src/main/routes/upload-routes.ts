@@ -14,5 +14,7 @@ export default (router: Router): void => {
   // eslint-disable-next-line @typescript-eslint/no-misused-promises
   router.get('/list-uploads', auth, adaptRoute(makeListUploadsController()))
   // eslint-disable-next-line @typescript-eslint/no-misused-promises
+  router.get('/list-uploads/:skip', auth, adaptRoute(makeListUploadsController()))
+  // eslint-disable-next-line @typescript-eslint/no-misused-promises
   router.get('/list-valid-uploads', auth, adaptRoute(makeListValidUploadsController()))
 }

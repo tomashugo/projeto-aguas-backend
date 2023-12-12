@@ -11,4 +11,9 @@ export class DbListFilter implements ListFilter {
     const list = await this.listFilterRepository.list()
     return list
   }
+
+  async listWithSkip (skip: number): Promise<FilterModel[]> {
+    const list = await this.listFilterRepository.listWithSkip(skip)
+    return list
+  }
 }

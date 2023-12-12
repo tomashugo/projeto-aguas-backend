@@ -11,7 +11,16 @@ export class ListUploadsController implements Controller {
 
   async handle (httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      let uploads = await this.listUploadedFile.list()
+      const { skip } = httpRequest.params
+      let uploads
+
+      if (skip === undefined) {
+        uploads = await this.listUploadedFile.list()
+      }
+      else {
+        uploads = await this.listUploadedFile.listWithSkip(parseInt(skip))
+      }
+
       uploads = uploads.map((item) => MongoHelper.map(item))
 
       return ok({ uploads })

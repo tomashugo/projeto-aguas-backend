@@ -11,7 +11,17 @@ export class ListFilterController implements Controller {
 
   async handle (httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      const list = await this.listFilter.list()
+      const { skip } = httpRequest.params
+      let list
+
+      if (skip === undefined) {
+        list = await this.listFilter.list()
+      }
+      else {
+        console.log(skip)
+        list = await this.listFilter.listWithSkip(parseInt(skip))
+      }
+
       return ok(list)
     } catch (error) {
       return serverError(error)

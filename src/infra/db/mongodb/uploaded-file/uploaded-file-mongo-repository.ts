@@ -24,10 +24,26 @@ export class UploadedFileMongoRepository implements AddUploadedFileRepository, L
 
     const uploadCollection = await MongoHelper.getCollection('uploads')
     const result = uploadCollection.find({}).sort('createdAt', -1).limit(20)
+
     while (await result.hasNext()) {
       const item = await result.next()
       elements.push(item)
     }
+    
+    return elements
+  }
+
+  async listWithSkip (skip: number): Promise<UploadedFileModel[]> {
+    const elements: any = []
+
+    const uploadCollection = await MongoHelper.getCollection('uploads')
+    const result = uploadCollection.find({}).sort('createdAt', -1).skip(skip).limit(20)
+
+    while (await result.hasNext()) {
+      const item = await result.next()
+      elements.push(item)
+    }
+
     return elements
   }
 

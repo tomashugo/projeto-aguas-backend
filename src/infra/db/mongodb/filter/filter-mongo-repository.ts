@@ -29,11 +29,25 @@ export class FilterMongoRepository implements AddFilterRepository, ListFilterRep
     return MongoHelper.map(result)
   }
 
+  async listWithSkip(skip: number): Promise<FilterModel[]> {
+    const elements: any = []
+
+    const filterCollection = await MongoHelper.getCollection('filters')
+    const result = filterCollection.find({}).sort('createdAt', -1).skip(skip).limit(20) // .limit(20)
+
+    while (await result.hasNext()) {
+      const item = await result.next()
+      elements.push(item)
+    }
+
+    return elements
+  }
+
   async list (): Promise<FilterModel[]> {
     const elements: any = []
 
     const filterCollection = await MongoHelper.getCollection('filters')
-    const result = filterCollection.find({}).sort('createdAt', -1) // .limit(20)
+    const result = filterCollection.find({}).sort('createdAt', -1).limit(20)
 
     while (await result.hasNext()) {
       const item = await result.next()
