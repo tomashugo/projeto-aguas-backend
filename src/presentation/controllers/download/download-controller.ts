@@ -4,6 +4,8 @@ import { download, serverError, unauthorized } from '../../helpers/http/http-hel
 
 import { type Controller, type HttpRequest, type HttpResponse } from '../../protocols'
 
+import fs from 'fs'
+
 export class DownloadController implements Controller {
   constructor (
     private readonly loadAccountByAccessToken: LoadAccountByAccessToken
@@ -16,7 +18,23 @@ export class DownloadController implements Controller {
       if (user === null) {
         return unauthorized()
       }
-      return download(`${env.fullPath}/xlsx/${id}.xlsx`)
+
+      var files = fs.readdirSync(`${env.fullPath}/xlsx/`)
+
+      let file
+
+      for (var i=0;i<files.length;i++) {
+        if (files[i].includes(id)) {
+          file = files[i]
+          break
+        }
+      }
+
+      if (file == undefined) {
+        throw new Error('Arquivo inexistente')
+      }
+
+      return download(`${env.fullPath}/xlsx/${file}.xlsx`)
     } catch (error) {
       return serverError(error)
     }

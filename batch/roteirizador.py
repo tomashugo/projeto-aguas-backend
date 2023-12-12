@@ -100,7 +100,7 @@ candidatos_distancias_roteiros.append(distancias_roteiro)
 
 print(matriculas_roteirizadas)
 
-path = os.path.join(path, "xlsx", filter['nome_edicao'] + str(filter['_id']) + ".xlsx")
+path = os.path.join(path, "xlsx", filter['baseOriginalName'].split('.')[0] + '-' + str(filter['_id']) + ".xlsx")
 
 roteiro = criar_xlsx_json_roteiro(matriculas,
                                   matriculas_roteirizadas, distancias_roteiro, coletores, path, qt_notas=int(filter['qt_notas']))
