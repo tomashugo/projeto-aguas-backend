@@ -34,7 +34,7 @@ export class DownloadController implements Controller {
         throw new Error('Arquivo inexistente')
       }
 
-      return download(`${env.fullPath}/xlsx/${file}.xlsx`)
+      return download(`${env.fullPath}/xlsx/${file}`)
     } catch (error) {
       return serverError(error)
     }
