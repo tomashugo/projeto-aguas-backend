@@ -13,17 +13,13 @@ export class DeleteFilterController implements Controller {
 
   async handle (httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      const { filterId } = httpRequest.params
-      
-      console.log(filterId)
+      const { filterId } = httpRequest.params    
 
       const filter = await this.loadFilterById.load(filterId)
 
-      console.log(filter)
-
       if (filter != undefined) {
         const deleted = await this.deleteFilterById.delete(filterId)
-        
+
         if (deleted === undefined) {
           return ok({msg: 'Documento deletado com sucesso'})
         }
