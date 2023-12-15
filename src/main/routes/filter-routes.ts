@@ -6,6 +6,7 @@ import { makeEditFilterController } from '../factories/filter/edit-filter-factor
 import { makeListFilterController } from '../factories/filter/list-filter-factory'
 import { makeLoadFilterByIdController } from '../factories/filter/load-filter-by-id-factory'
 import { auth } from '../middlewares'
+import { makeDeleteFilterByIdController } from '../factories/filter/delete-filter-by-id-factory'
 
 export default (router: Router): void => {
   // eslint-disable-next-line @typescript-eslint/no-misused-promises
@@ -16,6 +17,8 @@ export default (router: Router): void => {
   router.get('/list-filter/:skip', auth, adaptRoute(makeListFilterController()))
   // eslint-disable-next-line @typescript-eslint/no-misused-promises
   router.get('/load-filter-by-id/:id', auth, adaptRoute(makeLoadFilterByIdController()))
+  // eslint-disable-next-line @typescript-eslint/no-misused-promises
+  router.get('/delete-filter-by-id/:filterId', auth, adaptRoute(makeDeleteFilterByIdController()))
   // eslint-disable-next-line @typescript-eslint/no-misused-promises
   router.post('/edit-filter', auth, adaptRoute(makeEditFilterController()))
 }

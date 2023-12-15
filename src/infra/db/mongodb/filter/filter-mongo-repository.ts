@@ -7,8 +7,20 @@ import { type ListFilterRepository } from '../../../../data/protocols/db/filter/
 import { type LoadFilterByIdRepository } from '../../../../data/protocols/db/filter/load-filter-by-id-repository'
 import { type FilterModel } from '../../../../domain/models/filter'
 import { type AddFilterModel } from '../../../../domain/usecases/add-filter'
+import { DeleteFilterByIdRepository } from '../../../../data/protocols/db/filter/delete-filter-by-id-repository'
 
-export class FilterMongoRepository implements AddFilterRepository, ListFilterRepository, LoadFilterByIdRepository, EditFilterRepository {
+export class FilterMongoRepository implements 
+  AddFilterRepository, 
+  ListFilterRepository, 
+  LoadFilterByIdRepository, 
+  EditFilterRepository,
+  DeleteFilterByIdRepository {
+
+  async delete(id: string): Promise<void> {
+    const filterCollection = await MongoHelper.getCollection('filters')
+    await filterCollection.deleteOne({_id: new ObjectId(id)})
+  }
+
   async edit (filterData: FilterModel): Promise<FilterModel> {
     const filterCollection = await MongoHelper.getCollection('filters')
 
@@ -47,7 +59,7 @@ export class FilterMongoRepository implements AddFilterRepository, ListFilterRep
     const elements: any = []
 
     const filterCollection = await MongoHelper.getCollection('filters')
-    const result = filterCollection.find({}).sort('createdAt', -1).limit(20)
+    const result = filterCollection.find({}).sort('createdAt', -1).limit(100)
 
     while (await result.hasNext()) {
       const item = await result.next()
