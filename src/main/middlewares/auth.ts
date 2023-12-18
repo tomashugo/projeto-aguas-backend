@@ -3,7 +3,6 @@ import { AccountMongoRepository } from '../../infra/db/mongodb/account/account-m
 
 export const auth = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
   if (req.headers.authorization === undefined) {
-    console.log('Tentativa de acessar endpoint sem enviar token')
     return res.status(401).json({ msg: 'Token inexistente' })
   }
 

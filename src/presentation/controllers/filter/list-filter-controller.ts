@@ -18,7 +18,6 @@ export class ListFilterController implements Controller {
         list = await this.listFilter.list()
       }
       else {
-        console.log(skip)
         list = await this.listFilter.listWithSkip(parseInt(skip))
       }
 

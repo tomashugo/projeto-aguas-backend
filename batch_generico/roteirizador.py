@@ -124,14 +124,14 @@ for i, item in enumerate(base_clients):
   direcionamento = item['DIRECIONAMENTO'].strip()
   nota_de_servico = item['NOTA']
   instalacao = item['INSTALAÇÃO']
-  cp = item['CP'].strip()
+  cp = str(item['CP']).strip()
 
   print(f"direcionamento: {direcionamento}")
   print(f"nota_de_servico: {nota_de_servico}")
   print(f"instalacao: {instalacao}")
   print(f"cp: {cp}")
 
-  endereco = [item['ENDEREÇO'], item['BAIRRO'], item['MUNICIPIO']]
+  endereco = [item['ENDEREÇO'], item['BAIRRO'], item['MUNICÍPIO']]
 
   endereco = list(filter(lambda x: not x is None, endereco))
   endereco = list(map(lambda x: x.strip(), endereco))
@@ -147,6 +147,8 @@ for i, item in enumerate(base_clients):
   print("depois")
 
   prioridade = get_prioridade(direcionamento, hash_nota_prioridade)
+
+  area = 'NaoPreenchida'
 
   try:
     area = hash_area_por_cp[cp]

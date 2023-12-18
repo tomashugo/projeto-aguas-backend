@@ -7,7 +7,6 @@ import { type AddUploadedFileModel } from '../../../../domain/usecases/add-uploa
 
 export class UploadedFileMongoRepository implements AddUploadedFileRepository, ListUploadedFileRepository {
   async add (fileData: AddUploadedFileModel): Promise<UploadedFileModel> {
-    console.log(fileData)
     const uploadCollection = await MongoHelper.getCollection('uploads')
     const result = await uploadCollection.insertOne(fileData)
     const id = result.insertedId
