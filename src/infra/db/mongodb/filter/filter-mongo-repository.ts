@@ -59,7 +59,7 @@ export class FilterMongoRepository implements
     const elements: any = []
 
     const filterCollection = await MongoHelper.getCollection('filters')
-    const result = filterCollection.find({}).sort('createdAt', -1).limit(100)
+    const result = filterCollection.find({}).sort('createdAt', -1).limit(200)
 
     while (await result.hasNext()) {
       const item = await result.next()
