@@ -18,7 +18,7 @@ def check_roteiro_outlier(roteiro, distancias, coletores, qt_notas):
             if coletor in list(coletores_outlier_counter.keys()):
                 coletores_outlier_counter[coletor] += 1
             else:
-                coletores_outlier_counter[coletor] = 0
+                coletores_outlier_counter[coletor] = 1
 
         if (i+1) % qt_notas == 0:
             index_coletor += 1
