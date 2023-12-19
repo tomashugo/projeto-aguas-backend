@@ -14,7 +14,6 @@ def check_roteiro_outlier(roteiro, distancias, coletores, qt_notas):
 
         if distancia > MAX_DIST:
             coletor = coletores[index_coletor]['coletor']
-            coletores_outlier.add(coletor)
 
             if coletor in list(coletores_outlier_counter.keys()):
                 coletores_outlier_counter[coletor] += 1
