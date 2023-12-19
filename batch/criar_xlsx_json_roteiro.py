@@ -9,7 +9,6 @@ cols_standard = ['NUM_LIGACAO', 'SUPERINTENDENCIA', 'CIDADE', 'NOM_BAIRRO', 'REF
 
 
 def criar_xlsx_json_roteiro(matriculas, roteiro, distancias, coletores, path, qt_notas):
-    print(coletores[0])
     json_roteiro = []
 
     index_coletor = 0
