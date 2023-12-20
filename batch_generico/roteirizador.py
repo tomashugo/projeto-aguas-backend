@@ -157,7 +157,7 @@ for i, item in enumerate(base_clients):
     if cp.startswith('SMMI'):
       area = 'ITRON'
 
-  if area in ['BOTAFOGO','MACACOS','RIO DAS PEDRAS','TUIUTI','TABAJARA','ALEMAO','BARRA DA TIJUCA']:
+  if area in ['BOTAFOGO','MACACOS','RIO DAS PEDRAS','TUIUTI','TABAJARA','ALEMAO','BARRA DA TIJUCA'] or 'COMUNIDADE' in area:
     area = 'COMUNIDADES**'
 
   if area.startswith('AREIA BRANCA'):
