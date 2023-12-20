@@ -245,6 +245,9 @@ for i, item in enumerate(base_clients):
     instalacoes_nao_roteirizadas.append(
       {'motivo': 'Não foi possível identificar o skill necessário para o serviço', 'instalacao': instalacao, 'nota_de_servico': nota_de_servico, 'cp': cp, 'direcionamento': direcionamento, 'endereco': endereco}
     )
+  else:
+    if cp.startswith('SMLC'):
+      skill = 60
       
   print(f"prioridade: {prioridade}, area: {area}, direcionamento: {direcionamento}, skill: {skill}")
   
