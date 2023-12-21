@@ -69,7 +69,11 @@ collection_name = dbname['cp-area']
 cp_area_fetch = collection_name.find({})
 
 for item in cp_area_fetch:
-  hash_area_por_cp[item['cp']] = item['area']
+  try:
+    hash_area_por_cp[item['cp']] = item['area']
+  except:
+    print(item)
+    input('...')
 
 ## fim create hash area_por_cp - OK
 
@@ -125,6 +129,8 @@ for i, item in enumerate(base_clients):
   nota_de_servico = item['NOTA']
   instalacao = item['INSTALAÇÃO']
   cp = str(item['CP']).strip()
+  cmb = str(item['CMB']).strip()
+
 
   print(f"direcionamento: {direcionamento}")
   print(f"nota_de_servico: {nota_de_servico}")
@@ -144,7 +150,7 @@ for i, item in enumerate(base_clients):
       'endereco': endereco
     }
 
-  print("depois")
+  print("depois")  
 
   prioridade = get_prioridade(direcionamento, hash_nota_prioridade)
 
@@ -157,7 +163,7 @@ for i, item in enumerate(base_clients):
     if cp.startswith('SMMI'):
       area = 'ITRON'
 
-  if area in ['BOTAFOGO','MACACOS','RIO DAS PEDRAS','TUIUTI','TABAJARA','ALEMAO','BARRA DA TIJUCA'] or 'COMUNIDADE' in area:
+  if area in ['BOTAFOGO', 'MACACOS', 'RIO DAS PEDRAS', 'TUIUTI', 'BABILONIA', 'TABAJARA', 'ALEMAO', 'BARRA DA TIJUCA', 'TAQUARA - PAC', 'BOTAFOGO - PAC', 'PALMARES - PAC'] or 'COMUNIDADE' in area:
     area = 'COMUNIDADES**'
 
   if area.startswith('AREIA BRANCA'):
@@ -193,11 +199,8 @@ for i, item in enumerate(base_clients):
   if area.startswith('REALENGO'):
     area = 'REALENGO'
 
-  if area == 'TOMAZINHO':
-    area = 'ROSALI 1'
-
   if area.startswith('VILAR DOS TELES'):
-    area = 'BELFORD ROXO'
+    area = 'VILAR DOS TELES'
 
   if area == 'VIGARIO GERAL':
     area = 'VIGÁRIO'
@@ -219,13 +222,19 @@ for i, item in enumerate(base_clients):
       
     # area e direcionamento existem
     if 'area' in keys and 'direcionamento' in keys:
-      if area in sk['condition'][0]['area'] and direcionamento in sk['condition'][0]['direcionamento']:
+      if area in sk['condition'][0]['area'] and (direcionamento in sk['condition'][0]['direcionamento'] or ('NOTAS CMB' in sk['condition'][0]['direcionamento'] and cmb.startswith('CMB_'))):
         skill = sk['id']
      
     # area não existe e direcionamento existe
     if not 'area' in keys and 'direcionamento' in keys:
-      if direcionamento in sk['condition'][0]['direcionamento']:
+      if direcionamento in sk['condition'][0]['direcionamento'] or ('NOTAS CMB' in sk['condition'][0]['direcionamento'] and cmb.startswith('CMB_')):
         skill = sk['id']      
+
+    # if nota_de_servico == 1404079461:
+    #   print(area)
+    #   print(f"antes do excluir: {skill}")
+    #   print(sk)
+    #   input('...')
 
     # verificar se tem alguma condição de exclusão que invalide este skill
     if 'excluir' in keys and skill != -1:        
@@ -234,8 +243,15 @@ for i, item in enumerate(base_clients):
           if area in excluir['area']:
             skill = -1
         if 'direcionamento' in list(excluir.keys()):
-          if direcionamento in excluir['direcionamento']:
-            skill = -1              
+          if direcionamento in excluir['direcionamento'] or ('NOTAS CMB' in excluir['direcionamento'] and cmb.startswith('CMB_')):
+            # print(sk)
+            # print(f"{nota_de_servico},{instalacao}")
+            # input('...')
+            skill = -1         
+    
+    # if nota_de_servico == 1404079461:
+    #   print(f"depois do excluir: {skill}")
+    #   input('...')
 
     if skill != -1:
       break # break no loop de skills no primeiro skill que for encontrado e que satisfaça as condições
