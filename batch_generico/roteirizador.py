@@ -156,15 +156,15 @@ for i, item in enumerate(base_clients):
 
   area = 'NaoPreenchida'
 
+  if area in ['BOTAFOGO', 'MACACOS', 'RIO DAS PEDRAS', 'TUIUTI', 'BABILONIA', 'TABAJARA', 'ALEMAO', 'BARRA DA TIJUCA', 'TAQUARA - PAC', 'TAQUARA', 'BOTAFOGO - PAC', 'PALMARES - PAC'] or 'COMUNIDADE' in area:
+    area = 'COMUNIDADES**'
+
   try:
     area = hash_area_por_cp[cp]
     area = area.split('-')[0].strip()
   except:
     if cp.startswith('SMMI'):
       area = 'ITRON'
-
-  if area in ['BOTAFOGO', 'MACACOS', 'RIO DAS PEDRAS', 'TUIUTI', 'BABILONIA', 'TABAJARA', 'ALEMAO', 'BARRA DA TIJUCA', 'TAQUARA - PAC', 'BOTAFOGO - PAC', 'PALMARES - PAC'] or 'COMUNIDADE' in area:
-    area = 'COMUNIDADES**'
 
   if area.startswith('AREIA BRANCA'):
     area = 'AREIA BRANCA'
@@ -181,8 +181,8 @@ for i, item in enumerate(base_clients):
   if area.startswith('CAMPO GRANDE'):
     area = 'COSMOS'
   
-  if area == 'EDEN':
-    area = 'ROSALI 1'
+  # if area == 'EDEN':
+  #   area = 'ROSALI 1'
 
   if area == 'GARDENIA':
     area = 'GARDENIA AZUL'
@@ -258,7 +258,7 @@ for i, item in enumerate(base_clients):
 
 
   if skill == -1:
-    if cp.startswith('SMLC'):
+    if cp.startswith('SMLC') or area.startswith('SMLC'):
       skill = 60
     else:
       instalacoes_nao_roteirizadas.append(
@@ -337,6 +337,9 @@ ws.append([
   'Lng',
   'Tempo de Deslocamento'
 ])
+
+print(resp.status_code)
+print(resp.json())
 
 if resp.status_code == 200:
   resp = (resp.json())
