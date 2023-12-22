@@ -156,11 +156,12 @@ for i, item in enumerate(base_clients):
 
   area = 'NaoPreenchida'
 
-  if area in ['BOTAFOGO', 'MACACOS', 'RIO DAS PEDRAS', 'TUIUTI', 'BABILONIA', 'TABAJARA', 'ALEMAO', 'BARRA DA TIJUCA', 'TAQUARA - PAC', 'TAQUARA', 'BOTAFOGO - PAC', 'PALMARES - PAC'] or 'COMUNIDADE' in area:
-    area = 'COMUNIDADES**'
-
   try:
     area = hash_area_por_cp[cp]
+
+    if area in ['BOTAFOGO', 'MACACOS', 'RIO DAS PEDRAS', 'TUIUTI', 'BABILONIA', 'TABAJARA', 'ALEMAO', 'BARRA DA TIJUCA', 'TAQUARA - PAC', 'TAQUARA', 'BOTAFOGO - PAC', 'PALMARES - PAC'] or 'COMUNIDADE' in area:
+      area = 'COMUNIDADES**'
+
     area = area.split('-')[0].strip()
   except:
     if cp.startswith('SMMI'):
