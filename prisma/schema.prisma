@@ -1,0 +1,237 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// ========= TABELAS DE APOIO =========
+
+model Status {
+  id         String   @id @default(uuid())
+  /// Nome do status (ex.: "Aberta", "Em execução", "Concluída")
+  name       String
+
+  // FK
+  contractId String
+  contract   Contract @relation(fields: [contractId], references: [id], onDelete: Restrict)
+
+  // backrefs
+  orders     Order[]
+
+  @@index([contractId])
+  @@map("status")
+}
+
+model ContactType {
+  id     String  @id @default(uuid())
+  type   String
+
+  contacts Contact[]
+
+  @@map("tipos_contato")
+}
+
+model Skill {
+  id         String   @id @default(uuid())
+  name       String
+
+  // FK
+  contractId String
+  contract   Contract @relation(fields: [contractId], references: [id], onDelete: Restrict)
+
+  // backrefs
+  teams        Team[]
+  serviceTypes ServiceType[]
+
+  @@index([contractId])
+  @@map("skills")
+}
+
+/// ========= CADASTROS PRINCIPAIS =========
+
+model Contract {
+  id             String   @id @default(uuid())
+  number         String   @unique // "Número"
+  contractor     String?  // "Contratante"
+  cnpj           String?  // CNPJ
+  cpf            String?  // CPF
+  alias          String?  // "Alias"
+  startValidity  DateTime? // Início Vigência
+  endValidity    DateTime? // Fim Vigência
+  plan           String?   // Plano
+  statusText     String?   // Status (texto do cartão "Contratos")
+  // Relacionamentos
+  contacts       Contact[]
+  setups         Setup[]
+  skills         Skill[]
+  teams          Team[]
+  serviceTypes   ServiceType[]
+  orders         Order[]
+  consumerUnits  ConsumerUnit[]
+  partners       BusinessPartner[]
+  statuses       Status[]
+
+  @@map("contratos")
+}
+
+model Contact {
+  id          String       @id @default(uuid())
+  name        String
+  email       String?
+  nickname    String?
+  note        String?      // Observação
+
+  // FKs
+  contractId  String
+  contract    Contract     @relation(fields: [contractId], references: [id], onDelete: Restrict)
+
+  typeId      String?
+  type        ContactType? @relation(fields: [typeId], references: [id], onDelete: SetNull)
+
+  @@index([contractId])
+  @@index([typeId])
+  @@map("contatos")
+}
+
+model Setup {
+  id         String   @id @default(uuid())
+  step       String?  // "Etapa"
+
+  // FK
+  contractId String
+  contract   Contract @relation(fields: [contractId], references: [id], onDelete: Restrict)
+
+  @@index([contractId])
+  @@map("setup")
+}
+
+model Team {
+  id            String   @id @default(uuid())
+  identifier    String   // Identificação
+  carPlate      String?  // Placa do carro
+
+  // FKs
+  skillId       String?
+  skill         Skill?   @relation(fields: [skillId], references: [id], onDelete: SetNull)
+
+  contractId    String
+  contract      Contract @relation(fields: [contractId], references: [id], onDelete: Restrict)
+
+  @@index([skillId])
+  @@index([contractId])
+  @@map("equipes")
+}
+
+model ServiceType {
+  id               String   @id @default(uuid())
+  name             String
+  estimatedTimeMin Int?     // Tempo estimado (minutos)
+  estimatedCost    Decimal? @db.Decimal(12,2) // Custo estimado
+  estimatedMaterial String? // Material Estimado (livre)
+
+  // FKs
+  contractId       String
+  contract         Contract  @relation(fields: [contractId], references: [id], onDelete: Restrict)
+
+  skillId          String?
+  skill            Skill?    @relation(fields: [skillId], references: [id], onDelete: SetNull)
+
+  // backrefs
+  orders           Order[]
+
+  @@index([contractId])
+  @@index([skillId])
+  @@map("tipos_servico")
+}
+
+/// ========= OPERAÇÃO (ORDEM DE SERVIÇO / UNIDADE / PARCEIRO) =========
+
+model Order {
+  id               String       @id @default(uuid())
+  number           String       // Número (OS)
+  openedAt         DateTime?    // Data Abertura (data/hora)
+  /// Campo opcional caso queira guardar apenas o horário separadamente
+  openedHour       DateTime?    // Hora Abertura (usar somente a hora, se desejar)
+  closedAt         DateTime?    // Data Fechamento (data/hora)
+  closedHour       DateTime?    // Hora Fechamento
+  origin           String?      // Origem
+  note             String?      // Observação
+  attachments      String[]     // Anexos (lista de URLs/paths)
+
+  // FKs
+  contractId       String
+  contract         Contract     @relation(fields: [contractId], references: [id], onDelete: Restrict)
+
+  consumerUnitId   String?
+  consumerUnit     ConsumerUnit? @relation(fields: [consumerUnitId], references: [id], onDelete: SetNull)
+
+  serviceTypeId    String?
+  serviceType      ServiceType? @relation(fields: [serviceTypeId], references: [id], onDelete: SetNull)
+
+  statusId         String?
+  status           Status?      @relation(fields: [statusId], references: [id], onDelete: SetNull)
+
+  @@index([contractId])
+  @@index([consumerUnitId])
+  @@index([serviceTypeId])
+  @@index([statusId])
+  @@map("ordens_servico")
+}
+
+model ConsumerUnit {
+  id          String   @id @default(uuid())
+  installation String  // Instalação
+  address     String?
+  cep         String?
+  latitude    Float?
+  longitude   Float?
+  meter       String?  // Medidor
+
+  // FKs
+  contractId  String
+  contract    Contract @relation(fields: [contractId], references: [id], onDelete: Restrict)
+
+  partnerId   String?
+  partner     BusinessPartner? @relation(fields: [partnerId], references: [id], onDelete: SetNull)
+
+  // backrefs
+  orders      Order[]
+
+  @@unique([contractId, installation], name: "consumer_unit_unique_per_contract")
+  @@index([contractId])
+  @@index([partnerId])
+  @@map("unidade_consumidora")
+}
+
+model BusinessPartner {
+  id            String   @id @default(uuid())
+  name          String
+  cpf           String?
+  cnpj          String?
+  birthDate     DateTime?
+  address       String?
+  cep           String?
+  createdAt     DateTime? // Data de Cadastro
+  email         String?
+  phone         String?
+
+  // FK
+  contractId    String
+  contract      Contract @relation(fields: [contractId], references: [id], onDelete: Restrict)
+
+  // backrefs
+  consumerUnits ConsumerUnit[]
+
+  @@index([contractId])
+  @@map("parceiro_negocio")
+}

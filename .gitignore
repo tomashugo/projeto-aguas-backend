@@ -9,3 +9,5 @@ sobras
 src/main/config/env.ts
 *.pyc
 batch/__pycache__/
+
+/src/generated/prisma
