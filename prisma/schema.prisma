@@ -68,8 +68,12 @@ model Contract {
   alias          String?  // "Alias"
   startValidity  DateTime? // Início Vigência
   endValidity    DateTime? // Fim Vigência
-  plan           String?   // Plano
   statusText     String?   // Status (texto do cartão "Contratos")
+
+  // 🔀 NOVO: FK para Plan
+  planId  String?
+  plan    Plan?   @relation(fields: [planId], references: [id], onDelete: SetNull)
+
   // Relacionamentos
   contacts       Contact[]
   setups         Setup[]
@@ -81,7 +85,16 @@ model Contract {
   partners       BusinessPartner[]
   statuses       Status[]
 
+  @@index([planId])
   @@map("contratos")
+}
+
+model Plan {
+  id        String     @id @default(uuid())
+  name      String     @unique
+  contracts Contract[]
+
+  @@map("plans")
 }
 
 model Contact {
