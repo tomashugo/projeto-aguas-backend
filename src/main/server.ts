@@ -8,3 +8,9 @@ MongoHelper.connect(env.mongoUrl)
     app.listen(env.port, () => { console.log(`Server running at http://localhost:${env.port}`) })
   })
   .catch(console.error)
+
+process.on('SIGTERM', async () => {
+  const { MongoHelper } = await import('../infra/db/mongodb/helpers/mongo-helper')
+  await MongoHelper.disconnect()
+  process.exit(0)
+})
