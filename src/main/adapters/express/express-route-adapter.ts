@@ -1,8 +1,10 @@
 import { type Request, type Response } from 'express'
 import { type Controller, type HttpRequest, type HttpResponse } from '../../../presentation/protocols'
 import path from 'path'
-import mime from 'mime'
+import mime from 'mime-types'
 import fs from 'fs'
+
+const UPLOAD_DIR = path.resolve(process.env.UPLOAD_DIR ?? 'uploads')
 
 export const adaptRoute = (controller: Controller) => {
   return async (req: Request, res: Response): Promise<void> => {
@@ -15,15 +17,37 @@ export const adaptRoute = (controller: Controller) => {
     const httpResponse: HttpResponse = await controller.handle(httpRequest)
 
     if (httpResponse.file !== undefined) {
-      const file = httpResponse.file
+      const safeName = path.basename(httpResponse.file)
+      const filePath = path.resolve(UPLOAD_DIR,safeName)
+      //const file = httpResponse.file
 
-      var filename = path.basename(file)
-      var mimetype = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      // Evita path traversal e acessos fora de UPLOAD_DIR
+      if (!filePath.startsWith(UPLOAD_DIR + path.sep) && filePath !== UPLOAD_DIR) {
+        res.status(400).json({ error: 'Caminho de arquivo inválido' })
+        return
+      }
 
-      res.setHeader('Content-disposition', 'attachment; filename=' + filename)
-      res.setHeader('Content-type', mimetype)
+      try {
+        await fs.promises.access(filePath, fs.constants.R_OK)
+      } catch {
+        res.status(404).json({ error: 'Arquivo não encontrado' })
+        return
+      }
 
-      var filestream = fs.createReadStream(file)
+      const mimetype = mime.getType(filePath) ?? 'application/octet-stream'
+
+      //var mimetype = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+
+      res.setHeader('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(safeName)}`)
+      res.setHeader('Content-Type', mimetype)
+
+      //var filestream = fs.createReadStream(file)
+      //filestream.pipe(res)
+
+      const filestream = fs.createReadStream(filePath)
+      filestream.on('error', () => {
+        if (!res.headersSent) res.status(500).json({ error: 'Falha ao ler o arquivo' })
+      })
       filestream.pipe(res)
       return
     }
