@@ -1,6 +1,6 @@
 import { adaptRoute } from '../adapters/express/express-route-adapter'
 
-import { makeLoadAccountByAccessTokenController } from '../factories/login/load-account-by-access-token-factory'
+import { makeLoadAccountController } from '../factories/login/load-account-factory'
 import { makeLoginController } from '../factories/login/login-factory'
 import { makeSignUpController } from '../factories/signup/signup-factory'
 
@@ -13,5 +13,5 @@ export default (router: Router): void => {
   // eslint-disable-next-line @typescript-eslint/no-misused-promises
   router.post('/login', adaptRoute(makeLoginController()))
   // eslint-disable-next-line @typescript-eslint/no-misused-promises
-  router.post('/load-account-by-access-token', auth, adaptRoute(makeLoadAccountByAccessTokenController()))
+  router.get('/load-account', auth, adaptRoute(makeLoadAccountController()))
 }

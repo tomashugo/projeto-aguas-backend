@@ -18,8 +18,7 @@ export class DbAuthentication implements Authentication {
     if (account) {
       const isValid = await this.hashComparer.compare(authentication.password, account.password)
       if (isValid) {
-        const token = await this.encrypter.encrypt(account.id)
-        await this.updateAccessTokenRepository.updateAccessToken(account.id, token)
+        const token = await this.encrypter.encrypt(account.id, account.tokenVersion)
         return token
       }
     }

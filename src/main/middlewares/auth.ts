@@ -17,14 +17,15 @@ export const auth = async (req: Request, res: Response, next: NextFunction): Pro
   const accessToken = h.slice(7)
 
   try {
-    const payload = jwt.verify(accessToken, env.jwtSecret) as { id: string; iat: number; exp: number }
+    const payload = jwt.verify(accessToken, env.jwtSecret) as { id: string; tokenVersion: number; iat: number; exp: number }
     req.params.accountId = payload.id
   } catch {
     return res.status(401).json({ msg: 'Token inválido/expirado' })
   }
 
   const accountMongoRepository = new AccountMongoRepository()
-  const accountData = await accountMongoRepository.loadByAccessToken(accessToken)
+  // const accountData = await accountMongoRepository.loadByAccessToken(accessToken)
+  const accountData = await accountMongoRepository.loadById(req.params.accountId)
 
   if (accountData === null || accountData === undefined) {
     return res.status(401).json({ msg: 'Token inválido' })

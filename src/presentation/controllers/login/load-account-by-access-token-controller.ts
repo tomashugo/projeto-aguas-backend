@@ -1,17 +1,17 @@
-import { type LoadAccountByAccessToken } from '../../../domain/usecases/load-account-by-access-token'
+import { LoadAccountByEmailRepository } from '../../../data/protocols/db/account/load-account-by-email-repository'
 import { ok, serverError, unauthorized } from '../../helpers/http/http-helper'
 
 import { type Controller, type HttpRequest, type HttpResponse } from '../../protocols'
 
-export class LoadAccountByAccessTokenController implements Controller {
+export class LoadAccountByEmailController implements Controller {
   constructor (
-    private readonly loadAccountByAccessToken: LoadAccountByAccessToken
+    private readonly loadByEmailAccessToken: LoadAccountByEmailRepository
   ) { }
 
   async handle (httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      const { accessToken } = httpRequest.body
-      const user = await this.loadAccountByAccessToken.loadByAccessToken(accessToken)
+      const { accountEmail } = httpRequest.params
+      const user = await this.loadByEmailAccessToken.loadByEmail(accountEmail)
       if (user === null) {
         return unauthorized()
       }

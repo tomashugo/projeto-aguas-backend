@@ -12,16 +12,23 @@ import { type AddAccountModel } from '../../../../domain/usecases/add-account'
 export class AccountMongoRepository implements AddAccountRepository, LoadAccountByEmailRepository, UpdateAccessTokenRepository, LoadAccountByAccessTokenRepository {
   async loadByAccessToken (accessToken: string): Promise<AccountModel | null> {
     const accountCollection = await MongoHelper.getCollection('accounts')
-    const account = await accountCollection.findOne({ accessToken })
+    const account = await accountCollection?.findOne({ accessToken })
+    console.log('Account found:', account)
     return MongoHelper.map(account)
+  }
+
+  async loadById (id: string): Promise<AccountModel | null> {
+    const accountCollection = await MongoHelper.getCollection('accounts')
+    const account = await accountCollection?.findOne({ _id: new ObjectId(id) })
+    return account && MongoHelper.map(account)
   }
 
   async add (accountData: AddAccountModel): Promise<AccountModel> {
     const accountCollection = await MongoHelper.getCollection('accounts')
-    const result = await accountCollection.insertOne(accountData)
-    const id = result.insertedId
+    const result = await accountCollection?.insertOne(accountData)
+    const id = result?.insertedId
 
-    const account = await accountCollection.findOne({
+    const account = await accountCollection?.findOne({
       _id: id
     })
 
