@@ -1,25 +1,17 @@
-// import env from './config/env'
-
-// import { MongoHelper } from '../infra/db/mongodb/helpers/mongo-helper'
-
-// MongoHelper.connect(env.mongoUrl)
-//   .then(async () => {
-//     const app = (await import('./config/app')).default
-//     app.listen(env.port, () => { console.log(`Server running at http://localhost:${env.port}`) })
-//   })
-//   .catch(console.error)
-
-// process.on('SIGTERM', async () => {
-//   const { MongoHelper } = await import('../infra/db/mongodb/helpers/mongo-helper')
-//   await MongoHelper.disconnect()
-//   process.exit(0)
-// })
-
 // src/main/server.ts
 import env from './config/env'
 import { MongoHelper } from '../infra/db/mongodb/helpers/mongo-helper'
+import { prisma } from '../infra/db/postgresql/helpers/prisma-client'
 
 async function main (): Promise<void> {
+  try {
+    await prisma.$queryRaw`SELECT 1`
+    console.log('Connected to PostgreSQL/Prisma')
+  } catch (e) {
+    console.error('Falha ao conectar ao PostgreSQL/Prisma:', e)
+    process.exit(1)
+  }
+
   await MongoHelper.connect(env.mongoUrl)
 
   const app = (await import('./config/app')).default
@@ -36,6 +28,15 @@ async function main (): Promise<void> {
       if (err) {
         console.error('Erro ao fechar HTTP server:', err)
       }
+
+      // Desconecta bancos
+      try {
+        await prisma.$disconnect()
+      } catch (e) {
+        console.error('Erro ao desconectar Prisma:', e)
+      }
+
+
       // Desconecta do Mongo
       try {
         await MongoHelper.disconnect()
@@ -49,6 +50,7 @@ async function main (): Promise<void> {
     // timeout máximo de shutdown
     setTimeout(async () => {
       console.error('Shutdown forçado por timeout')
+      try { await prisma.$disconnect() } catch {}
       try { await MongoHelper.disconnect() } catch {}
       process.exit(1)
     }, 10_000).unref()
