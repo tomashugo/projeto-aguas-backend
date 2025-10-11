@@ -27,6 +27,9 @@ model Status {
   // backrefs
   orders     Order[]
 
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   @@index([contractId])
   @@map("status")
 }
@@ -36,6 +39,9 @@ model ContactType {
   type   String
 
   contacts Contact[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@map("tipos_contato")
 }
@@ -51,6 +57,9 @@ model Skill {
   // backrefs
   teams        Team[]
   serviceTypes ServiceType[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([contractId])
   @@map("skills")
@@ -84,6 +93,9 @@ model Contract {
   partners       BusinessPartner[]
   statuses       Status[]
 
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   @@index([planId])
   @@map("contratos")
 }
@@ -92,6 +104,9 @@ model Plan {
   id        String     @id @default(uuid())
   name      String     @unique
   contracts Contract[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@map("plans")
 }
@@ -110,6 +125,9 @@ model Contact {
   typeId      String?
   type        ContactType? @relation(fields: [typeId], references: [id], onDelete: SetNull)
 
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   @@index([contractId])
   @@index([typeId])
   @@map("contatos")
@@ -122,6 +140,9 @@ model Setup {
   // FK
   contractId String
   contract   Contract @relation(fields: [contractId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([contractId])
   @@map("setup")
@@ -138,6 +159,9 @@ model Team {
 
   contractId    String
   contract      Contract @relation(fields: [contractId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([skillId])
   @@index([contractId])
@@ -160,6 +184,9 @@ model ServiceType {
 
   // backrefs
   orders           Order[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([contractId])
   @@index([skillId])
@@ -193,6 +220,9 @@ model Order {
   statusId         String?
   status           Status?      @relation(fields: [statusId], references: [id], onDelete: SetNull)
 
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   @@index([contractId])
   @@index([consumerUnitId])
   @@index([serviceTypeId])
@@ -219,6 +249,9 @@ model ConsumerUnit {
   // backrefs
   orders      Order[]
 
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   @@unique([contractId, installation], name: "consumer_unit_unique_per_contract")
   @@index([contractId])
   @@index([partnerId])
@@ -233,7 +266,7 @@ model BusinessPartner {
   birthDate     DateTime?
   address       String?
   cep           String?
-  createdAt     DateTime? // Data de Cadastro
+  createdAt     DateTime @default(now())
   email         String?
   phone         String?
 
@@ -243,6 +276,8 @@ model BusinessPartner {
 
   // backrefs
   consumerUnits ConsumerUnit[]
+
+  updatedAt DateTime @updatedAt
 
   @@index([contractId])
   @@map("parceiro_negocio")
