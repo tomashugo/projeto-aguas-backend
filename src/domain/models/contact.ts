@@ -1,11 +1,11 @@
 export interface ContactModel {
   id: string
   name: string
-  email: string
-  nickname: string
-  note: string
+  email: string | null
+  nickname?: string | null
+  note: string | null
   contractId: string
-  typeId: string
+  typeId: string | null
   createdAt: Date
   updatedAt: Date
 }

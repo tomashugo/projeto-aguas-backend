@@ -1,0 +1,15 @@
+import { LogMongoRepository } from '../../../infra/db/mongodb/log/log-mongo-repository'
+import { LogControllerDecorator } from '../../decorators/log-controller-decorator'
+
+import { type Controller } from '../../../presentation/protocols'
+import { ContactPostgresqlRepository } from '../../../infra/db/postgresql/contact/contact-postgresql-repository'
+import { DbCreateContact } from '../../../data/usecases/create-contact/db-create-contact'
+import { CreateContactController } from '../../../presentation/controllers/contact/create-contact-controller'
+
+export const makeCreateContactController = (): Controller => {
+  const createContactPostgresqlRepository = new ContactPostgresqlRepository()
+  const dbCreateContact = new DbCreateContact(createContactPostgresqlRepository)
+  const createContactController = new CreateContactController(dbCreateContact)
+  const logMongoRepository = new LogMongoRepository()
+  return new LogControllerDecorator(createContactController, logMongoRepository)
+}
