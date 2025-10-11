@@ -1,5 +1,5 @@
 import { CreatePlan } from '../../../domain/usecases/create-plan'
-import { badRequest, ok, serverError } from '../../helpers/http/http-helper'
+import { badRequest, ok } from '../../helpers/http/http-helper'
 import { type Controller, type HttpRequest, type HttpResponse } from '../../protocols'
 
 export class CreatePlanController implements Controller {
@@ -11,7 +11,7 @@ export class CreatePlanController implements Controller {
       const plan = await this.createPlan.create({ name })
       return ok(plan)
     } catch (error) {
-      return badRequest(error)
+      return badRequest(error as Error)
     }    
   }
 } 

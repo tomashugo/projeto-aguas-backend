@@ -1,7 +1,7 @@
 export interface ContractModel {
   id: string
   number: string
-  contracto: string
+  contractor: string
   cnpj: string
   cpf: string
   alias: string

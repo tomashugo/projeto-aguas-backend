@@ -23,7 +23,8 @@
     "mongodb": "^6.2.0",
     "mongodb-memory-server": "^9.0.1",
     "multer": "^1.4.5-lts.1",
-    "validator": "^13.11.0"
+    "validator": "^13.11.0",
+    "zod": "^4.1.12"
   },
   "devDependencies": {
     "@types/express": "^4.17.20",

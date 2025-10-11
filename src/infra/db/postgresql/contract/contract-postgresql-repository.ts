@@ -1,9 +1,27 @@
 import { CreateContractRepository } from '../../../../data/protocols/db/contract/create-contract-repository'
 import { ContractModel } from '../../../../domain/models/contract'
 import { CreateContractModel } from '../../../../domain/usecases/create-contract'
+import { prisma } from '../helpers/prisma-client'
+import { randomInt } from "crypto"
+
+function secureRandom11Digits(): string {
+  const randomPart = randomInt(0, 1_0000_0000)
+    .toString()
+    .padStart(8, "0")
+  return `100${randomPart}`
+}
 
 export class ContractPostgresqlRepository implements CreateContractRepository {
   async create (contractData: CreateContractModel): Promise<ContractModel> {
-    return new Promise((resolve) => resolve({ id: 'any_id', ...contractData }))
+    contractData.number = secureRandom11Digits()
+
+    while (await prisma.contract.findUnique({ where: { number: contractData.number } }) != null) {
+      contractData.number = secureRandom11Digits()
+    }
+
+    if (await prisma.plan.findUnique({ where: { id: contractData.planId } }) == null) {
+      throw new Error('Plan not found')
+    }
+    return await prisma.contract.create({ data: contractData })
   }
 }
