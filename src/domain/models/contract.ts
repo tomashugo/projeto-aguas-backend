@@ -9,4 +9,6 @@ export interface ContractModel {
   endValidity: Date
   statusText: string
   planId: string
+  createdAt: Date
+  updatedAt: Date
 }

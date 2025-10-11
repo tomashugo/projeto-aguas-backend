@@ -1,3 +1,4 @@
+
 import { type ContractModel } from '../models/contract'
 
 export interface CreateContractModel {

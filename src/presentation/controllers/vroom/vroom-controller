@@ -1,0 +1,17 @@
+import { CreatePlan } from '../../../domain/usecases/create-plan'
+import { badRequest, ok } from '../../helpers/http/http-helper'
+import { type Controller, type HttpRequest, type HttpResponse } from '../../protocols'
+
+export class VroomController implements Controller {
+  constructor (private readonly createPlan: CreatePlan) { }
+
+  async handle (httpRequest: HttpRequest): Promise<HttpResponse> {
+    try {
+      const { name } = httpRequest.body
+      const plan = await this.createPlan.create({ name })
+      return ok(plan)
+    } catch (error) {
+      return badRequest(error as Error)
+    }    
+  }
+} 
