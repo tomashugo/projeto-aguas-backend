@@ -6,6 +6,8 @@ import { auth } from "../middlewares";
 import {
   makeCreateContractController,
   makeListContractController,
+  makeEditContractController,
+  makeLoadContractController,
 } from "../factories/contract";
 
 export default (router: Router): void => {
@@ -16,4 +18,10 @@ export default (router: Router): void => {
     adaptRoute(makeCreateContractController())
   );
   router.get("/list-contract", auth, adaptRoute(makeListContractController()));
+  router.put("/edit-contract", auth, adaptRoute(makeEditContractController()));
+  router.get(
+    "/load-contract/:id",
+    auth,
+    adaptRoute(makeLoadContractController())
+  );
 };
