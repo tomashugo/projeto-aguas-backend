@@ -25,7 +25,13 @@ export class SkillPostgresqlRepository
   }
 
   async list(): Promise<SkillModel[]> {
-    return await prisma.skill.findMany({});
+    return await prisma.skill.findMany({
+      include: {
+        contract: {
+          select: { contractor: true, number: true },
+        },
+      },
+    });
   }
 
   async load(id: string): Promise<SkillModel | null> {
