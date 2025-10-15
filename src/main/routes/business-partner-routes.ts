@@ -1,0 +1,20 @@
+import { type Router } from "express";
+
+import { adaptRoute } from "../adapters/express/express-route-adapter";
+import { auth } from "../middlewares";
+
+import { makeCreateBusinessPartnerController } from "../factories/business-partner/create-business-partner-factory";
+import { makeLoadBusinessPartnerController } from "../factories/business-partner/load-business-partner-factory";
+
+export default (router: Router): void => {
+  router.post(
+    "/create-business-partner",
+    auth,
+    adaptRoute(makeCreateBusinessPartnerController())
+  );
+  router.get(
+    "/load-business-partner/:id",
+    auth,
+    adaptRoute(makeLoadBusinessPartnerController())
+  );
+};
