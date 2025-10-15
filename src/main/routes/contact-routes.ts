@@ -5,6 +5,7 @@ import { auth } from "../middlewares";
 
 import { makeCreateContactController } from "../factories/contact/create-contact-factory";
 import { makeListContactController } from "../factories/contact/list-contact-factory";
+import { makeLoadContactController } from "../factories/contact/load-contact-factory";
 
 export default (router: Router): void => {
   router.post(
@@ -13,4 +14,9 @@ export default (router: Router): void => {
     adaptRoute(makeCreateContactController())
   );
   router.get("/list-contact", auth, adaptRoute(makeListContactController()));
+  router.get(
+    "/load-contact/:id",
+    auth,
+    adaptRoute(makeLoadContactController())
+  );
 };

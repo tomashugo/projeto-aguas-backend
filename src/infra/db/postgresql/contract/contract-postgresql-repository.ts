@@ -38,7 +38,15 @@ export class ContractPostgresqlRepository
   }
 
   async list(): Promise<ContractModel[]> {
-    return prisma.contract.findMany({});
+    return prisma.contract.findMany({
+      include: {
+        plan: {
+          select: {
+            name: true,
+          },
+        },
+      },
+    });
   }
 
   async edit(contractData: ContractModel): Promise<ContractModel> {
@@ -70,6 +78,13 @@ export class ContractPostgresqlRepository
   async load(id: string): Promise<ContractModel | null> {
     return await prisma.contract.findUnique({
       where: { id },
+      include: {
+        plan: {
+          select: {
+            name: true,
+          },
+        },
+      },
     });
   }
 }
