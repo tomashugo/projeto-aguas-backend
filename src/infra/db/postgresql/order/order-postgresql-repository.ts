@@ -1,0 +1,163 @@
+import { prisma } from "../helpers/prisma-client";
+import { type OrderModel } from "../../../../domain/models/order";
+import { type CreateOrderModel } from "../../../../domain/usecases/create-order";
+import { type CreateOrderRepository } from "../../../../data/protocols/db/order/create-order-repository";
+import { type ListOrderRepository } from "../../../../data/protocols/db/order/list-order-repository";
+import { type LoadOrderRepository } from "../../../../data/protocols/db/order/load-order-repository";
+import { type EditOrderRepository } from "../../../../data/protocols/db/order/edit-order-repository";
+
+export class OrderPostgresqlRepository
+  implements
+    CreateOrderRepository,
+    ListOrderRepository,
+    LoadOrderRepository,
+    EditOrderRepository
+{
+  async create(order: CreateOrderModel): Promise<OrderModel> {
+    // Validate contract
+    if (
+      (await prisma.contract.findUnique({ where: { id: order.contractId } })) ==
+      null
+    ) {
+      throw new Error("Invalid contractId");
+    }
+
+    // Validate optional consumerUnit if provided
+    if (order.consumerUnitId) {
+      const consumerUnit = await prisma.consumerUnit.findUnique({
+        where: { id: order.consumerUnitId },
+      });
+      if (!consumerUnit) {
+        throw new Error("Invalid consumerUnitId");
+      }
+      // Ensure consumerUnit belongs to same contract
+      if (consumerUnit.contractId !== order.contractId) {
+        throw new Error(
+          "ConsumerUnit does not belong to the provided contract"
+        );
+      }
+    }
+
+    // Validate optional serviceType if provided
+    if (order.serviceTypeId) {
+      const serviceType = await prisma.serviceType.findUnique({
+        where: { id: order.serviceTypeId },
+      });
+      if (!serviceType) {
+        throw new Error("Invalid serviceTypeId");
+      }
+    }
+
+    // Validate optional status if provided
+    if (order.statusId) {
+      const status = await prisma.status.findUnique({
+        where: { id: order.statusId },
+      });
+      if (!status) {
+        throw new Error("Invalid statusId");
+      }
+    }
+
+    return await prisma.order.create({
+      data: {
+        number: order.number,
+        openedAt: order.openedAt ?? null,
+        openedHour: order.openedHour ?? null,
+        closedAt: order.closedAt ?? null,
+        closedHour: order.closedHour ?? null,
+        origin: order.origin ?? null,
+        note: order.note ?? null,
+        attachments: order.attachments ?? [],
+        contractId: order.contractId,
+        consumerUnitId: order.consumerUnitId ?? null,
+        serviceTypeId: order.serviceTypeId ?? null,
+        statusId: order.statusId ?? null,
+      },
+    });
+  }
+
+  async list(): Promise<OrderModel[]> {
+    return await prisma.order.findMany({
+      include: {
+        contract: { select: { contractor: true, number: true } },
+        serviceType: { select: { name: true } },
+        status: { select: { name: true } },
+      },
+    });
+  }
+
+  async load(id: string): Promise<OrderModel | null> {
+    return await prisma.order.findUnique({
+      where: { id },
+      include: {
+        contract: { select: { contractor: true, number: true } },
+        serviceType: { select: { name: true } },
+        status: { select: { name: true } },
+      },
+    });
+  }
+
+  async edit(orderData: OrderModel): Promise<OrderModel> {
+    if (!orderData.id) {
+      throw new Error("Order ID is required");
+    }
+
+    // Validate contract if changed
+    if (orderData.contractId) {
+      const contract = await prisma.contract.findUnique({
+        where: { id: orderData.contractId },
+      });
+      if (!contract) {
+        throw new Error("Contract not found");
+      }
+    }
+
+    // Validate consumerUnit if provided
+    if (orderData.consumerUnitId) {
+      const consumerUnit = await prisma.consumerUnit.findUnique({
+        where: { id: orderData.consumerUnitId },
+      });
+      if (!consumerUnit) {
+        throw new Error("ConsumerUnit not found");
+      }
+      // Ensure consumerUnit belongs to same contract
+      if (
+        orderData.contractId &&
+        consumerUnit.contractId !== orderData.contractId
+      ) {
+        throw new Error(
+          "ConsumerUnit does not belong to the provided contract"
+        );
+      }
+    }
+
+    // Validate serviceType if provided
+    if (orderData.serviceTypeId) {
+      const serviceType = await prisma.serviceType.findUnique({
+        where: { id: orderData.serviceTypeId },
+      });
+      if (!serviceType) {
+        throw new Error("ServiceType not found");
+      }
+    }
+
+    // Validate status if provided
+    if (orderData.statusId) {
+      const status = await prisma.status.findUnique({
+        where: { id: orderData.statusId },
+      });
+      if (!status) {
+        throw new Error("Status not found");
+      }
+    }
+
+    const { id, createdAt, updatedAt, ...updateData } = orderData;
+    const filteredData = Object.fromEntries(
+      Object.entries(updateData).filter(([_, value]) => value !== null)
+    );
+    return await prisma.order.update({
+      where: { id },
+      data: filteredData,
+    });
+  }
+}
