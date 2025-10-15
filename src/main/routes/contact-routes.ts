@@ -6,6 +6,7 @@ import { auth } from "../middlewares";
 import { makeCreateContactController } from "../factories/contact/create-contact-factory";
 import { makeListContactController } from "../factories/contact/list-contact-factory";
 import { makeLoadContactController } from "../factories/contact/load-contact-factory";
+import { makeEditContactController } from "../factories/contact/edit-contact-factory";
 
 export default (router: Router): void => {
   router.post(
@@ -19,4 +20,5 @@ export default (router: Router): void => {
     auth,
     adaptRoute(makeLoadContactController())
   );
+  router.put("/edit-contact", auth, adaptRoute(makeEditContactController()));
 };
