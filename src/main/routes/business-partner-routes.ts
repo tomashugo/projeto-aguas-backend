@@ -6,6 +6,7 @@ import { auth } from "../middlewares";
 import { makeCreateBusinessPartnerController } from "../factories/business-partner/create-business-partner-factory";
 import { makeLoadBusinessPartnerController } from "../factories/business-partner/load-business-partner-factory";
 import { makeEditBusinessPartnerController } from "../factories/business-partner/edit-business-partner-factory";
+import { makeListBusinessPartnerController } from "../factories/business-partner/list-business-partner-factory";
 
 export default (router: Router): void => {
   router.post(
@@ -22,5 +23,10 @@ export default (router: Router): void => {
     "/edit-business-partner",
     auth,
     adaptRoute(makeEditBusinessPartnerController())
+  );
+  router.get(
+    "/list-business-partner",
+    auth,
+    adaptRoute(makeListBusinessPartnerController())
   );
 };

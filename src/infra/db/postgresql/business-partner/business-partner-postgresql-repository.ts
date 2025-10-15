@@ -1,6 +1,7 @@
 import { CreateBusinessPartnerRepository } from "../../../../data/protocols/db/business-partner/create-business-partner-repository";
 import { LoadBusinessPartnerRepository } from "../../../../data/protocols/db/business-partner/load-business-partner-repository";
 import { EditBusinessPartnerRepository } from "../../../../data/protocols/db/business-partner/edit-business-partner-repository";
+import { ListBusinessPartnerRepository } from "../../../../data/protocols/db/business-partner/list-business-partner-repository";
 import { BusinessPartnerModel } from "../../../../domain/models/business-partner";
 import { CreateBusinessPartnerModel } from "../../../../domain/usecases/create-business-partner";
 import { prisma } from "../helpers/prisma-client";
@@ -9,7 +10,8 @@ export class BusinessPartnerPostgresqlRepository
   implements
     CreateBusinessPartnerRepository,
     LoadBusinessPartnerRepository,
-    EditBusinessPartnerRepository
+    EditBusinessPartnerRepository,
+    ListBusinessPartnerRepository
 {
   async create(
     businessPartnerData: CreateBusinessPartnerModel
@@ -60,6 +62,16 @@ export class BusinessPartnerPostgresqlRepository
     return await prisma.businessPartner.update({
       where: { id },
       data: filteredData,
+    });
+  }
+
+  async list(): Promise<BusinessPartnerModel[]> {
+    return await prisma.businessPartner.findMany({
+      include: {
+        contract: {
+          select: { contractor: true, number: true },
+        },
+      },
     });
   }
 }
