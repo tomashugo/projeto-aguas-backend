@@ -1,0 +1,128 @@
+import { prisma } from "../helpers/prisma-client";
+import { type ConsumerUnitModel } from "../../../../domain/models/consumer-unit";
+import { type CreateConsumerUnitModel } from "../../../../domain/usecases/create-consumer-unit";
+import { type CreateConsumerUnitRepository } from "../../../../data/protocols/db/consumer-unit/create-consumer-unit-repository";
+import { type ListConsumerUnitRepository } from "../../../../data/protocols/db/consumer-unit/list-consumer-unit-repository";
+import { type LoadConsumerUnitRepository } from "../../../../data/protocols/db/consumer-unit/load-consumer-unit-repository";
+import { type EditConsumerUnitRepository } from "../../../../data/protocols/db/consumer-unit/edit-consumer-unit-repository";
+
+export class ConsumerUnitPostgresqlRepository
+  implements
+    CreateConsumerUnitRepository,
+    ListConsumerUnitRepository,
+    LoadConsumerUnitRepository,
+    EditConsumerUnitRepository
+{
+  async create(
+    consumerUnit: CreateConsumerUnitModel
+  ): Promise<ConsumerUnitModel> {
+    // Validate contract
+    if (
+      (await prisma.contract.findUnique({
+        where: { id: consumerUnit.contractId },
+      })) == null
+    ) {
+      throw new Error("Invalid contractId");
+    }
+
+    // Validate optional partner if provided
+    if (consumerUnit.partnerId) {
+      const partner = await prisma.businessPartner.findUnique({
+        where: { id: consumerUnit.partnerId },
+      });
+      if (!partner) {
+        throw new Error("Invalid partnerId");
+      }
+    }
+
+    // Check unique constraint: installation per contract
+    const existing = await prisma.consumerUnit.findFirst({
+      where: {
+        installation: consumerUnit.installation,
+        contractId: consumerUnit.contractId,
+      },
+    });
+    if (existing) {
+      throw new Error("Installation already exists for this contract");
+    }
+
+    return await prisma.consumerUnit.create({
+      data: {
+        installation: consumerUnit.installation,
+        address: consumerUnit.address ?? null,
+        cep: consumerUnit.cep ?? null,
+        latitude: consumerUnit.latitude ?? null,
+        longitude: consumerUnit.longitude ?? null,
+        meter: consumerUnit.meter ?? null,
+        contractId: consumerUnit.contractId,
+        partnerId: consumerUnit.partnerId ?? null,
+      },
+    });
+  }
+
+  async list(): Promise<ConsumerUnitModel[]> {
+    return await prisma.consumerUnit.findMany({
+      include: {
+        contract: { select: { contractor: true, number: true } },
+        partner: { select: { name: true } },
+      },
+    });
+  }
+
+  async load(id: string): Promise<ConsumerUnitModel | null> {
+    return await prisma.consumerUnit.findUnique({
+      where: { id },
+      include: {
+        contract: { select: { contractor: true, number: true } },
+        partner: { select: { name: true } },
+      },
+    });
+  }
+
+  async edit(consumerUnitData: ConsumerUnitModel): Promise<ConsumerUnitModel> {
+    if (!consumerUnitData.id) {
+      throw new Error("ConsumerUnit ID is required");
+    }
+
+    // Validate contract if changed
+    if (consumerUnitData.contractId) {
+      const contract = await prisma.contract.findUnique({
+        where: { id: consumerUnitData.contractId },
+      });
+      if (!contract) {
+        throw new Error("Contract not found");
+      }
+    }
+
+    // Validate partner if provided
+    if (consumerUnitData.partnerId) {
+      const partner = await prisma.businessPartner.findUnique({
+        where: { id: consumerUnitData.partnerId },
+      });
+      if (!partner) {
+        throw new Error("Partner not found");
+      }
+    }
+
+    // Enforce unique constraint: installation per contract when updating
+    const existing = await prisma.consumerUnit.findFirst({
+      where: {
+        installation: consumerUnitData.installation,
+        contractId: consumerUnitData.contractId,
+        NOT: { id: consumerUnitData.id },
+      },
+    });
+    if (existing) {
+      throw new Error("Installation already exists for this contract");
+    }
+
+    const { id, createdAt, updatedAt, ...updateData } = consumerUnitData;
+    const filteredData = Object.fromEntries(
+      Object.entries(updateData).filter(([_, value]) => value !== null)
+    );
+    return await prisma.consumerUnit.update({
+      where: { id },
+      data: filteredData,
+    });
+  }
+}
