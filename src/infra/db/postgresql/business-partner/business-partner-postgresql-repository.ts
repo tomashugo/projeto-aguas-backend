@@ -1,11 +1,15 @@
 import { CreateBusinessPartnerRepository } from "../../../../data/protocols/db/business-partner/create-business-partner-repository";
 import { LoadBusinessPartnerRepository } from "../../../../data/protocols/db/business-partner/load-business-partner-repository";
+import { EditBusinessPartnerRepository } from "../../../../data/protocols/db/business-partner/edit-business-partner-repository";
 import { BusinessPartnerModel } from "../../../../domain/models/business-partner";
 import { CreateBusinessPartnerModel } from "../../../../domain/usecases/create-business-partner";
 import { prisma } from "../helpers/prisma-client";
 
 export class BusinessPartnerPostgresqlRepository
-  implements CreateBusinessPartnerRepository, LoadBusinessPartnerRepository
+  implements
+    CreateBusinessPartnerRepository,
+    LoadBusinessPartnerRepository,
+    EditBusinessPartnerRepository
 {
   async create(
     businessPartnerData: CreateBusinessPartnerModel
@@ -28,6 +32,34 @@ export class BusinessPartnerPostgresqlRepository
           select: { contractor: true, number: true },
         },
       },
+    });
+  }
+
+  async edit(
+    businessPartnerData: BusinessPartnerModel
+  ): Promise<BusinessPartnerModel> {
+    if (!businessPartnerData.id) {
+      throw new Error("Business Partner ID is required for editing");
+    }
+
+    // Check if contract exists if contractId is provided
+    if (businessPartnerData.contractId) {
+      const contract = await prisma.contract.findUnique({
+        where: { id: businessPartnerData.contractId },
+      });
+      if (!contract) {
+        throw new Error("Contract not found");
+      }
+    }
+
+    const { id, createdAt, updatedAt, ...updateData } = businessPartnerData;
+    // Filter out null values to avoid Prisma type issues
+    const filteredData = Object.fromEntries(
+      Object.entries(updateData).filter(([_, value]) => value !== null)
+    );
+    return await prisma.businessPartner.update({
+      where: { id },
+      data: filteredData,
     });
   }
 }
