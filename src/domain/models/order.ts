@@ -1,6 +1,7 @@
 import { ContractModel } from "./contract";
 import { ServiceTypeModel } from "./service-type";
 import { StatusModel } from "./status";
+import { ConsumerUnitModel } from "./consumer-unit";
 
 export interface OrderModel {
   id: string;
@@ -15,6 +16,7 @@ export interface OrderModel {
   contractId: string;
   contract: ContractModel;
   consumerUnitId: string | null;
+  consumerUnit: ConsumerUnitModel;
   serviceTypeId: string | null;
   serviceType: ServiceTypeModel;
   statusId: string | null;

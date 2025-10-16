@@ -1,3 +1,5 @@
+import { BusinessPartnerModel } from "./business-partner";
+
 export interface ConsumerUnitModel {
   id: string;
   installation: string;
@@ -8,6 +10,7 @@ export interface ConsumerUnitModel {
   meter: string | null;
   contractId: string;
   partnerId: string | null;
+  businessPartner: BusinessPartnerModel;
   createdAt: Date;
   updatedAt: Date;
 }

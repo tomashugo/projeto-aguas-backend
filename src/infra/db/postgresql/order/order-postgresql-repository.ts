@@ -80,6 +80,9 @@ export class OrderPostgresqlRepository
     return await prisma.order.findMany({
       include: {
         contract: { select: { contractor: true, number: true } },
+        consumerUnit: {
+          select: { installation: true, partner: true, address: true },
+        },
         serviceType: { select: { name: true } },
         status: { select: { name: true } },
       },
