@@ -6,13 +6,10 @@ import { ConsumerUnitModel } from "./consumer-unit";
 export interface OrderModel {
   id: string;
   number: string;
-  openedAt: Date | null;
-  openedHour: Date | null;
-  closedAt: Date | null;
-  closedHour: Date | null;
   origin: string | null;
   note: string | null;
   attachments: string[];
+  closedAt: Date | null;
   contractId: string;
   contract: ContractModel;
   consumerUnitId: string | null;

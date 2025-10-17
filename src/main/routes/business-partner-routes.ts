@@ -1,12 +1,13 @@
 import { type Router } from "express";
 
 import { adaptRoute } from "../adapters/express/express-route-adapter";
-import { auth } from "../middlewares";
+import { auth, jsonParser } from "../middlewares";
 
 import { makeCreateBusinessPartnerController } from "../factories/business-partner/create-business-partner-factory";
 import { makeLoadBusinessPartnerController } from "../factories/business-partner/load-business-partner-factory";
 import { makeEditBusinessPartnerController } from "../factories/business-partner/edit-business-partner-factory";
 import { makeListBusinessPartnerController } from "../factories/business-partner/list-business-partner-factory";
+import { makeLoadBusinessPartnerByNameAndContractIdController } from "../factories/business-partner/load-business-partner-by-name-and-contract-id-factory";
 
 export default (router: Router): void => {
   router.post(
@@ -28,5 +29,11 @@ export default (router: Router): void => {
     "/list-business-partner",
     auth,
     adaptRoute(makeListBusinessPartnerController())
+  );
+  router.put(
+    "/load-business-partner-by-name-and-contract-id",
+    jsonParser,
+    auth,
+    adaptRoute(makeLoadBusinessPartnerByNameAndContractIdController())
   );
 };

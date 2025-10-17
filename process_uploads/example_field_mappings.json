@@ -1,0 +1,34 @@
+{
+  "number": {
+    "columnName": "NUMERO_OS",
+    "description": "Número da Ordem de Serviço"
+  },
+  "origin": {
+    "columnName": "ORIGEM",
+    "description": "Origem da OS (Web, App, etc.)"
+  },
+  "note": {
+    "columnName": "OBSERVACAO",
+    "description": "Observações da OS"
+  },
+  "contractId": {
+    "columnName": "CONTRATO_ID",
+    "description": "ID do contrato (UUID)"
+  },
+  "consumerUnitId": {
+    "columnName": "UNIDADE_ID",
+    "description": "ID da unidade consumidora (UUID)"
+  },
+  "serviceTypeId": {
+    "columnName": "TIPO_SERVICO_ID",
+    "description": "ID do tipo de serviço (UUID)"
+  },
+  "statusId": {
+    "columnName": "STATUS_ID",
+    "description": "ID do status (UUID)"
+  },
+  "closedAt": {
+    "columnName": "DATA_FECHAMENTO",
+    "description": "Data de fechamento (formato ISO)"
+  }
+}

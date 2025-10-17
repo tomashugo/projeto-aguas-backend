@@ -58,46 +58,60 @@ export class OrderPostgresqlRepository
       }
     }
 
-    return await prisma.order.create({
+    return (await prisma.order.create({
       data: {
         number: order.number,
-        openedAt: order.openedAt ?? null,
-        openedHour: order.openedHour ?? null,
-        closedAt: order.closedAt ?? null,
-        closedHour: order.closedHour ?? null,
         origin: order.origin ?? null,
         note: order.note ?? null,
         attachments: order.attachments ?? [],
+        closedAt: order.closedAt ?? null,
         contractId: order.contractId,
         consumerUnitId: order.consumerUnitId ?? null,
         serviceTypeId: order.serviceTypeId ?? null,
         statusId: order.statusId ?? null,
       },
-    });
+      include: {
+        contract: true,
+        consumerUnit: {
+          include: {
+            partner: true,
+          },
+        },
+        serviceType: true,
+        status: true,
+      },
+    })) as unknown as OrderModel;
   }
 
   async list(): Promise<OrderModel[]> {
-    return await prisma.order.findMany({
+    return (await prisma.order.findMany({
       include: {
-        contract: { select: { contractor: true, number: true } },
+        contract: true,
         consumerUnit: {
-          select: { installation: true, partner: true, address: true },
+          include: {
+            partner: true,
+          },
         },
-        serviceType: { select: { name: true } },
-        status: { select: { name: true } },
+        serviceType: true,
+        status: true,
       },
-    });
+    })) as unknown as OrderModel[];
   }
 
   async load(id: string): Promise<OrderModel | null> {
-    return await prisma.order.findUnique({
+    return (await prisma.order.findUnique({
       where: { id },
       include: {
-        contract: { select: { contractor: true, number: true } },
-        serviceType: { select: { name: true } },
-        status: { select: { name: true } },
+        contract: true,
+        consumerUnit: {
+          include: {
+            partner: true,
+          },
+        },
+        serviceType: true,
+        status: true,
       },
-    });
+    })) as unknown as OrderModel | null;
   }
 
   async edit(orderData: OrderModel): Promise<OrderModel> {
@@ -158,9 +172,19 @@ export class OrderPostgresqlRepository
     const filteredData = Object.fromEntries(
       Object.entries(updateData).filter(([_, value]) => value !== null)
     );
-    return await prisma.order.update({
+    return (await prisma.order.update({
       where: { id },
       data: filteredData,
-    });
+      include: {
+        contract: true,
+        consumerUnit: {
+          include: {
+            partner: true,
+          },
+        },
+        serviceType: true,
+        status: true,
+      },
+    })) as unknown as OrderModel;
   }
 }

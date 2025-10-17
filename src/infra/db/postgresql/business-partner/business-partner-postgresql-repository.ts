@@ -2,6 +2,7 @@ import { CreateBusinessPartnerRepository } from "../../../../data/protocols/db/b
 import { LoadBusinessPartnerRepository } from "../../../../data/protocols/db/business-partner/load-business-partner-repository";
 import { EditBusinessPartnerRepository } from "../../../../data/protocols/db/business-partner/edit-business-partner-repository";
 import { ListBusinessPartnerRepository } from "../../../../data/protocols/db/business-partner/list-business-partner-repository";
+import { LoadBusinessPartnerByNameAndContractIdRepository } from "../../../../data/protocols/db/business-partner/load-business-partner-by-name-and-contract-id-repository";
 import { BusinessPartnerModel } from "../../../../domain/models/business-partner";
 import { CreateBusinessPartnerModel } from "../../../../domain/usecases/create-business-partner";
 import { prisma } from "../helpers/prisma-client";
@@ -11,7 +12,8 @@ export class BusinessPartnerPostgresqlRepository
     CreateBusinessPartnerRepository,
     LoadBusinessPartnerRepository,
     EditBusinessPartnerRepository,
-    ListBusinessPartnerRepository
+    ListBusinessPartnerRepository,
+    LoadBusinessPartnerByNameAndContractIdRepository
 {
   async create(
     businessPartnerData: CreateBusinessPartnerModel
@@ -67,6 +69,23 @@ export class BusinessPartnerPostgresqlRepository
 
   async list(): Promise<BusinessPartnerModel[]> {
     return await prisma.businessPartner.findMany({
+      include: {
+        contract: {
+          select: { contractor: true, number: true },
+        },
+      },
+    });
+  }
+
+  async loadByNameAndContractId(
+    name: string,
+    contractId: string
+  ): Promise<BusinessPartnerModel | null> {
+    return await prisma.businessPartner.findFirst({
+      where: {
+        name: name,
+        contractId: contractId,
+      },
       include: {
         contract: {
           select: { contractor: true, number: true },

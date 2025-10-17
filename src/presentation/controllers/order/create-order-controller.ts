@@ -13,13 +13,10 @@ export class CreateOrderController implements Controller {
     try {
       const {
         number,
-        openedAt = null,
-        openedHour = null,
-        closedAt = null,
-        closedHour = null,
         origin = null,
         note = null,
         attachments = [],
+        closedAt = null,
         contractId,
         consumerUnitId = null,
         serviceTypeId = null,
@@ -30,13 +27,10 @@ export class CreateOrderController implements Controller {
       }
       const order = await this.createOrder.create({
         number,
-        openedAt,
-        openedHour,
-        closedAt,
-        closedHour,
         origin,
         note,
         attachments,
+        closedAt,
         contractId,
         consumerUnitId,
         serviceTypeId,

@@ -198,14 +198,10 @@ model ServiceType {
 model Order {
   id               String       @id @default(uuid())
   number           String       // Número (OS)
-  openedAt         DateTime?    // Data Abertura (data/hora)
-  /// Campo opcional caso queira guardar apenas o horário separadamente
-  openedHour       DateTime?    // Hora Abertura (usar somente a hora, se desejar)
-  closedAt         DateTime?    // Data Fechamento (data/hora)
-  closedHour       DateTime?    // Hora Fechamento
   origin           String?      // Origem
   note             String?      // Observação
   attachments      String[]     // Anexos (lista de URLs/paths)
+  closedAt         DateTime?    // Data Fechamento
 
   // FKs
   contractId       String
