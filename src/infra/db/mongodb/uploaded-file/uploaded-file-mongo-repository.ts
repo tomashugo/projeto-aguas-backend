@@ -1,61 +1,79 @@
-import { MongoHelper } from '../helpers/mongo-helper'
+import { MongoHelper } from "../helpers/mongo-helper";
+import { ObjectId } from "mongodb";
 
-import { type AddUploadedFileRepository } from '../../../../data/protocols/db/uploaded-file/add-uploaded-file-repository'
-import { type ListUploadedFileRepository } from '../../../../data/protocols/db/uploaded-file/list-uploaded-file-repository'
-import { type UploadedFileModel } from '../../../../domain/models/uploaded-file'
-import { type AddUploadedFileModel } from '../../../../domain/usecases/add-upload'
+import { type AddUploadedFileRepository } from "../../../../data/protocols/db/uploaded-file/add-uploaded-file-repository";
+import { type ListUploadedFileRepository } from "../../../../data/protocols/db/uploaded-file/list-uploaded-file-repository";
+import { type LoadUploadByIdRepository } from "../../../../data/protocols/db/uploaded-file/load-upload-by-id-repository";
+import { type UploadedFileModel } from "../../../../domain/models/uploaded-file";
+import { type AddUploadedFileModel } from "../../../../domain/usecases/add-upload";
 
-export class UploadedFileMongoRepository implements AddUploadedFileRepository, ListUploadedFileRepository {
-  async add (fileData: AddUploadedFileModel): Promise<UploadedFileModel> {
-    const uploadCollection = await MongoHelper.getCollection('uploads')
-    const result = await uploadCollection.insertOne(fileData)
-    const id = result.insertedId
+export class UploadedFileMongoRepository
+  implements
+    AddUploadedFileRepository,
+    ListUploadedFileRepository,
+    LoadUploadByIdRepository
+{
+  async add(fileData: AddUploadedFileModel): Promise<UploadedFileModel> {
+    const uploadCollection = await MongoHelper.getCollection("uploads");
+    const result = await uploadCollection.insertOne(fileData);
+    const id = result.insertedId;
 
     const upload = await uploadCollection.findOne({
-      _id: id
-    })
+      _id: id,
+    });
 
-    return MongoHelper.map(upload)
+    return MongoHelper.map(upload);
   }
 
-  async list (): Promise<UploadedFileModel[]> {
-    const elements: any = []
+  async list(): Promise<UploadedFileModel[]> {
+    const elements: any = [];
 
-    const uploadCollection = await MongoHelper.getCollection('uploads')
-    const result = uploadCollection.find({}).sort('createdAt', -1).limit(20)
+    const uploadCollection = await MongoHelper.getCollection("uploads");
+    const result = uploadCollection.find({}).sort("createdAt", -1).limit(20);
 
     while (await result.hasNext()) {
-      const item = await result.next()
-      elements.push(item)
+      const item = await result.next();
+      elements.push(item);
     }
-    
-    return elements
+
+    return elements;
   }
 
-  async listWithSkip (skip: number): Promise<UploadedFileModel[]> {
-    const elements: any = []
+  async listWithSkip(skip: number): Promise<UploadedFileModel[]> {
+    const elements: any = [];
 
-    const uploadCollection = await MongoHelper.getCollection('uploads')
-    const result = uploadCollection.find({}).sort('createdAt', -1).skip(skip).limit(20)
+    const uploadCollection = await MongoHelper.getCollection("uploads");
+    const result = uploadCollection
+      .find({})
+      .sort("createdAt", -1)
+      .skip(skip)
+      .limit(20);
 
     while (await result.hasNext()) {
-      const item = await result.next()
-      elements.push(item)
+      const item = await result.next();
+      elements.push(item);
     }
 
-    return elements
+    return elements;
   }
 
-  async listValid (): Promise<UploadedFileModel[]> {
-    const elements: any = []
+  async listValid(): Promise<UploadedFileModel[]> {
+    const elements: any = [];
 
-    const uploadCollection = await MongoHelper.getCollection('uploads')
-    const result = uploadCollection.find({ status: 'valid' })
+    const uploadCollection = await MongoHelper.getCollection("uploads");
+    const result = uploadCollection.find({ status: "valid" });
 
     while (await result.hasNext()) {
-      const item = await result.next()
-      elements.push(item)
+      const item = await result.next();
+      elements.push(item);
     }
-    return elements
+    return elements;
+  }
+
+  async loadById(id: string): Promise<UploadedFileModel | null> {
+    const uploadCollection = await MongoHelper.getCollection("uploads");
+    const upload = await uploadCollection.findOne({ _id: new ObjectId(id) });
+
+    return upload ? MongoHelper.map(upload) : null;
   }
 }

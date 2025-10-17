@@ -2,6 +2,7 @@ import { adaptRoute } from "../adapters/express/express-route-adapter";
 import { makeListUploadsController } from "../factories/upload/list-uploads-factory";
 import { makeListValidUploadsController } from "../factories/upload/list-valid-uploads-factory";
 import { makeUploadController } from "../factories/upload/upload-factory";
+import { makeLoadUploadByIdController } from "../factories/upload/load-upload-by-id-factory";
 import { auth } from "../middlewares";
 
 import { upload } from "../middlewares/upload-middleware";
@@ -29,5 +30,11 @@ export default (router: Router): void => {
     "/list-valid-uploads",
     auth,
     adaptRoute(makeListValidUploadsController())
+  );
+  // eslint-disable-next-line @typescript-eslint/no-misused-promises
+  router.get(
+    "/load-upload/:id",
+    auth,
+    adaptRoute(makeLoadUploadByIdController())
   );
 };
