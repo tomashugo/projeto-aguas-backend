@@ -8,6 +8,7 @@ import {
   makeListServiceTypeController,
   makeEditServiceTypeController,
   makeLoadServiceTypeController,
+  makeLoadServiceTypeByNameController,
 } from "../factories/service-type";
 
 export default (router: Router): void => {
@@ -32,5 +33,11 @@ export default (router: Router): void => {
     "/load-service-type/:id",
     auth,
     adaptRoute(makeLoadServiceTypeController())
+  );
+  router.put(
+    "/load-service-type-by-name",
+    jsonParser,
+    auth,
+    adaptRoute(makeLoadServiceTypeByNameController())
   );
 };

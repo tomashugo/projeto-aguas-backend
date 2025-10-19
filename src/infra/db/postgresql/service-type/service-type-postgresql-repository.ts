@@ -4,6 +4,7 @@ import { type CreateServiceTypeModel } from "../../../../domain/usecases/create-
 import { type CreateServiceTypeRepository } from "../../../../data/protocols/db/service-type/create-service-type-repository";
 import { type ListServiceTypeRepository } from "../../../../data/protocols/db/service-type/list-service-type-repository";
 import { type LoadServiceTypeRepository } from "../../../../data/protocols/db/service-type/load-service-type-repository";
+import { type LoadServiceTypeByNameRepository } from "../../../../data/protocols/db/service-type/load-service-type-by-name-repository";
 import { type EditServiceTypeRepository } from "../../../../data/protocols/db/service-type/edit-service-type-repository";
 
 export class ServiceTypePostgresqlRepository
@@ -11,6 +12,7 @@ export class ServiceTypePostgresqlRepository
     CreateServiceTypeRepository,
     ListServiceTypeRepository,
     LoadServiceTypeRepository,
+    LoadServiceTypeByNameRepository,
     EditServiceTypeRepository
 {
   async create(serviceType: CreateServiceTypeModel): Promise<ServiceTypeModel> {
@@ -61,6 +63,16 @@ export class ServiceTypePostgresqlRepository
   async load(id: string): Promise<ServiceTypeModel | null> {
     return await prisma.serviceType.findUnique({
       where: { id },
+      include: {
+        contract: { select: { contractor: true, number: true } },
+        skill: { select: { name: true } },
+      },
+    });
+  }
+
+  async loadByName(name: string): Promise<ServiceTypeModel | null> {
+    return await prisma.serviceType.findFirst({
+      where: { name },
       include: {
         contract: { select: { contractor: true, number: true } },
         skill: { select: { name: true } },
