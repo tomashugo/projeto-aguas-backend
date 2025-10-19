@@ -64,7 +64,7 @@ export class ServiceTypePostgresqlRepository
       },
     });
 
-    return result.map(item => ({
+    return result.map((item) => ({
       ...item,
       estimatedCost: item.estimatedCost ? Number(item.estimatedCost) : null,
     }));
@@ -87,11 +87,14 @@ export class ServiceTypePostgresqlRepository
     };
   }
 
-  async loadByNameAndContractId(name: string, contractId: string): Promise<ServiceTypeModel | null> {
+  async loadByNameAndContractId(
+    name: string,
+    contractId: string
+  ): Promise<ServiceTypeModel | null> {
     const result = await prisma.serviceType.findFirst({
-      where: { 
+      where: {
         name,
-        contractId
+        contractId,
       },
       include: {
         contract: { select: { contractor: true, number: true } },
@@ -143,7 +146,7 @@ export class ServiceTypePostgresqlRepository
     const filteredData = Object.fromEntries(
       Object.entries(updateData).filter(([_, value]) => value !== null)
     );
-    
+
     const result = await prisma.serviceType.update({
       where: { id },
       data: filteredData,

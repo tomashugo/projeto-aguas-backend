@@ -8,6 +8,7 @@ import {
   makeListOrderController,
   makeEditOrderController,
   makeLoadOrderController,
+  makeLoadOrderByNumberController,
 } from "../factories/order";
 
 export default (router: Router): void => {
@@ -25,4 +26,9 @@ export default (router: Router): void => {
     adaptRoute(makeEditOrderController())
   );
   router.get("/load-order/:id", auth, adaptRoute(makeLoadOrderController()));
+  router.get(
+    "/load-order-by-number-and-contract-id/:number/:contractId",
+    auth,
+    adaptRoute(makeLoadOrderByNumberController())
+  );
 };

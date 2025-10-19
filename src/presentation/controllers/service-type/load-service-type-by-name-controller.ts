@@ -23,7 +23,11 @@ export class LoadServiceTypeByNameController implements Controller {
       if (!contractId) {
         return badRequest(new Error("ContractId is required"));
       }
-      const serviceType = await this.loadServiceTypeByName.loadByNameAndContractId(name, contractId);
+      const serviceType =
+        await this.loadServiceTypeByName.loadByNameAndContractId(
+          name,
+          contractId
+        );
       if (!serviceType) {
         return notFound(new Error("ServiceType not found"));
       }

@@ -4,6 +4,7 @@ import { type CreateOrderModel } from "../../../../domain/usecases/create-order"
 import { type CreateOrderRepository } from "../../../../data/protocols/db/order/create-order-repository";
 import { type ListOrderRepository } from "../../../../data/protocols/db/order/list-order-repository";
 import { type LoadOrderRepository } from "../../../../data/protocols/db/order/load-order-repository";
+import { type LoadOrderByNumberRepository } from "../../../../data/protocols/db/order/load-order-by-number-repository";
 import { type EditOrderRepository } from "../../../../data/protocols/db/order/edit-order-repository";
 
 export class OrderPostgresqlRepository
@@ -11,6 +12,7 @@ export class OrderPostgresqlRepository
     CreateOrderRepository,
     ListOrderRepository,
     LoadOrderRepository,
+    LoadOrderByNumberRepository,
     EditOrderRepository
 {
   async create(order: CreateOrderModel): Promise<OrderModel> {
@@ -101,6 +103,25 @@ export class OrderPostgresqlRepository
   async load(id: string): Promise<OrderModel | null> {
     return (await prisma.order.findUnique({
       where: { id },
+      include: {
+        contract: true,
+        consumerUnit: {
+          include: {
+            partner: true,
+          },
+        },
+        serviceType: true,
+        status: true,
+      },
+    })) as unknown as OrderModel | null;
+  }
+
+  async loadByNumberAndContractId(number: string, contractId: string): Promise<OrderModel | null> {
+    return (await prisma.order.findFirst({
+      where: {
+        number,
+        contractId,
+      },
       include: {
         contract: true,
         consumerUnit: {

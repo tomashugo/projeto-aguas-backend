@@ -7,7 +7,13 @@ export class DbLoadServiceTypeByName implements LoadServiceTypeByName {
     private readonly loadServiceTypeByNameRepository: LoadServiceTypeByNameRepository
   ) {}
 
-  async loadByNameAndContractId(name: string, contractId: string): Promise<ServiceTypeModel | null> {
-    return await this.loadServiceTypeByNameRepository.loadByNameAndContractId(name, contractId);
+  async loadByNameAndContractId(
+    name: string,
+    contractId: string
+  ): Promise<ServiceTypeModel | null> {
+    return await this.loadServiceTypeByNameRepository.loadByNameAndContractId(
+      name,
+      contractId
+    );
   }
 }
