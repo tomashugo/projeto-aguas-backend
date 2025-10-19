@@ -12,6 +12,7 @@ import { makeLoadBusinessPartnerByNameAndContractIdController } from "../factori
 export default (router: Router): void => {
   router.post(
     "/create-business-partner",
+    jsonParser,
     auth,
     adaptRoute(makeCreateBusinessPartnerController())
   );
@@ -22,6 +23,7 @@ export default (router: Router): void => {
   );
   router.put(
     "/edit-business-partner",
+    jsonParser,
     auth,
     adaptRoute(makeEditBusinessPartnerController())
   );

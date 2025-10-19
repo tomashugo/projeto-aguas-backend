@@ -1,7 +1,7 @@
 import { type Router } from "express";
 
 import { adaptRoute } from "../adapters/express/express-route-adapter";
-import { auth } from "../middlewares";
+import { auth, jsonParser } from "../middlewares";
 
 import {
   makeCreateServiceTypeController,
@@ -13,6 +13,7 @@ import {
 export default (router: Router): void => {
   router.post(
     "/create-service-type",
+    jsonParser,
     auth,
     adaptRoute(makeCreateServiceTypeController())
   );
@@ -23,6 +24,7 @@ export default (router: Router): void => {
   );
   router.put(
     "/edit-service-type",
+    jsonParser,
     auth,
     adaptRoute(makeEditServiceTypeController())
   );

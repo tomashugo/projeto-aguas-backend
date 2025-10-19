@@ -5,13 +5,15 @@ import { type CreateConsumerUnitRepository } from "../../../../data/protocols/db
 import { type ListConsumerUnitRepository } from "../../../../data/protocols/db/consumer-unit/list-consumer-unit-repository";
 import { type LoadConsumerUnitRepository } from "../../../../data/protocols/db/consumer-unit/load-consumer-unit-repository";
 import { type EditConsumerUnitRepository } from "../../../../data/protocols/db/consumer-unit/edit-consumer-unit-repository";
+import { type LoadConsumerUnitByInstallationAndContractIdRepository } from "../../../../data/protocols/db/consumer-unit/load-consumer-unit-by-installation-and-contract-id-repository";
 
 export class ConsumerUnitPostgresqlRepository
   implements
     CreateConsumerUnitRepository,
     ListConsumerUnitRepository,
     LoadConsumerUnitRepository,
-    EditConsumerUnitRepository
+    EditConsumerUnitRepository,
+    LoadConsumerUnitByInstallationAndContractIdRepository
 {
   async create(
     consumerUnit: CreateConsumerUnitModel
@@ -123,6 +125,22 @@ export class ConsumerUnitPostgresqlRepository
     return await prisma.consumerUnit.update({
       where: { id },
       data: filteredData,
+    });
+  }
+
+  async loadByInstallationAndContractId(
+    installation: string,
+    contractId: string
+  ): Promise<ConsumerUnitModel | null> {
+    return await prisma.consumerUnit.findFirst({
+      where: {
+        installation,
+        contractId,
+      },
+      include: {
+        contract: { select: { contractor: true, number: true } },
+        partner: { select: { name: true } },
+      },
     });
   }
 }

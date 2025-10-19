@@ -1,18 +1,20 @@
 import { type Router } from "express";
 
 import { adaptRoute } from "../adapters/express/express-route-adapter";
-import { auth } from "../middlewares";
+import { auth, jsonParser } from "../middlewares";
 
 import {
   makeCreateConsumerUnitController,
   makeListConsumerUnitController,
   makeEditConsumerUnitController,
   makeLoadConsumerUnitController,
+  makeLoadConsumerUnitByInstallationAndContractIdController,
 } from "../factories/consumer-unit";
 
 export default (router: Router): void => {
   router.post(
     "/create-consumer-unit",
+    jsonParser,
     auth,
     adaptRoute(makeCreateConsumerUnitController())
   );
@@ -23,6 +25,7 @@ export default (router: Router): void => {
   );
   router.put(
     "/edit-consumer-unit",
+    jsonParser,
     auth,
     adaptRoute(makeEditConsumerUnitController())
   );
@@ -30,5 +33,11 @@ export default (router: Router): void => {
     "/load-consumer-unit/:id",
     auth,
     adaptRoute(makeLoadConsumerUnitController())
+  );
+  router.put(
+    "/load-consumer-unit-by-installation-and-contract-id",
+    jsonParser,
+    auth,
+    adaptRoute(makeLoadConsumerUnitByInstallationAndContractIdController())
   );
 };

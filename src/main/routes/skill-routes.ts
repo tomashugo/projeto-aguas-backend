@@ -1,7 +1,7 @@
 import { type Router } from "express";
 
 import { adaptRoute } from "../adapters/express/express-route-adapter";
-import { auth } from "../middlewares";
+import { auth, jsonParser } from "../middlewares";
 
 import {
   makeCreateSkillController,
@@ -11,8 +11,18 @@ import {
 } from "../factories/skill";
 
 export default (router: Router): void => {
-  router.post("/create-skill", auth, adaptRoute(makeCreateSkillController()));
+  router.post(
+    "/create-skill",
+    jsonParser,
+    auth,
+    adaptRoute(makeCreateSkillController())
+  );
   router.get("/list-skill", auth, adaptRoute(makeListSkillController()));
-  router.put("/edit-skill", auth, adaptRoute(makeEditSkillController()));
+  router.put(
+    "/edit-skill",
+    jsonParser,
+    auth,
+    adaptRoute(makeEditSkillController())
+  );
   router.get("/load-skill/:id", auth, adaptRoute(makeLoadSkillController()));
 };

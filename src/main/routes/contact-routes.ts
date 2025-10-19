@@ -1,7 +1,7 @@
 import { type Router } from "express";
 
 import { adaptRoute } from "../adapters/express/express-route-adapter";
-import { auth } from "../middlewares";
+import { auth, jsonParser } from "../middlewares";
 
 import { makeCreateContactController } from "../factories/contact/create-contact-factory";
 import { makeListContactController } from "../factories/contact/list-contact-factory";
@@ -11,6 +11,7 @@ import { makeEditContactController } from "../factories/contact/edit-contact-fac
 export default (router: Router): void => {
   router.post(
     "/create-contact",
+    jsonParser,
     auth,
     adaptRoute(makeCreateContactController())
   );
@@ -20,5 +21,10 @@ export default (router: Router): void => {
     auth,
     adaptRoute(makeLoadContactController())
   );
-  router.put("/edit-contact", auth, adaptRoute(makeEditContactController()));
+  router.put(
+    "/edit-contact",
+    jsonParser,
+    auth,
+    adaptRoute(makeEditContactController())
+  );
 };

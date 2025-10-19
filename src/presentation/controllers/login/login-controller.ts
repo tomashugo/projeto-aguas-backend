@@ -1,29 +1,38 @@
-import { badRequest, ok, serverError, unauthorized } from '../../helpers/http/http-helper'
+import {
+  badRequest,
+  ok,
+  serverError,
+  unauthorized,
+} from "../../helpers/http/http-helper";
 
-import { type Authentication } from '../../../domain/usecases/authentication'
-import { type Controller, type HttpRequest, type HttpResponse } from '../../protocols'
-import { type Validation } from '../../protocols/validation'
+import { type Authentication } from "../../../domain/usecases/authentication";
+import {
+  type Controller,
+  type HttpRequest,
+  type HttpResponse,
+} from "../../protocols";
+import { type Validation } from "../../protocols/validation";
 
 export class LoginController implements Controller {
-  constructor (
+  constructor(
     private readonly authentication: Authentication,
     private readonly validation: Validation
-  ) { }
+  ) {}
 
-  async handle (httpRequest: HttpRequest): Promise<HttpResponse> {
+  async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      const error = this.validation.validate(httpRequest.body)
+      const error = this.validation.validate(httpRequest.body);
       if (error) {
-        return badRequest(error)
+        return badRequest(error);
       }
-      const { email, password } = httpRequest.body
-      const accessToken = await this.authentication.auth({ email, password })
+      const { email, password } = httpRequest.body;
+      const accessToken = await this.authentication.auth({ email, password });
       if (!accessToken) {
-        return unauthorized()
+        return unauthorized();
       }
-      return ok({ accessToken })
+      return ok({ accessToken });
     } catch (error) {
-      return serverError(error)
+      return serverError(error as Error);
     }
   }
 }
