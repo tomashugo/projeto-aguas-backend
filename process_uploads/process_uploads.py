@@ -19,6 +19,12 @@ class UploadProcessor:
         self.base_url = base_url
         self.session = requests.Session()
         self.auth_token = None
+        self.processing_report = {
+            "total_orders": 0,
+            "created_orders": 0,
+            "skipped_orders": 0,
+            "errors": []
+        }
         
     def login(self, email: str, password: str) -> bool:
         """Faz login na API e armazena o token de autenticação."""
@@ -116,16 +122,106 @@ class UploadProcessor:
             if "number" not in order_data:
                 order_data["number"] = f"OS-{index + 1:04d}"
             
-            if "contractId" not in order_data:
-                print("⚠️ contractId não encontrado no mapeamento - será necessário definir manualmente")
-                # Você pode definir um contractId padrão aqui se necessário
-                # order_data["contractId"] = "seu-contract-id-padrao"
+            # Adiciona campos para busca de service type e consumer unit
+            # Estes campos serão usados para buscar os IDs correspondentes
+            # Usa o campo 'type' como service type name se serviceTypeName não estiver mapeado
+            service_type_name = order_data.get("serviceTypeName") or order_data.get("type")
+            order_data["_service_type_name"] = service_type_name
+            
+            # Remove .0 do final dos números de instalação (formato float do Excel)
+            installation = order_data.get("installation")
+            if installation and str(installation).endswith('.0'):
+                installation = str(installation)[:-2]
+            order_data["_installation"] = installation
             
             orders.append(order_data)
             print(f"📋 Order {index + 1} mapeada: {order_data}")
         
         return orders
     
+    def check_order_exists(self, number: str, contract_id: str) -> bool:
+        """Verifica se uma ordem já existe pelo número e contractId."""
+        try:
+            headers = {"Authorization": f"Bearer {self.auth_token}"}
+            response = self.session.get(
+                f"{self.base_url}/api/load-order-by-number-and-contract-id/{number}/{contract_id}",
+                headers=headers
+            )
+            
+            if response.status_code == 200:
+                print(f"⚠️ Order {number} já existe no contrato {contract_id}")
+                return True
+            elif response.status_code == 404:
+                print(f"✅ Order {number} não existe, pode ser criada")
+                return False
+            else:
+                print(f"❌ Erro ao verificar order: {response.status_code} - {response.text}")
+                return True  # Em caso de erro, assume que existe para não duplicar
+                
+        except Exception as e:
+            print(f"❌ Erro ao verificar order: {e}")
+            return True  # Em caso de erro, assume que existe para não duplicar
+
+    def get_service_type_id(self, service_type_name: str, contract_id: str) -> Optional[str]:
+        """Busca o ID do service type pelo nome e contractId."""
+        try:
+            headers = {
+                "Authorization": f"Bearer {self.auth_token}",
+                "Content-Type": "application/json"
+            }
+            
+            response = self.session.put(
+                f"{self.base_url}/api/load-service-type-by-name-and-contract-id",
+                json={"name": service_type_name, "contractId": contract_id},
+                headers=headers
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                service_type_id = data.get("serviceType", {}).get("id")
+                print(f"✅ Service Type encontrado: {service_type_name} -> {service_type_id}")
+                return service_type_id
+            elif response.status_code == 404:
+                print(f"❌ Service Type não encontrado: {service_type_name}")
+                return None
+            else:
+                print(f"❌ Erro ao buscar service type: {response.status_code} - {response.text}")
+                return None
+                
+        except Exception as e:
+            print(f"❌ Erro ao buscar service type: {e}")
+            return None
+
+    def get_consumer_unit_id(self, installation: str, contract_id: str) -> Optional[str]:
+        """Busca o ID da consumer unit pela instalação e contractId."""
+        try:
+            headers = {
+                "Authorization": f"Bearer {self.auth_token}",
+                "Content-Type": "application/json"
+            }
+            
+            response = self.session.put(
+                f"{self.base_url}/api/load-consumer-unit-by-installation-and-contract-id",
+                json={"installation": installation, "contractId": contract_id},
+                headers=headers
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                consumer_unit_id = data.get("consumerUnit", {}).get("id")
+                print(f"✅ Consumer Unit encontrada: {installation} -> {consumer_unit_id}")
+                return consumer_unit_id
+            elif response.status_code == 404:
+                print(f"❌ Consumer Unit não encontrada: {installation}")
+                return None
+            else:
+                print(f"❌ Erro ao buscar consumer unit: {response.status_code} - {response.text}")
+                return None
+                
+        except Exception as e:
+            print(f"❌ Erro ao buscar consumer unit: {e}")
+            return None
+
     def create_order(self, order_data: Dict[str, Any]) -> bool:
         """Cria uma Order na API."""
         try:
@@ -162,6 +258,10 @@ class UploadProcessor:
             print("❌ Caminho do arquivo não encontrado")
             return False
         
+        # Ajusta o caminho para subir um nível na hierarquia
+        if file_path.startswith("uploads/"):
+            file_path = f"../{file_path}"
+        
         df = self.read_excel_file(file_path)
         if df is None:
             return False
@@ -172,20 +272,190 @@ class UploadProcessor:
             print("❌ fieldMappings não encontrado")
             return False
         
+        # Converte fieldMappings de lista para dicionário se necessário
+        if isinstance(field_mappings, list):
+            field_mappings_dict = {}
+            for mapping in field_mappings:
+                if isinstance(mapping, dict) and "modelField" in mapping and "columnName" in mapping:
+                    field_mappings_dict[mapping["modelField"]] = {"columnName": mapping["columnName"]}
+            field_mappings = field_mappings_dict
+            print(f"🔄 Field mappings convertidos: {field_mappings}")
+        
+        # Obtém contractId do upload
+        contract_id = upload.get("contractId")
+        if not contract_id:
+            print("❌ contractId não encontrado no upload")
+            return False
+        
+        print(f"📋 ContractId do upload: {contract_id}")
+        
         # Mapeia dados do Excel para Orders
         orders = self.map_excel_to_order_fields(df, field_mappings)
         if not orders:
             print("❌ Nenhuma Order mapeada")
             return False
         
-        # Cria Orders na API
+        # Processa cada ordem individualmente
         success_count = 0
-        for order in orders:
-            if self.create_order(order):
+        for i, order in enumerate(orders):
+            print(f"\n📋 Processando Order {i + 1}/{len(orders)}: {order.get('number', 'N/A')}")
+            
+            # Atualiza contador total
+            self.processing_report["total_orders"] += 1
+            
+            # Adiciona contractId do upload a cada ordem
+            order["contractId"] = contract_id
+            
+            # Verifica se a ordem já existe
+            if self.check_order_exists(order.get("number"), order.get("contractId")):
+                print(f"⏭️ Order {order.get('number')} já existe, pulando...")
+                self.processing_report["skipped_orders"] += 1
+                self.processing_report["errors"].append({
+                    "order_number": order.get("number"),
+                    "reason": "Order já existe",
+                    "details": f"Order {order.get('number')} já existe no contrato {order.get('contractId')}"
+                })
+                continue
+            
+            # Busca service type ID se necessário
+            service_type_id = None
+            if order.get("_service_type_name"):
+                service_type_id = self.get_service_type_id(
+                    order.get("_service_type_name"), 
+                    order.get("contractId")
+                )
+                if not service_type_id:
+                    print(f"❌ Service Type não encontrado: {order.get('_service_type_name')}")
+                    self.processing_report["skipped_orders"] += 1
+                    self.processing_report["errors"].append({
+                        "order_number": order.get("number"),
+                        "reason": "Service Type não encontrado",
+                        "details": f"Service Type '{order.get('_service_type_name')}' não encontrado no contrato {order.get('contractId')}"
+                    })
+                    continue
+            
+            # Busca consumer unit ID se necessário
+            consumer_unit_id = None
+            if order.get("_installation"):
+                consumer_unit_id = self.get_consumer_unit_id(
+                    order.get("_installation"), 
+                    order.get("contractId")
+                )
+                if not consumer_unit_id:
+                    print(f"❌ Consumer Unit não encontrada: {order.get('_installation')}")
+                    self.processing_report["skipped_orders"] += 1
+                    self.processing_report["errors"].append({
+                        "order_number": order.get("number"),
+                        "reason": "Consumer Unit não encontrada",
+                        "details": f"Consumer Unit com instalação '{order.get('_installation')}' não encontrada no contrato {order.get('contractId')}"
+                    })
+                    continue
+            
+            # Validação obrigatória dos campos críticos
+            if not order.get("number"):
+                print(f"❌ Order sem number, pulando...")
+                self.processing_report["skipped_orders"] += 1
+                self.processing_report["errors"].append({
+                    "order_number": order.get("number", "N/A"),
+                    "reason": "Number não encontrado",
+                    "details": "Order não possui number válido"
+                })
+                continue
+            
+            if not order.get("contractId"):
+                print(f"❌ Order sem contractId, pulando...")
+                self.processing_report["skipped_orders"] += 1
+                self.processing_report["errors"].append({
+                    "order_number": order.get("number"),
+                    "reason": "ContractId não encontrado",
+                    "details": "Order não possui contractId válido"
+                })
+                continue
+            
+            if not consumer_unit_id:
+                print(f"❌ Order sem consumerUnitId, pulando...")
+                self.processing_report["skipped_orders"] += 1
+                self.processing_report["errors"].append({
+                    "order_number": order.get("number"),
+                    "reason": "ConsumerUnitId não encontrado",
+                    "details": "Order não possui consumerUnitId válido"
+                })
+                continue
+            
+            if not service_type_id:
+                print(f"❌ Order sem serviceTypeId, pulando...")
+                self.processing_report["skipped_orders"] += 1
+                self.processing_report["errors"].append({
+                    "order_number": order.get("number"),
+                    "reason": "ServiceTypeId não encontrado",
+                    "details": "Order não possui serviceTypeId válido"
+                })
+                continue
+            
+            # Prepara dados da ordem para criação
+            order_data = {
+                "number": str(order.get("number")),
+                "origin": "Importação",
+                "note": order.get("note"),
+                "attachments": order.get("attachments", []),
+                "closedAt": order.get("closedAt"),
+                "contractId": order.get("contractId"),
+                "consumerUnitId": consumer_unit_id,
+                "serviceTypeId": service_type_id,
+                "statusId": order.get("statusId") or "a824fca8-ae83-4d11-aec6-ba2a11aa4677"
+            }
+            
+            # Remove campos auxiliares
+            order_data.pop("_service_type_name", None)
+            order_data.pop("_installation", None)
+            
+            # Cria a ordem
+            if self.create_order(order_data):
                 success_count += 1
+                self.processing_report["created_orders"] += 1
+            else:
+                self.processing_report["skipped_orders"] += 1
+                self.processing_report["errors"].append({
+                    "order_number": order.get("number"),
+                    "reason": "Erro ao criar Order",
+                    "details": "Falha na criação da ordem na API"
+                })
         
-        print(f"✅ {success_count}/{len(orders)} Orders criadas com sucesso")
+        print(f"✅ {success_count}/{len(orders)} Orders processadas com sucesso")
         return success_count > 0
+
+    def generate_final_report(self):
+        """Gera relatório final do processamento."""
+        print("\n" + "="*60)
+        print("📊 RELATÓRIO FINAL DO PROCESSAMENTO")
+        print("="*60)
+        print(f"📋 Total de Orders processadas: {self.processing_report['total_orders']}")
+        print(f"✅ Orders criadas com sucesso: {self.processing_report['created_orders']}")
+        print(f"⏭️ Orders puladas: {self.processing_report['skipped_orders']}")
+        print(f"❌ Orders com erro: {len(self.processing_report['errors'])}")
+        
+        if self.processing_report['errors']:
+            print("\n🔍 DETALHES DOS ERROS:")
+            print("-" * 40)
+            for i, error in enumerate(self.processing_report['errors'], 1):
+                print(f"{i}. Order: {error['order_number']}")
+                print(f"   Motivo: {error['reason']}")
+                print(f"   Detalhes: {error['details']}")
+                print()
+        
+        # Estatísticas por motivo
+        error_reasons = {}
+        for error in self.processing_report['errors']:
+            reason = error['reason']
+            error_reasons[reason] = error_reasons.get(reason, 0) + 1
+        
+        if error_reasons:
+            print("📈 RESUMO POR MOTIVO DE ERRO:")
+            print("-" * 40)
+            for reason, count in error_reasons.items():
+                print(f"• {reason}: {count} orders")
+        
+        print("="*60)
     
     def run(self, email: str, password: str):
         """Executa o fluxo completo."""
@@ -211,6 +481,9 @@ class UploadProcessor:
         for upload in waiting_uploads:
             if self.process_upload(upload):
                 processed_count += 1
+        
+        # 5. Gerar relatório final
+        self.generate_final_report()
         
         print(f"\n🎉 Processamento concluído: {processed_count}/{len(waiting_uploads)} uploads processados com sucesso")
 
