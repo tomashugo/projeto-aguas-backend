@@ -35,7 +35,7 @@ export default (router: Router): void => {
     adaptRoute(makeLoadServiceTypeController())
   );
   router.put(
-    "/load-service-type-by-name",
+    "/load-service-type-by-name-and-contract-id",
     jsonParser,
     auth,
     adaptRoute(makeLoadServiceTypeByNameController())
