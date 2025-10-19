@@ -1,0 +1,121 @@
+
+> backend-projeto-aguas@1.5.0 dev
+> nodemon --exec sucrase-node src/main/server.ts --watch src --ext ts,js,json
+
+[33m[nodemon] 3.1.10[39m
+[33m[nodemon] to restart at any time, enter `rs`[39m
+[33m[nodemon] watching path(s): src/**/*[39m
+[33m[nodemon] watching extensions: ts,js,json[39m
+[32m[nodemon] starting `sucrase-node src/main/server.ts`[39m
+Connected to PostgreSQL/Prisma
+MongoDB ping ok
+Falha ao iniciar: ReferenceError: express is not defined
+    at exports.default (/home/tomas/dev/backend-aguas/src/main/config/middlewares.ts:6:11)
+    at Object.<anonymous> (/home/tomas/dev/backend-aguas/src/main/config/app.ts:6:23)
+    at Module._compile (node:internal/modules/cjs/loader:1521:14)
+    at Module._compile (/home/tomas/dev/backend-aguas/node_modules/pirates/lib/index.js:129:24)
+    at Module._extensions..js (node:internal/modules/cjs/loader:1623:10)
+    at newLoader (/home/tomas/dev/backend-aguas/node_modules/pirates/lib/index.js:134:7)
+    at Object.newLoader [as .ts] (/home/tomas/dev/backend-aguas/node_modules/pirates/lib/index.js:134:7)
+    at Module.load (node:internal/modules/cjs/loader:1266:32)
+    at Module._load (node:internal/modules/cjs/loader:1091:12)
+    at Module.require (node:internal/modules/cjs/loader:1289:19)
+[31m[nodemon] app crashed - waiting for file changes before starting...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `sucrase-node src/main/server.ts`[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `sucrase-node src/main/server.ts`[39m
+Connected to PostgreSQL/Prisma
+MongoDB ping ok
+Falha ao iniciar: ReferenceError: express is not defined
+    at exports.default (/home/tomas/dev/backend-aguas/src/main/config/middlewares.ts:6:11)
+    at Object.<anonymous> (/home/tomas/dev/backend-aguas/src/main/config/app.ts:6:23)
+    at Module._compile (node:internal/modules/cjs/loader:1521:14)
+    at Module._compile (/home/tomas/dev/backend-aguas/node_modules/pirates/lib/index.js:129:24)
+    at Module._extensions..js (node:internal/modules/cjs/loader:1623:10)
+    at newLoader (/home/tomas/dev/backend-aguas/node_modules/pirates/lib/index.js:134:7)
+    at Object.newLoader [as .ts] (/home/tomas/dev/backend-aguas/node_modules/pirates/lib/index.js:134:7)
+    at Module.load (node:internal/modules/cjs/loader:1266:32)
+    at Module._load (node:internal/modules/cjs/loader:1091:12)
+    at Module.require (node:internal/modules/cjs/loader:1289:19)
+[31m[nodemon] app crashed - waiting for file changes before starting...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `sucrase-node src/main/server.ts`[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `sucrase-node src/main/server.ts`[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `sucrase-node src/main/server.ts`[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `sucrase-node src/main/server.ts`[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `sucrase-node src/main/server.ts`[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `sucrase-node src/main/server.ts`[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `sucrase-node src/main/server.ts`[39m
+Connected to PostgreSQL/Prisma
+MongoDB ping ok
+Server running at http://localhost:5050
+omas/dev/backend-aguas/node_modules/pirates/lib/index.js:134:7)
+    at Object.newLoader [as .ts] (/home/tomas/dev/backend-aguas/node_modules/pirates/lib/index.js:134:7)
+    at Module.load (node:internal/modules/c[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `sucrase-node src/main/server.ts`[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `sucrase-node src/main/server.ts`[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `sucrase-node src/main/server.ts`[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `sucrase-node src/main/server.ts`[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `sucrase-node src/main/server.ts`[39m
+Connected to PostgreSQL/Prisma
+MongoDB ping ok
+uncaughtException: Error: listen EADDRINUSE: address already in use :::5050
+    at Server.setupListenHandle [as _listen2] (node:net:1908:16)
+    at listenInCluster (node:net:1965:12)
+    at Server.listen (node:net:2067:7)
+    at Function.listen (/home/tomas/dev/backend-aguas/node_modules/express/lib/application.js:635:24)
+    at main (/home/tomas/dev/backend-aguas/src/main/server.ts:19:22)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5) {
+  code: 'EADDRINUSE',
+  errno: -98,
+  syscall: 'listen',
+  address: '::',
+  port: 5050
+}
+[SIGTERM] graceful shutdown start
+Erro ao fechar HTTP server: Error [ERR_SERVER_NOT_RUNNING]: Server is not running.
+    at Server.close (node:net:2284:12)
+    at Object.onceWrapper (node:events:638:28)
+    at Server.emit (node:events:524:28)
+    at emitCloseNT (node:net:2344:8)
+    at process.processTicksAndRejections (node:internal/process/task_queues:81:21) {
+  code: 'ERR_SERVER_NOT_RUNNING'
+}
+Shutdown completo. Bye.
+[31m[nodemon] app crashed - waiting for file changes before starting...[39m
+er.emit (node:events:524:28)
+    at emitCloseNT (node:net:2344:8)
+    at process.processTicksAndRejections (node:internal/process/task_queues:81:21) {
+  code: 'ERR_SERVER_NOT_RUNNING'
+}
+Shutdown completo. Bye.
+[31m[nodemon] app crashed - waiting for file changes before starting...[39m

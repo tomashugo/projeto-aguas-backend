@@ -1,0 +1,13 @@
+📝 Log iniciado: logs/68f553fe31aa12cbacfe9090_20251019_203116.log
+
+🔄 Processando upload: N/A
+📊 Excel lido com sucesso: 1037 linhas, 15 colunas
+📋 Colunas disponíveis: ['DIRECIONAMENTO', 'NOTA', 'INSTALAÇÃO', 'CP', 'CS', 'POS', 'shunt', 'NOME CLIENTE', 'ENDEREÇO', 'BAIRRO', 'MUNICÍPIO', 'PRAZO', 'HISTÓRICO', 'RECEBIMENTO', 'FASES']
+🔄 Field mappings convertidos: {'number': {'columnName': 'NOTA'}, 'installation': {'columnName': 'INSTALAÇÃO'}, 'type': {'columnName': 'DIRECIONAMENTO'}}
+📋 ContractId do upload: 3133194a-778f-4c96-8683-2d78a2f82342
+🗺️ Field mappings encontrados: {'number': {'columnName': 'NOTA'}, 'installation': {'columnName': 'INSTALAÇÃO'}, 'type': {'columnName': 'DIRECIONAMENTO'}}
+  📝 number <- NOTA: 1402429533
+  📝 installation <- INSTALAÇÃO: 420466369.0
+  📝 type <- DIRECIONAMENTO: VERIFICAÇÃO SMLC
+📋 Order 1 mapeada: {'number': 1402429533, 'installation': 420466369.0, 'type': 'VERIFICAÇÃO SMLC', '_service_type_name': 'VERIFICAÇÃO SMLC', '_installation': '420466369'}
+  📝 number <- NOTA: 1404507294

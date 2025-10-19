@@ -11,17 +11,13 @@
     "columnName": "OBSERVACAO",
     "description": "Observações da OS"
   },
-  "contractId": {
-    "columnName": "CONTRATO_ID",
-    "description": "ID do contrato (UUID)"
+  "serviceTypeName": {
+    "columnName": "TIPO_SERVICO_NOME",
+    "description": "Nome do tipo de serviço (para busca automática do ID)"
   },
-  "consumerUnitId": {
-    "columnName": "UNIDADE_ID",
-    "description": "ID da unidade consumidora (UUID)"
-  },
-  "serviceTypeId": {
-    "columnName": "TIPO_SERVICO_ID",
-    "description": "ID do tipo de serviço (UUID)"
+  "installation": {
+    "columnName": "INSTALACAO",
+    "description": "Número da instalação (para busca automática do consumer unit ID)"
   },
   "statusId": {
     "columnName": "STATUS_ID",

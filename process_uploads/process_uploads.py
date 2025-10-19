@@ -7,6 +7,8 @@ import requests
 import pandas as pd
 import json
 import os
+import sys
+from datetime import datetime
 from typing import Dict, List, Any, Optional
 from pathlib import Path
 from dotenv import load_dotenv
@@ -25,6 +27,44 @@ class UploadProcessor:
             "skipped_orders": 0,
             "errors": []
         }
+        self.log_file = None
+        self.original_stdout = sys.stdout
+        
+    def setup_logging(self, upload_id: str):
+        """Configura o sistema de logging para um upload específico."""
+        # Cria o nome do arquivo de log com ID do upload + data/hora
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        log_filename = f"{upload_id}_{timestamp}.log"
+        log_path = os.path.join("logs", log_filename)
+        
+        # Cria o arquivo de log
+        self.log_file = open(log_path, 'w', encoding='utf-8')
+        
+        # Redireciona stdout para o arquivo de log e console
+        class TeeOutput:
+            def __init__(self, file, original_stdout):
+                self.file = file
+                self.original_stdout = original_stdout
+                
+            def write(self, text):
+                self.file.write(text)
+                self.file.flush()
+                self.original_stdout.write(text)
+                self.original_stdout.flush()
+                
+            def flush(self):
+                self.file.flush()
+                self.original_stdout.flush()
+        
+        sys.stdout = TeeOutput(self.log_file, self.original_stdout)
+        print(f"📝 Log iniciado: {log_path}")
+        
+    def close_logging(self):
+        """Fecha o sistema de logging."""
+        if self.log_file:
+            sys.stdout = self.original_stdout
+            self.log_file.close()
+            self.log_file = None
         
     def login(self, email: str, password: str) -> bool:
         """Faz login na API e armazena o token de autenticação."""
@@ -479,8 +519,16 @@ class UploadProcessor:
         # 4. Processar cada upload
         processed_count = 0
         for upload in waiting_uploads:
-            if self.process_upload(upload):
-                processed_count += 1
+            # Configura logging para este upload específico
+            upload_id = upload.get('id', 'unknown')
+            self.setup_logging(upload_id)
+            
+            try:
+                if self.process_upload(upload):
+                    processed_count += 1
+            finally:
+                # Fecha o logging para este upload
+                self.close_logging()
         
         # 5. Gerar relatório final
         self.generate_final_report()
