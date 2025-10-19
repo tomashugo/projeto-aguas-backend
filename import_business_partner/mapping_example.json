@@ -1,0 +1,20 @@
+{
+  "business_partner": {
+    "name": "nome_da_coluna_com_nome",
+    "cpf": "nome_da_coluna_com_cpf",
+    "cnpj": "nome_da_coluna_com_cnpj",
+    "birthDate": "nome_da_coluna_com_data_nascimento",
+    "address": "nome_da_coluna_com_endereco",
+    "cep": "nome_da_coluna_com_cep",
+    "email": "nome_da_coluna_com_email",
+    "phone": "nome_da_coluna_com_telefone"
+  },
+  "consumer_unit": {
+    "installation": "nome_da_coluna_com_instalacao",
+    "address": "nome_da_coluna_com_endereco_unidade",
+    "cep": "nome_da_coluna_com_cep_unidade",
+    "latitude": "nome_da_coluna_com_latitude",
+    "longitude": "nome_da_coluna_com_longitude",
+    "meter": "nome_da_coluna_com_medidor"
+  }
+}

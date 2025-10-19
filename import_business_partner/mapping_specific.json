@@ -1,0 +1,20 @@
+{
+  "business_partner": {
+    "name": "NOME CLIENTE",
+    "cpf": null,
+    "cnpj": null,
+    "birthDate": null,
+    "address": "ENDEREÇO",
+    "cep": null,
+    "email": null,
+    "phone": null
+  },
+  "consumer_unit": {
+    "installation": "INSTALAÇÃO",
+    "address": "ENDEREÇO",
+    "cep": null,
+    "latitude": null,
+    "longitude": null,
+    "meter": null
+  }
+}
