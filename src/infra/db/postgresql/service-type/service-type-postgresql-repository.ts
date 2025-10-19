@@ -39,7 +39,7 @@ export class ServiceTypePostgresqlRepository
       }
     }
 
-    return await prisma.serviceType.create({
+    const result = await prisma.serviceType.create({
       data: {
         name: serviceType.name,
         estimatedTimeMin: serviceType.estimatedTimeMin ?? null,
@@ -49,35 +49,62 @@ export class ServiceTypePostgresqlRepository
         skillId: serviceType.skillId ?? null,
       },
     });
+
+    return {
+      ...result,
+      estimatedCost: result.estimatedCost ? Number(result.estimatedCost) : null,
+    };
   }
 
   async list(): Promise<ServiceTypeModel[]> {
-    return await prisma.serviceType.findMany({
+    const result = await prisma.serviceType.findMany({
       include: {
         contract: { select: { contractor: true, number: true } },
         skill: { select: { name: true } },
       },
     });
+
+    return result.map(item => ({
+      ...item,
+      estimatedCost: item.estimatedCost ? Number(item.estimatedCost) : null,
+    }));
   }
 
   async load(id: string): Promise<ServiceTypeModel | null> {
-    return await prisma.serviceType.findUnique({
+    const result = await prisma.serviceType.findUnique({
       where: { id },
       include: {
         contract: { select: { contractor: true, number: true } },
         skill: { select: { name: true } },
       },
     });
+
+    if (!result) return null;
+
+    return {
+      ...result,
+      estimatedCost: result.estimatedCost ? Number(result.estimatedCost) : null,
+    };
   }
 
-  async loadByName(name: string): Promise<ServiceTypeModel | null> {
-    return await prisma.serviceType.findFirst({
-      where: { name },
+  async loadByNameAndContractId(name: string, contractId: string): Promise<ServiceTypeModel | null> {
+    const result = await prisma.serviceType.findFirst({
+      where: { 
+        name,
+        contractId
+      },
       include: {
         contract: { select: { contractor: true, number: true } },
         skill: { select: { name: true } },
       },
     });
+
+    if (!result) return null;
+
+    return {
+      ...result,
+      estimatedCost: result.estimatedCost ? Number(result.estimatedCost) : null,
+    };
   }
 
   async edit(serviceTypeData: ServiceTypeModel): Promise<ServiceTypeModel> {
@@ -116,9 +143,15 @@ export class ServiceTypePostgresqlRepository
     const filteredData = Object.fromEntries(
       Object.entries(updateData).filter(([_, value]) => value !== null)
     );
-    return await prisma.serviceType.update({
+    
+    const result = await prisma.serviceType.update({
       where: { id },
       data: filteredData,
     });
+
+    return {
+      ...result,
+      estimatedCost: result.estimatedCost ? Number(result.estimatedCost) : null,
+    };
   }
 }

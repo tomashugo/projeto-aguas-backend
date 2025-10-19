@@ -16,11 +16,14 @@ export class LoadServiceTypeByNameController implements Controller {
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      const { name } = httpRequest.body;
+      const { name, contractId } = httpRequest.body;
       if (!name) {
         return badRequest(new Error("ServiceType name is required"));
       }
-      const serviceType = await this.loadServiceTypeByName.loadByName(name);
+      if (!contractId) {
+        return badRequest(new Error("ContractId is required"));
+      }
+      const serviceType = await this.loadServiceTypeByName.loadByNameAndContractId(name, contractId);
       if (!serviceType) {
         return notFound(new Error("ServiceType not found"));
       }
