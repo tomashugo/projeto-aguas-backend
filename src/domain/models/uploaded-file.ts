@@ -10,6 +10,11 @@ export interface UploadedFileModel {
   contractId?: string;
   origin?: string;
   fieldMappings?: Record<string, any>;
+  processedOrders?: number;
+  createdOrders?: number;
+  ignoredOrders?: number;
+  ordersWithError?: number;
+  logPath?: string;
   createdAt: Date;
   createdBy: string;
 }
