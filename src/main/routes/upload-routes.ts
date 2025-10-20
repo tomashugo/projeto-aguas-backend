@@ -4,6 +4,7 @@ import { makeListValidUploadsController } from "../factories/upload/list-valid-u
 import { makeUploadController } from "../factories/upload/upload-factory";
 import { makeLoadUploadByIdController } from "../factories/upload/load-upload-by-id-factory";
 import { makeEditUploadController } from "../factories/upload/edit-upload-factory";
+import { makeDownloadUploadLogController } from "../factories/upload/download-upload-log-factory";
 import { auth, jsonParser } from "../middlewares";
 
 import { upload } from "../middlewares/upload-middleware";
@@ -44,5 +45,11 @@ export default (router: Router): void => {
     jsonParser,
     auth,
     adaptRoute(makeEditUploadController())
+  );
+  // eslint-disable-next-line @typescript-eslint/no-misused-promises
+  router.get(
+    "/upload-process-log-download/:id",
+    auth,
+    adaptRoute(makeDownloadUploadLogController())
   );
 };
