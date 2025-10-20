@@ -29,6 +29,7 @@ class UploadProcessor:
         }
         self.log_file = None
         self.original_stdout = sys.stdout
+        self.current_log_path = None
         
     def setup_logging(self, upload_id: str):
         """Configura o sistema de logging para um upload específico."""
@@ -39,6 +40,8 @@ class UploadProcessor:
         
         # Cria o arquivo de log
         self.log_file = open(log_path, 'w', encoding='utf-8')
+        # Guarda o caminho completo do log para ser enviado ao backend
+        self.current_log_path = os.path.join("process_uploads", log_path)
         
         # Redireciona stdout para o arquivo de log e console
         class TeeOutput:
@@ -65,6 +68,7 @@ class UploadProcessor:
             sys.stdout = self.original_stdout
             self.log_file.close()
             self.log_file = None
+            self.current_log_path = None
         
     def login(self, email: str, password: str) -> bool:
         """Faz login na API e armazena o token de autenticação."""
@@ -286,6 +290,46 @@ class UploadProcessor:
                 
         except Exception as e:
             print(f"❌ Erro ao criar Order: {e}")
+            return False
+
+    def update_upload(self, upload_id: str) -> bool:
+        """Atualiza o upload com o resultado do processamento via endpoint /edit-upload."""
+        try:
+            headers = {
+                "Authorization": f"Bearer {self.auth_token}",
+                "Content-Type": "application/json",
+            }
+
+            update_data = {
+                "id": upload_id,
+                "status": "valid",
+                # Mapeamento solicitado
+                "processedOrders": self.processing_report.get("total_orders", 0),
+                "createdOrders": self.processing_report.get("created_orders", 0),
+                "ignoredOrders": self.processing_report.get("skipped_orders", 0),
+                "ordersWithError": len(self.processing_report.get("errors", [])),
+            }
+
+            # Envia também o caminho do log se disponível (campo existe no modelo)
+            if self.current_log_path:
+                update_data["logPath"] = self.current_log_path
+
+            response = self.session.put(
+                f"{self.base_url}/api/edit-upload",
+                json=update_data,
+                headers=headers,
+            )
+
+            if response.status_code == 200:
+                print(f"✅ Upload atualizado com sucesso: {upload_id}")
+                return True
+            else:
+                print(
+                    f"❌ Erro ao atualizar upload: {response.status_code} - {response.text}"
+                )
+                return False
+        except Exception as e:
+            print(f"❌ Erro ao atualizar upload: {e}")
             return False
     
     def process_upload(self, upload: Dict[str, Any]) -> bool:
@@ -524,14 +568,23 @@ class UploadProcessor:
             self.setup_logging(upload_id)
             
             try:
+                # Reseta o relatório para este upload
+                self.processing_report = {
+                    "total_orders": 0,
+                    "created_orders": 0,
+                    "skipped_orders": 0,
+                    "errors": [],
+                }
+
                 if self.process_upload(upload):
                     processed_count += 1
+                # Gera relatório final deste upload antes de atualizar
+                self.generate_final_report()
+                # Atualiza o upload via endpoint com os números finais
+                self.update_upload(upload_id)
             finally:
                 # Fecha o logging para este upload
                 self.close_logging()
-        
-        # 5. Gerar relatório final
-        self.generate_final_report()
         
         print(f"\n🎉 Processamento concluído: {processed_count}/{len(waiting_uploads)} uploads processados com sucesso")
 
