@@ -32,6 +32,11 @@ export default (router: Router): void => {
     auth,
     adaptRoute(makeListBusinessPartnerController())
   );
+  router.get(
+    "/list-business-partner/:skip",
+    auth,
+    adaptRoute(makeListBusinessPartnerController())
+  );
   router.put(
     "/load-business-partner-by-name-and-contract-id",
     jsonParser,

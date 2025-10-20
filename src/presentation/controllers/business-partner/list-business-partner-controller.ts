@@ -11,7 +11,15 @@ export class ListBusinessPartnerController implements Controller {
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      const businessPartners = await this.listBusinessPartner.list();
+      const { skip } = httpRequest.params;
+      let businessPartners;
+
+      if (skip === undefined) {
+        businessPartners = await this.listBusinessPartner.list();
+      } else {
+        businessPartners = await this.listBusinessPartner.listWithSkip(parseInt(skip));
+      }
+
       return ok({ businessPartners });
     } catch (error) {
       return serverError(error as Error);

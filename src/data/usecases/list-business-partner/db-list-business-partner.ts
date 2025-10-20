@@ -11,4 +11,9 @@ export class DbListBusinessPartner implements ListBusinessPartner {
     const businessPartners = await this.listBusinessPartnerRepository.list();
     return businessPartners;
   }
+
+  async listWithSkip(skip: number): Promise<BusinessPartnerModel[]> {
+    const businessPartners = await this.listBusinessPartnerRepository.listWithSkip(skip);
+    return businessPartners;
+  }
 }

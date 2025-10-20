@@ -77,6 +77,19 @@ export class BusinessPartnerPostgresqlRepository
     });
   }
 
+  async listWithSkip(skip: number): Promise<BusinessPartnerModel[]> {
+    return await prisma.businessPartner.findMany({
+      skip: skip,
+      take: 20, // Limite padrão do sistema
+      include: {
+        contract: {
+          select: { contractor: true, number: true },
+        },
+      },
+      orderBy: { createdAt: 'desc' }, // Ordenação consistente
+    });
+  }
+
   async loadByNameAndContractId(
     name: string,
     contractId: string
