@@ -92,6 +92,7 @@ model Contract {
   consumerUnits  ConsumerUnit[]
   partners       BusinessPartner[]
   statuses       Status[]
+  accounts       Account[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -278,4 +279,24 @@ model BusinessPartner {
 
   @@index([contractId])
   @@map("parceiro_negocio")
+}
+
+model Account {
+  id          String   @id @default(uuid())
+  name        String
+  email       String   @unique
+  password    String
+  tokenVersion Int     @default(0)
+  accessToken String?
+  root        Boolean  @default(false)  // Campo root (boolean)
+  contractId  String?                   // FK para Contract (opcional)
+  
+  // Relacionamento
+  contract    Contract? @relation(fields: [contractId], references: [id], onDelete: SetNull)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@index([contractId])
+  @@map("accounts")
 }

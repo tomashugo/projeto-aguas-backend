@@ -3,5 +3,10 @@ export interface AccountModel {
   name: string
   email: string
   password: string
-  tokenVersion: Number
+  tokenVersion: number
+  accessToken?: string | null
+  root: boolean
+  contractId?: string | null
+  createdAt: Date
+  updatedAt: Date
 }

@@ -1,0 +1,67 @@
+import { prisma } from "../helpers/prisma-client";
+import { type AccountModel } from "../../../../domain/models/account";
+import { type AddAccountModel } from "../../../../domain/usecases/add-account";
+import { type AddAccountRepository } from "../../../../data/protocols/db/account/add-account-repository";
+import { type LoadAccountByEmailRepository } from "../../../../data/protocols/db/account/load-account-by-email-repository";
+import { type UpdateAccessTokenRepository } from "../../../../data/protocols/db/account/update-access-token-repository";
+import { type LoadAccountByAccessTokenRepository } from "../../../../data/protocols/db/account/load-account-by-access-token-repository";
+
+export class AccountPostgresqlRepository implements 
+  AddAccountRepository, 
+  LoadAccountByEmailRepository, 
+  UpdateAccessTokenRepository, 
+  LoadAccountByAccessTokenRepository {
+  
+  async add(accountData: AddAccountModel): Promise<AccountModel> {
+    // Validar contractId se fornecido
+    if (accountData.contractId) {
+      const contract = await prisma.contract.findUnique({
+        where: { id: accountData.contractId }
+      });
+      if (!contract) {
+        throw new Error("Invalid contractId");
+      }
+    }
+
+    const result = await prisma.account.create({
+      data: {
+        name: accountData.name,
+        email: accountData.email,
+        password: accountData.password,
+        root: accountData.root ?? false,
+        contractId: accountData.contractId ?? null,
+        tokenVersion: 0
+      }
+    });
+
+    return result;
+  }
+
+  async loadByEmail(email: string): Promise<AccountModel | null> {
+    const account = await prisma.account.findUnique({
+      where: { email }
+    });
+    return account;
+  }
+
+  async loadById(id: string): Promise<AccountModel | null> {
+    const account = await prisma.account.findUnique({
+      where: { id }
+    });
+    return account;
+  }
+
+  async loadByAccessToken(accessToken: string): Promise<AccountModel | null> {
+    const account = await prisma.account.findFirst({
+      where: { accessToken }
+    });
+    return account;
+  }
+
+  async updateAccessToken(id: string, token: string): Promise<void> {
+    await prisma.account.update({
+      where: { id },
+      data: { accessToken: token }
+    });
+  }
+}
