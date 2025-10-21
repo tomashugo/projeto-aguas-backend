@@ -1,15 +1,30 @@
 import { MongoHelper } from '../src/infra/db/mongodb/helpers/mongo-helper';
 import { prisma } from '../src/infra/db/postgresql/helpers/prisma-client';
 
+interface MongoAccount {
+  _id: any;
+  name: string;
+  email: string;
+  password: string;
+  tokenVersion?: number;
+  accessToken?: string;
+  createdAt?: Date;
+}
+
 async function migrateAccounts() {
   console.log('🚀 Iniciando migração de contas...');
   
   // Conectar ao MongoDB
-  await MongoHelper.connect(process.env.MONGO_URL!);
+  const mongoUrl = process.env.MONGO_URL || 'mongodb://localhost:27017/backend-aguas';
+  await MongoHelper.connect(mongoUrl);
   
   try {
     const accountCollection = await MongoHelper.getCollection('accounts');
-    const mongoAccounts = await accountCollection.find({}).toArray();
+    if (!accountCollection) {
+      throw new Error('Não foi possível conectar à coleção accounts');
+    }
+    
+    const mongoAccounts = await accountCollection.find({}).toArray() as unknown as MongoAccount[];
     
     console.log(`📊 Encontradas ${mongoAccounts.length} contas no MongoDB`);
     

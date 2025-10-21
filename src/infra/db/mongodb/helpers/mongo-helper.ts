@@ -4,7 +4,7 @@ export const MongoHelper = new (class {
   private client: MongoClient | null = null
   private db: Db | null = null
   private uri: string | null = null
-  connected: false
+  connected: boolean = false
 
   async connect (uri: string): Promise<void> {
     this.uri = uri
