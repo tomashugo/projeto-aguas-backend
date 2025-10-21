@@ -45,6 +45,8 @@ export const auth = async (
     req.params.accountEmail = accountData.email;
     req.params.accountId = accountData.id;
     req.params.accountAccessToken = accessToken;
+    req.params.contractId = accountData.contractId || '';
+    req.params.root = accountData.root.toString();
   }
 
   next();
