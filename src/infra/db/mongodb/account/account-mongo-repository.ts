@@ -1,7 +1,7 @@
 import { ObjectId } from 'mongodb'
 
 import { MongoHelper } from '../helpers/mongo-helper'
-import { AccountPostgresqlRepository } from '../../../postgresql/account/account-postgresql-repository'
+import { AccountPostgresqlRepository } from '../../postgresql/account/account-postgresql-repository'
 
 import { type AddAccountRepository } from '../../../../data/protocols/db/account/add-account-repository'
 import { type LoadAccountByAccessTokenRepository } from '../../../../data/protocols/db/account/load-account-by-access-token-repository'
