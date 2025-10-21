@@ -10,7 +10,7 @@ if [ $# -eq 0 ]; then
 fi
 
 CONTRACT_ID=$1
-EXCEL_FILE="files/file-1703067882400-692501892.xlsx"
+EXCEL_FILE="files/file-1703067882400-692501892-com-lat-lng.xlsx"
 MAPPING_FILE="mapping_specific.json"
 API_URL="http://localhost:5050"
 

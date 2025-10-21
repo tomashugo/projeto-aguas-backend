@@ -10,6 +10,7 @@ import {
   makeLoadOrderController,
   makeLoadOrderByNumberController,
 } from "../factories/order";
+import { makeCountOrderController } from "../factories/order/count-order-factory";
 
 export default (router: Router): void => {
   router.post(
@@ -19,6 +20,7 @@ export default (router: Router): void => {
     adaptRoute(makeCreateOrderController())
   );
   router.get("/list-order", auth, adaptRoute(makeListOrderController()));
+  router.get("/list-order/:skip", auth, adaptRoute(makeListOrderController()));
   router.put(
     "/edit-order",
     jsonParser,
@@ -31,4 +33,5 @@ export default (router: Router): void => {
     auth,
     adaptRoute(makeLoadOrderByNumberController())
   );
+  router.get("/count-order", auth, adaptRoute(makeCountOrderController()));
 };

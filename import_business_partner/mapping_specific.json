@@ -13,8 +13,8 @@
     "installation": "INSTALAÇÃO",
     "address": "ENDEREÇO",
     "cep": null,
-    "latitude": null,
-    "longitude": null,
+    "latitude": "latitude",
+    "longitude": "longitude",
     "meter": null
   }
 }

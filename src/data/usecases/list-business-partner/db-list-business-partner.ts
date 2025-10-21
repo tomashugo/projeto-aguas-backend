@@ -13,7 +13,13 @@ export class DbListBusinessPartner implements ListBusinessPartner {
   }
 
   async listWithSkip(skip: number): Promise<BusinessPartnerModel[]> {
-    const businessPartners = await this.listBusinessPartnerRepository.listWithSkip(skip);
+    const businessPartners =
+      await this.listBusinessPartnerRepository.listWithSkip(skip);
     return businessPartners;
+  }
+
+  async count(): Promise<number> {
+    const total = await this.listBusinessPartnerRepository.count();
+    return total;
   }
 }

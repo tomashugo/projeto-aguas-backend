@@ -71,6 +71,22 @@ export class ConsumerUnitPostgresqlRepository
     });
   }
 
+  async listWithSkip(skip: number): Promise<ConsumerUnitModel[]> {
+    return await prisma.consumerUnit.findMany({
+      skip: skip,
+      take: 20, // Limite padrão do sistema
+      include: {
+        contract: { select: { contractor: true, number: true } },
+        partner: { select: { name: true } },
+      },
+      orderBy: { createdAt: "desc" }, // Ordenação consistente
+    });
+  }
+
+  async count(): Promise<number> {
+    return await prisma.consumerUnit.count();
+  }
+
   async load(id: string): Promise<ConsumerUnitModel | null> {
     return await prisma.consumerUnit.findUnique({
       where: { id },

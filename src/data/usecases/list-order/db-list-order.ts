@@ -8,4 +8,14 @@ export class DbListOrder implements ListOrder {
   async list(): Promise<OrderModel[]> {
     return await this.listOrderRepository.list();
   }
+
+  async listWithSkip(skip: number): Promise<OrderModel[]> {
+    const orders = await this.listOrderRepository.listWithSkip(skip);
+    return orders;
+  }
+
+  async count(): Promise<number> {
+    const total = await this.listOrderRepository.count();
+    return total;
+  }
 }

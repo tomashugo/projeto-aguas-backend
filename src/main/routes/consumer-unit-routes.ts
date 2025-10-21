@@ -10,6 +10,7 @@ import {
   makeLoadConsumerUnitController,
   makeLoadConsumerUnitByInstallationAndContractIdController,
 } from "../factories/consumer-unit";
+import { makeCountConsumerUnitController } from "../factories/consumer-unit/count-consumer-unit-factory";
 
 export default (router: Router): void => {
   router.post(
@@ -20,6 +21,11 @@ export default (router: Router): void => {
   );
   router.get(
     "/list-consumer-unit",
+    auth,
+    adaptRoute(makeListConsumerUnitController())
+  );
+  router.get(
+    "/list-consumer-unit/:skip",
     auth,
     adaptRoute(makeListConsumerUnitController())
   );
@@ -39,5 +45,10 @@ export default (router: Router): void => {
     jsonParser,
     auth,
     adaptRoute(makeLoadConsumerUnitByInstallationAndContractIdController())
+  );
+  router.get(
+    "/count-consumer-unit",
+    auth,
+    adaptRoute(makeCountConsumerUnitController())
   );
 };

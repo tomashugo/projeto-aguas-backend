@@ -148,6 +148,7 @@ class MassiveImporter:
                 # Tratar campos numéricos
                 if field in ["latitude", "longitude"]:
                     try:
+                        value = value.replace(',', '.')
                         value = float(value)
                     except (ValueError, TypeError):
                         print(f"⚠️  Valor inválido para {field}: {value}")

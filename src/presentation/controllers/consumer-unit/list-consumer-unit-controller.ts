@@ -11,7 +11,17 @@ export class ListConsumerUnitController implements Controller {
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      const consumerUnits = await this.listConsumerUnit.list();
+      const { skip } = httpRequest.params;
+      let consumerUnits;
+
+      if (skip === undefined) {
+        consumerUnits = await this.listConsumerUnit.list();
+      } else {
+        consumerUnits = await this.listConsumerUnit.listWithSkip(
+          parseInt(skip)
+        );
+      }
+
       return ok({ consumerUnits });
     } catch (error) {
       return serverError(error as Error);

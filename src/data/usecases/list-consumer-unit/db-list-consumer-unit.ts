@@ -10,4 +10,16 @@ export class DbListConsumerUnit implements ListConsumerUnit {
   async list(): Promise<ConsumerUnitModel[]> {
     return await this.listConsumerUnitRepository.list();
   }
+
+  async listWithSkip(skip: number): Promise<ConsumerUnitModel[]> {
+    const consumerUnits = await this.listConsumerUnitRepository.listWithSkip(
+      skip
+    );
+    return consumerUnits;
+  }
+
+  async count(): Promise<number> {
+    const total = await this.listConsumerUnitRepository.count();
+    return total;
+  }
 }

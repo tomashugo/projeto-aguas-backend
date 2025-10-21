@@ -8,6 +8,7 @@ import { makeLoadBusinessPartnerController } from "../factories/business-partner
 import { makeEditBusinessPartnerController } from "../factories/business-partner/edit-business-partner-factory";
 import { makeListBusinessPartnerController } from "../factories/business-partner/list-business-partner-factory";
 import { makeLoadBusinessPartnerByNameAndContractIdController } from "../factories/business-partner/load-business-partner-by-name-and-contract-id-factory";
+import { makeCountBusinessPartnerController } from "../factories/business-partner/count-business-partner-factory";
 
 export default (router: Router): void => {
   router.post(
@@ -42,5 +43,10 @@ export default (router: Router): void => {
     jsonParser,
     auth,
     adaptRoute(makeLoadBusinessPartnerByNameAndContractIdController())
+  );
+  router.get(
+    "/count-business-partner",
+    auth,
+    adaptRoute(makeCountBusinessPartnerController())
   );
 };

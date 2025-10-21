@@ -86,8 +86,12 @@ export class BusinessPartnerPostgresqlRepository
           select: { contractor: true, number: true },
         },
       },
-      orderBy: { createdAt: 'desc' }, // Ordenação consistente
+      orderBy: { createdAt: "desc" }, // Ordenação consistente
     });
+  }
+
+  async count(): Promise<number> {
+    return await prisma.businessPartner.count();
   }
 
   async loadByNameAndContractId(
