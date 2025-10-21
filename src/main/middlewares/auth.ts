@@ -1,5 +1,5 @@
 import { type NextFunction, type Request, type Response } from "express";
-import { AccountMongoRepository } from "../../infra/db/mongodb/account/account-mongo-repository";
+import { AccountPostgresqlRepository } from "../../infra/db/postgresql/account/account-postgresql-repository";
 import jwt from "jsonwebtoken";
 import env from "../config/env";
 
@@ -32,9 +32,9 @@ export const auth = async (
     return res.status(401).json({ msg: "Token inválido/expirado" });
   }
 
-  const accountMongoRepository = new AccountMongoRepository();
-  // const accountData = await accountMongoRepository.loadByAccessToken(accessToken)
-  const accountData = await accountMongoRepository.loadById(
+  const accountPostgresqlRepository = new AccountPostgresqlRepository();
+  // const accountData = await accountPostgresqlRepository.loadByAccessToken(accessToken)
+  const accountData = await accountPostgresqlRepository.loadById(
     req.params.accountId
   );
 
@@ -45,8 +45,9 @@ export const auth = async (
     req.params.accountEmail = accountData.email;
     req.params.accountId = accountData.id;
     req.params.accountAccessToken = accessToken;
-    req.params.contractId = accountData.contractId || '';
+    req.params.contractId = accountData.contractId || "";
     req.params.root = accountData.root.toString();
+    console.log(req.params);
   }
 
   next();
