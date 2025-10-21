@@ -11,13 +11,13 @@ export class ListOrderController implements Controller {
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      const { skip } = httpRequest.params;
+      const { skip, filterContractId } = httpRequest.params;
       let orders;
 
       if (skip === undefined) {
-        orders = await this.listOrder.list();
+        orders = await this.listOrder.list(filterContractId);
       } else {
-        orders = await this.listOrder.listWithSkip(parseInt(skip));
+        orders = await this.listOrder.listWithSkip(parseInt(skip), filterContractId);
       }
 
       return ok({ orders });

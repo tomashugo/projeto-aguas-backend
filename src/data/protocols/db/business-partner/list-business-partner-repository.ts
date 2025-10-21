@@ -1,7 +1,7 @@
 import { type BusinessPartnerModel } from "../../../../domain/models/business-partner";
 
 export interface ListBusinessPartnerRepository {
-  list(): Promise<BusinessPartnerModel[]>;
-  listWithSkip(skip: number): Promise<BusinessPartnerModel[]>;
-  count(): Promise<number>;
+  list(contractId?: string): Promise<BusinessPartnerModel[]>;
+  listWithSkip(skip: number, contractId?: string): Promise<BusinessPartnerModel[]>;
+  count(contractId?: string): Promise<number>;
 }

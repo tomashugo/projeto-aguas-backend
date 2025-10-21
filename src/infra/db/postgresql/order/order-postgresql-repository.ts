@@ -85,8 +85,11 @@ export class OrderPostgresqlRepository
     })) as unknown as OrderModel;
   }
 
-  async list(): Promise<OrderModel[]> {
+  async list(contractId?: string): Promise<OrderModel[]> {
+    const whereClause = contractId ? { contractId } : {};
+    
     return (await prisma.order.findMany({
+      where: whereClause,
       include: {
         contract: true,
         consumerUnit: {
@@ -100,8 +103,11 @@ export class OrderPostgresqlRepository
     })) as unknown as OrderModel[];
   }
 
-  async listWithSkip(skip: number): Promise<OrderModel[]> {
+  async listWithSkip(skip: number, contractId?: string): Promise<OrderModel[]> {
+    const whereClause = contractId ? { contractId } : {};
+    
     return (await prisma.order.findMany({
+      where: whereClause,
       skip: skip,
       take: 20, // Limite padrão do sistema
       include: {
@@ -118,8 +124,9 @@ export class OrderPostgresqlRepository
     })) as unknown as OrderModel[];
   }
 
-  async count(): Promise<number> {
-    return await prisma.order.count();
+  async count(contractId?: string): Promise<number> {
+    const whereClause = contractId ? { contractId } : {};
+    return await prisma.order.count({ where: whereClause });
   }
 
   async load(id: string): Promise<OrderModel | null> {

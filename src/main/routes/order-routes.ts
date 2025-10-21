@@ -1,7 +1,7 @@
 import { type Router } from "express";
 
 import { adaptRoute } from "../adapters/express/express-route-adapter";
-import { auth, jsonParser } from "../middlewares";
+import { auth, contractAuth, jsonParser } from "../middlewares";
 
 import {
   makeCreateOrderController,
@@ -19,8 +19,8 @@ export default (router: Router): void => {
     auth,
     adaptRoute(makeCreateOrderController())
   );
-  router.get("/list-order", auth, adaptRoute(makeListOrderController()));
-  router.get("/list-order/:skip", auth, adaptRoute(makeListOrderController()));
+  router.get("/list-order", auth, contractAuth, adaptRoute(makeListOrderController()));
+  router.get("/list-order/:skip", auth, contractAuth, adaptRoute(makeListOrderController()));
   router.put(
     "/edit-order",
     jsonParser,
@@ -33,5 +33,5 @@ export default (router: Router): void => {
     auth,
     adaptRoute(makeLoadOrderByNumberController())
   );
-  router.get("/count-order", auth, adaptRoute(makeCountOrderController()));
+  router.get("/count-order", auth, contractAuth, adaptRoute(makeCountOrderController()));
 };
