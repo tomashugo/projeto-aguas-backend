@@ -45,6 +45,7 @@ export class ServiceTypePostgresqlRepository
         estimatedTimeMin: serviceType.estimatedTimeMin ?? null,
         estimatedCost: serviceType.estimatedCost ?? null,
         estimatedMaterial: serviceType.estimatedMaterial ?? null,
+        priority: serviceType.priority ?? 0,
         contractId: serviceType.contractId,
         skillId: serviceType.skillId ?? null,
       },

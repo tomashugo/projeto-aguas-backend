@@ -16,6 +16,7 @@ export class CreateServiceTypeController implements Controller {
         estimatedTimeMin = null,
         estimatedCost = null,
         estimatedMaterial = null,
+        priority = 0,
         contractId,
         skillId = null,
       } = httpRequest.body;
@@ -27,6 +28,7 @@ export class CreateServiceTypeController implements Controller {
         estimatedTimeMin,
         estimatedCost,
         estimatedMaterial,
+        priority,
         contractId,
         skillId,
       });
