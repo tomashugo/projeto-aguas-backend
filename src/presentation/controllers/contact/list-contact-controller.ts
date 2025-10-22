@@ -11,7 +11,8 @@ export class ListContactController implements Controller {
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      const contacts = await this.listContact.list();
+      const { filterContractId } = httpRequest.params;
+      const contacts = await this.listContact.list(filterContractId);
       return ok({ contacts });
     } catch (error) {
       return serverError(error as Error);

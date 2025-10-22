@@ -31,8 +31,10 @@ export class ContactPostgresqlRepository
     return await prisma.contact.create({ data: contactData });
   }
 
-  async list(): Promise<ContactModel[]> {
+  async list(contractId?: string): Promise<ContactModel[]> {
+    const whereClause = contractId ? { contractId } : {};
     return prisma.contact.findMany({
+      where: whereClause,
       include: {
         type: {
           select: { type: true },

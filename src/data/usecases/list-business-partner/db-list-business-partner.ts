@@ -7,19 +7,24 @@ export class DbListBusinessPartner implements ListBusinessPartner {
     private readonly listBusinessPartnerRepository: ListBusinessPartnerRepository
   ) {}
 
-  async list(): Promise<BusinessPartnerModel[]> {
-    const businessPartners = await this.listBusinessPartnerRepository.list();
+  async list(contractId?: string): Promise<BusinessPartnerModel[]> {
+    const businessPartners = await this.listBusinessPartnerRepository.list(
+      contractId
+    );
     return businessPartners;
   }
 
-  async listWithSkip(skip: number): Promise<BusinessPartnerModel[]> {
+  async listWithSkip(
+    skip: number,
+    contractId?: string
+  ): Promise<BusinessPartnerModel[]> {
     const businessPartners =
-      await this.listBusinessPartnerRepository.listWithSkip(skip);
+      await this.listBusinessPartnerRepository.listWithSkip(skip, contractId);
     return businessPartners;
   }
 
-  async count(): Promise<number> {
-    const total = await this.listBusinessPartnerRepository.count();
+  async count(contractId?: string): Promise<number> {
+    const total = await this.listBusinessPartnerRepository.count(contractId);
     return total;
   }
 }

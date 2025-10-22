@@ -57,8 +57,10 @@ export class ServiceTypePostgresqlRepository
     };
   }
 
-  async list(): Promise<ServiceTypeModel[]> {
+  async list(contractId?: string): Promise<ServiceTypeModel[]> {
+    const whereClause = contractId ? { contractId } : {};
     const result = await prisma.serviceType.findMany({
+      where: whereClause,
       include: {
         contract: { select: { contractor: true, number: true } },
         skill: { select: { name: true } },

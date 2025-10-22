@@ -53,8 +53,10 @@ export class TeamPostgresqlRepository
     });
   }
 
-  async list(): Promise<TeamModel[]> {
+  async list(contractId?: string): Promise<TeamModel[]> {
+    const whereClause = contractId ? { contractId } : {};
     return await prisma.team.findMany({
+      where: whereClause,
       include: {
         skill: { select: { name: true } },
         contract: { select: { contractor: true, number: true } },

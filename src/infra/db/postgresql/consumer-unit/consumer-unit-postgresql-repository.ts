@@ -62,8 +62,10 @@ export class ConsumerUnitPostgresqlRepository
     });
   }
 
-  async list(): Promise<ConsumerUnitModel[]> {
+  async list(contractId?: string): Promise<ConsumerUnitModel[]> {
+    const whereClause = contractId ? { contractId } : {};
     return await prisma.consumerUnit.findMany({
+      where: whereClause,
       include: {
         contract: { select: { contractor: true, number: true } },
         partner: { select: { name: true } },
@@ -71,8 +73,13 @@ export class ConsumerUnitPostgresqlRepository
     });
   }
 
-  async listWithSkip(skip: number): Promise<ConsumerUnitModel[]> {
+  async listWithSkip(
+    skip: number,
+    contractId?: string
+  ): Promise<ConsumerUnitModel[]> {
+    const whereClause = contractId ? { contractId } : {};
     return await prisma.consumerUnit.findMany({
+      where: whereClause,
       skip: skip,
       take: 20, // Limite padrão do sistema
       include: {
@@ -83,8 +90,9 @@ export class ConsumerUnitPostgresqlRepository
     });
   }
 
-  async count(): Promise<number> {
-    return await prisma.consumerUnit.count();
+  async count(contractId?: string): Promise<number> {
+    const whereClause = contractId ? { contractId } : {};
+    return await prisma.consumerUnit.count({ where: whereClause });
   }
 
   async load(id: string): Promise<ConsumerUnitModel | null> {

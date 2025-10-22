@@ -11,7 +11,8 @@ export class CountConsumerUnitController implements Controller {
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      const total = await this.listConsumerUnit.count();
+      const { filterContractId } = httpRequest.params;
+      const total = await this.listConsumerUnit.count(filterContractId);
       return ok({ total });
     } catch (error) {
       return serverError(error as Error);

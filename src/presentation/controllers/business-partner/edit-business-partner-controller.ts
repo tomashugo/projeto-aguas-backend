@@ -12,9 +12,22 @@ export class EditBusinessPartnerController implements Controller {
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
       const businessPartnerData = httpRequest.body;
+      const { filterContractId } = httpRequest.params;
+
       if (!businessPartnerData || !businessPartnerData.id) {
         return badRequest(new Error("Business Partner ID is required"));
       }
+
+      // Validação de segurança: usuário só pode editar business partners no seu próprio contrato
+      if (
+        filterContractId &&
+        businessPartnerData.contractId !== filterContractId
+      ) {
+        return badRequest(
+          new Error("You can only edit business partners for your own contract")
+        );
+      }
+
       const businessPartner = await this.editBusinessPartner.edit(
         businessPartnerData
       );
@@ -23,7 +36,9 @@ export class EditBusinessPartnerController implements Controller {
       if (
         error instanceof Error &&
         (error.message === "Business Partner ID is required" ||
-          error.message === "Contract not found")
+          error.message === "Contract not found" ||
+          error.message ===
+            "You can only edit business partners for your own contract")
       ) {
         return badRequest(error);
       } else {

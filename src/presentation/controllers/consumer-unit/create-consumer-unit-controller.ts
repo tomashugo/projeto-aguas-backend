@@ -21,11 +21,21 @@ export class CreateConsumerUnitController implements Controller {
         contractId,
         partnerId = null,
       } = httpRequest.body;
+      const { filterContractId } = httpRequest.params;
+
       if (!installation || !contractId) {
         return badRequest(
           new Error("installation and contractId are required")
         );
       }
+
+      // Validação de segurança: usuário só pode criar consumer units no seu próprio contrato
+      if (filterContractId && contractId !== filterContractId) {
+        return badRequest(
+          new Error("You can only create consumer units for your own contract")
+        );
+      }
+
       const consumerUnit = await this.createConsumerUnit.create({
         installation,
         address,
@@ -42,7 +52,9 @@ export class CreateConsumerUnitController implements Controller {
         error instanceof Error &&
         (error.message === "Invalid contractId" ||
           error.message === "Invalid partnerId" ||
-          error.message === "Installation already exists for this contract")
+          error.message === "Installation already exists for this contract" ||
+          error.message ===
+            "You can only create consumer units for your own contract")
       ) {
         return badRequest(error);
       }

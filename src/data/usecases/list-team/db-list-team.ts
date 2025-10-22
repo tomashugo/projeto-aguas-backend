@@ -5,7 +5,7 @@ import { type ListTeamRepository } from "../../protocols/db/team/list-team-repos
 export class DbListTeam implements ListTeam {
   constructor(private readonly listTeamRepository: ListTeamRepository) {}
 
-  async list(): Promise<TeamModel[]> {
-    return await this.listTeamRepository.list();
+  async list(contractId?: string): Promise<TeamModel[]> {
+    return await this.listTeamRepository.list(contractId);
   }
 }

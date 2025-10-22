@@ -11,7 +11,8 @@ export class CountBusinessPartnerController implements Controller {
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      const total = await this.listBusinessPartner.count();
+      const { filterContractId } = httpRequest.params;
+      const total = await this.listBusinessPartner.count(filterContractId);
       return ok({ total });
     } catch (error) {
       return serverError(error as Error);

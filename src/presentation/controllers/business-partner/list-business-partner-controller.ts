@@ -11,13 +11,18 @@ export class ListBusinessPartnerController implements Controller {
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      const { skip } = httpRequest.params;
+      const { skip, filterContractId } = httpRequest.params;
       let businessPartners;
 
       if (skip === undefined) {
-        businessPartners = await this.listBusinessPartner.list();
+        businessPartners = await this.listBusinessPartner.list(
+          filterContractId
+        );
       } else {
-        businessPartners = await this.listBusinessPartner.listWithSkip(parseInt(skip));
+        businessPartners = await this.listBusinessPartner.listWithSkip(
+          parseInt(skip),
+          filterContractId
+        );
       }
 
       return ok({ businessPartners });

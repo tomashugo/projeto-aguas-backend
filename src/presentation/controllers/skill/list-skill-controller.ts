@@ -11,7 +11,8 @@ export class ListSkillController implements Controller {
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      const skills = await this.listSkill.list();
+      const { filterContractId } = httpRequest.params;
+      const skills = await this.listSkill.list(filterContractId);
       return ok({ skills });
     } catch (error) {
       return serverError(error as Error);

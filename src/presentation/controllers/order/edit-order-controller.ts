@@ -12,9 +12,19 @@ export class EditOrderController implements Controller {
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
       const orderData = httpRequest.body;
+      const { filterContractId } = httpRequest.params;
+
       if (!orderData || !orderData.id) {
         return badRequest(new Error("Order ID is required"));
       }
+
+      // Validação de segurança: usuário só pode editar orders no seu próprio contrato
+      if (filterContractId && orderData.contractId !== filterContractId) {
+        return badRequest(
+          new Error("You can only edit orders for your own contract")
+        );
+      }
+
       const order = await this.editOrder.edit(orderData);
       return ok({ order });
     } catch (error) {
@@ -26,7 +36,8 @@ export class EditOrderController implements Controller {
           error.message === "ServiceType not found" ||
           error.message === "Status not found" ||
           error.message ===
-            "ConsumerUnit does not belong to the provided contract")
+            "ConsumerUnit does not belong to the provided contract" ||
+          error.message === "You can only edit orders for your own contract")
       ) {
         return badRequest(error);
       }

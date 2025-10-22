@@ -5,7 +5,7 @@ import { type ListSkillRepository } from "../../protocols/db/skill/list-skill-re
 export class DbListSkill implements ListSkill {
   constructor(private readonly listSkillRepository: ListSkillRepository) {}
 
-  async list(): Promise<SkillModel[]> {
-    return await this.listSkillRepository.list();
+  async list(contractId?: string): Promise<SkillModel[]> {
+    return await this.listSkillRepository.list(contractId);
   }
 }

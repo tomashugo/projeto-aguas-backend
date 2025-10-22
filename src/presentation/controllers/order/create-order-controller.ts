@@ -22,9 +22,19 @@ export class CreateOrderController implements Controller {
         serviceTypeId = null,
         statusId = null,
       } = httpRequest.body;
+      const { filterContractId } = httpRequest.params;
+
       if (!number || !contractId) {
         return badRequest(new Error("number and contractId are required"));
       }
+
+      // Validação de segurança: usuário só pode criar orders no seu próprio contrato
+      if (filterContractId && contractId !== filterContractId) {
+        return badRequest(
+          new Error("You can only create orders for your own contract")
+        );
+      }
+
       const order = await this.createOrder.create({
         number,
         origin,
@@ -45,7 +55,8 @@ export class CreateOrderController implements Controller {
           error.message === "Invalid serviceTypeId" ||
           error.message === "Invalid statusId" ||
           error.message ===
-            "ConsumerUnit does not belong to the provided contract")
+            "ConsumerUnit does not belong to the provided contract" ||
+          error.message === "You can only create orders for your own contract")
       ) {
         return badRequest(error);
       }

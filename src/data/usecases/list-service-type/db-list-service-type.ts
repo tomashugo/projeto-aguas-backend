@@ -7,7 +7,7 @@ export class DbListServiceType implements ListServiceType {
     private readonly listServiceTypeRepository: ListServiceTypeRepository
   ) {}
 
-  async list(): Promise<ServiceTypeModel[]> {
-    return await this.listServiceTypeRepository.list();
+  async list(contractId?: string): Promise<ServiceTypeModel[]> {
+    return await this.listServiceTypeRepository.list(contractId);
   }
 }

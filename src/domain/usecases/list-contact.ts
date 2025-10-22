@@ -1,5 +1,5 @@
 import { ContactModel } from "../models/contact";
 
 export interface ListContact {
-  list(): Promise<ContactModel[]>;
+  list(contractId?: string): Promise<ContactModel[]>;
 }

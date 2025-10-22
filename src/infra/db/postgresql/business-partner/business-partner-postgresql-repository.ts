@@ -67,8 +67,10 @@ export class BusinessPartnerPostgresqlRepository
     });
   }
 
-  async list(): Promise<BusinessPartnerModel[]> {
+  async list(contractId?: string): Promise<BusinessPartnerModel[]> {
+    const whereClause = contractId ? { contractId } : {};
     return await prisma.businessPartner.findMany({
+      where: whereClause,
       include: {
         contract: {
           select: { contractor: true, number: true },
@@ -77,8 +79,13 @@ export class BusinessPartnerPostgresqlRepository
     });
   }
 
-  async listWithSkip(skip: number): Promise<BusinessPartnerModel[]> {
+  async listWithSkip(
+    skip: number,
+    contractId?: string
+  ): Promise<BusinessPartnerModel[]> {
+    const whereClause = contractId ? { contractId } : {};
     return await prisma.businessPartner.findMany({
+      where: whereClause,
       skip: skip,
       take: 20, // Limite padrão do sistema
       include: {
@@ -90,8 +97,9 @@ export class BusinessPartnerPostgresqlRepository
     });
   }
 
-  async count(): Promise<number> {
-    return await prisma.businessPartner.count();
+  async count(contractId?: string): Promise<number> {
+    const whereClause = contractId ? { contractId } : {};
+    return await prisma.businessPartner.count({ where: whereClause });
   }
 
   async loadByNameAndContractId(

@@ -7,19 +7,23 @@ export class DbListConsumerUnit implements ListConsumerUnit {
     private readonly listConsumerUnitRepository: ListConsumerUnitRepository
   ) {}
 
-  async list(): Promise<ConsumerUnitModel[]> {
-    return await this.listConsumerUnitRepository.list();
+  async list(contractId?: string): Promise<ConsumerUnitModel[]> {
+    return await this.listConsumerUnitRepository.list(contractId);
   }
 
-  async listWithSkip(skip: number): Promise<ConsumerUnitModel[]> {
+  async listWithSkip(
+    skip: number,
+    contractId?: string
+  ): Promise<ConsumerUnitModel[]> {
     const consumerUnits = await this.listConsumerUnitRepository.listWithSkip(
-      skip
+      skip,
+      contractId
     );
     return consumerUnits;
   }
 
-  async count(): Promise<number> {
-    const total = await this.listConsumerUnitRepository.count();
+  async count(contractId?: string): Promise<number> {
+    const total = await this.listConsumerUnitRepository.count(contractId);
     return total;
   }
 }

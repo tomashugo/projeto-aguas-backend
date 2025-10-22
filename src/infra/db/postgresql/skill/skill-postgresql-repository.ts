@@ -24,8 +24,10 @@ export class SkillPostgresqlRepository
     return await prisma.skill.create({ data: skill });
   }
 
-  async list(): Promise<SkillModel[]> {
+  async list(contractId?: string): Promise<SkillModel[]> {
+    const whereClause = contractId ? { contractId } : {};
     return await prisma.skill.findMany({
+      where: whereClause,
       include: {
         contract: {
           select: { contractor: true, number: true },

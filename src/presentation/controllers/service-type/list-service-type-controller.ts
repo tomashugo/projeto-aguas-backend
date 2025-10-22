@@ -11,7 +11,8 @@ export class ListServiceTypeController implements Controller {
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      const serviceTypes = await this.listServiceType.list();
+      const { filterContractId } = httpRequest.params;
+      const serviceTypes = await this.listServiceType.list(filterContractId);
       return ok({ serviceTypes });
     } catch (error) {
       return serverError(error as Error);

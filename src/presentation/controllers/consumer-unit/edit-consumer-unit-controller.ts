@@ -12,9 +12,22 @@ export class EditConsumerUnitController implements Controller {
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
       const consumerUnitData = httpRequest.body;
+      const { filterContractId } = httpRequest.params;
+
       if (!consumerUnitData || !consumerUnitData.id) {
         return badRequest(new Error("ConsumerUnit ID is required"));
       }
+
+      // Validação de segurança: usuário só pode editar consumer units no seu próprio contrato
+      if (
+        filterContractId &&
+        consumerUnitData.contractId !== filterContractId
+      ) {
+        return badRequest(
+          new Error("You can only edit consumer units for your own contract")
+        );
+      }
+
       const consumerUnit = await this.editConsumerUnit.edit(consumerUnitData);
       return ok({ consumerUnit });
     } catch (error) {
@@ -23,7 +36,9 @@ export class EditConsumerUnitController implements Controller {
         (error.message === "ConsumerUnit ID is required" ||
           error.message === "Contract not found" ||
           error.message === "Partner not found" ||
-          error.message === "Installation already exists for this contract")
+          error.message === "Installation already exists for this contract" ||
+          error.message ===
+            "You can only edit consumer units for your own contract")
       ) {
         return badRequest(error);
       }

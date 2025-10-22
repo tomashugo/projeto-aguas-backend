@@ -11,7 +11,8 @@ export class ListTeamController implements Controller {
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      const teams = await this.listTeam.list();
+      const { filterContractId } = httpRequest.params;
+      const teams = await this.listTeam.list(filterContractId);
       return ok({ teams });
     } catch (error) {
       return serverError(error as Error);

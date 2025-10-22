@@ -17,21 +17,44 @@ export default (router: Router): void => {
     "/create-order",
     jsonParser,
     auth,
+    contractAuth,
     adaptRoute(makeCreateOrderController())
   );
-  router.get("/list-order", auth, contractAuth, adaptRoute(makeListOrderController()));
-  router.get("/list-order/:skip", auth, contractAuth, adaptRoute(makeListOrderController()));
+  router.get(
+    "/list-order",
+    auth,
+    contractAuth,
+    adaptRoute(makeListOrderController())
+  );
+  router.get(
+    "/list-order/:skip",
+    auth,
+    contractAuth,
+    adaptRoute(makeListOrderController())
+  );
   router.put(
     "/edit-order",
     jsonParser,
     auth,
+    contractAuth,
     adaptRoute(makeEditOrderController())
   );
-  router.get("/load-order/:id", auth, adaptRoute(makeLoadOrderController()));
+  router.get(
+    "/load-order/:id",
+    auth,
+    contractAuth,
+    adaptRoute(makeLoadOrderController())
+  );
   router.get(
     "/load-order-by-number-and-contract-id/:number/:contractId",
     auth,
+    contractAuth,
     adaptRoute(makeLoadOrderByNumberController())
   );
-  router.get("/count-order", auth, contractAuth, adaptRoute(makeCountOrderController()));
+  router.get(
+    "/count-order",
+    auth,
+    contractAuth,
+    adaptRoute(makeCountOrderController())
+  );
 };

@@ -1,7 +1,7 @@
 import { type Router } from "express";
 
 import { adaptRoute } from "../adapters/express/express-route-adapter";
-import { auth, jsonParser } from "../middlewares";
+import { auth, contractAuth, jsonParser } from "../middlewares";
 
 import {
   makeCreateSkillController,
@@ -15,14 +15,26 @@ export default (router: Router): void => {
     "/create-skill",
     jsonParser,
     auth,
+    contractAuth,
     adaptRoute(makeCreateSkillController())
   );
-  router.get("/list-skill", auth, adaptRoute(makeListSkillController()));
+  router.get(
+    "/list-skill",
+    auth,
+    contractAuth,
+    adaptRoute(makeListSkillController())
+  );
   router.put(
     "/edit-skill",
     jsonParser,
     auth,
+    contractAuth,
     adaptRoute(makeEditSkillController())
   );
-  router.get("/load-skill/:id", auth, adaptRoute(makeLoadSkillController()));
+  router.get(
+    "/load-skill/:id",
+    auth,
+    contractAuth,
+    adaptRoute(makeLoadSkillController())
+  );
 };

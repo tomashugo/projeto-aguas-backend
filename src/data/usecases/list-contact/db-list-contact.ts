@@ -5,8 +5,8 @@ import { ListContactRepository } from "../../protocols/db/contact/list-contact-r
 export class DbListContact implements ListContact {
   constructor(private readonly listContactRepository: ListContactRepository) {}
 
-  async list(): Promise<ContactModel[]> {
-    const contacts = await this.listContactRepository.list();
+  async list(contractId?: string): Promise<ContactModel[]> {
+    const contacts = await this.listContactRepository.list(contractId);
     return contacts;
   }
 }
