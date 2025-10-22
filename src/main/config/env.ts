@@ -1,9 +1,11 @@
 export default {
   // mongoUrl: 'mongodb+srv://aguas:PuDN3fzRGGewBf6U@cluster1.t60la.mongodb.net/aguas-do-rio?retryWrites=true&w=majority',
   // mongoUrl: 'mongodb+srv://aguas:PuDN3fzRGGewBf6U@cluster1.t60la.mongodb.net/light-manutencao-telemetria?retryWrites=true&w=majority',
-  mongoUrl: process.env.MONGO_URL ?? 'mongodb://localhost:27017/aguas-do-rio',
+  mongoUrl:
+    process.env.MONGO_URL ??
+    "mongodb://localhost:27017/light-manutencao-telemetria",
   // mongoUrl: process.env.MONGO_URL ?? 'mongodb+srv://aguas:PuDN3fzRGGewBf6U@cluster1.t60la.mongodb.net/light-manutencao-telemetria?retryWrites=true&w=majority',
   port: 5050,
-  jwtSecret: process.env.JWT_SECRET ?? 'kkis84$855asd990234na-##0ka@odj24',
-  fullPath: process.env.FULL_PATH ?? '/home/tomas/dev/backend-aguas'
-}
+  jwtSecret: process.env.JWT_SECRET ?? "kkis84$855asd990234na-##0ka@odj24",
+  fullPath: process.env.FULL_PATH ?? "/home/tomas/dev/backend-aguas",
+};

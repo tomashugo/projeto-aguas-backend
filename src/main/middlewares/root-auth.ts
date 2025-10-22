@@ -1,14 +1,19 @@
 import { type NextFunction, type Request, type Response } from "express";
 
-export const rootAuth = (req: Request, res: Response, next: NextFunction) => {
-  const { root } = req.params;
+export const rootAuth = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<any> => {
+  const isRoot = req.params.root === "true";
 
-  // Apenas usuários root podem acessar
-  if (root !== 'true') {
-    return res.status(403).json({ 
-      error: "Access denied: Only root users can access this resource" 
-    });
+  if (!isRoot) {
+    return res
+      .status(403)
+      .json({
+        msg: "Acesso negado. Apenas usuários root podem acessar este recurso.",
+      });
   }
 
-  return next();
+  next();
 };
