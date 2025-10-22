@@ -1,7 +1,7 @@
 import { type Router } from "express";
 
 import { adaptRoute } from "../adapters/express/express-route-adapter";
-import { auth, jsonParser } from "../middlewares";
+import { auth, rootAuth, jsonParser } from "../middlewares";
 
 import {
   makeCreateStatusController,
@@ -15,14 +15,26 @@ export default (router: Router): void => {
     "/create-status",
     jsonParser,
     auth,
+    rootAuth,
     adaptRoute(makeCreateStatusController())
   );
-  router.get("/list-status", auth, adaptRoute(makeListStatusController()));
+  router.get(
+    "/list-status",
+    auth,
+    rootAuth,
+    adaptRoute(makeListStatusController())
+  );
   router.put(
     "/edit-status",
     jsonParser,
     auth,
+    rootAuth,
     adaptRoute(makeEditStatusController())
   );
-  router.get("/load-status/:id", auth, adaptRoute(makeLoadStatusController()));
+  router.get(
+    "/load-status/:id",
+    auth,
+    rootAuth,
+    adaptRoute(makeLoadStatusController())
+  );
 };

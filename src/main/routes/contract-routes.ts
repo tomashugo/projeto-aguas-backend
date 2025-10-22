@@ -1,7 +1,7 @@
 import { type Router } from "express";
 
 import { adaptRoute } from "../adapters/express/express-route-adapter";
-import { auth, jsonParser } from "../middlewares";
+import { auth, rootAuth, jsonParser } from "../middlewares";
 
 import {
   makeCreateContractController,
@@ -16,18 +16,21 @@ export default (router: Router): void => {
     "/create-contract",
     jsonParser,
     auth,
+    rootAuth,
     adaptRoute(makeCreateContractController())
   );
-  router.get("/list-contract", auth, adaptRoute(makeListContractController()));
+  router.get("/list-contract", auth, rootAuth, adaptRoute(makeListContractController()));
   router.put(
     "/edit-contract",
     jsonParser,
     auth,
+    rootAuth,
     adaptRoute(makeEditContractController())
   );
   router.get(
     "/load-contract/:id",
     auth,
+    rootAuth,
     adaptRoute(makeLoadContractController())
   );
 };

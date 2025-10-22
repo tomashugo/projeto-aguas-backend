@@ -1,7 +1,7 @@
 import { type Router } from "express";
 
 import { adaptRoute } from "../adapters/express/express-route-adapter";
-import { auth, jsonParser } from "../middlewares";
+import { auth, rootAuth, jsonParser } from "../middlewares";
 
 import {
   makeListPlanController,
@@ -15,14 +15,16 @@ export default (router: Router): void => {
     "/create-plan",
     jsonParser,
     auth,
+    rootAuth,
     adaptRoute(makeCreatePlanController())
   );
-  router.get("/list-plan", auth, adaptRoute(makeListPlanController()));
-  router.get("/load-plan/:id", auth, adaptRoute(makeLoadPlanController()));
+  router.get("/list-plan", auth, rootAuth, adaptRoute(makeListPlanController()));
+  router.get("/load-plan/:id", auth, rootAuth, adaptRoute(makeLoadPlanController()));
   router.put(
     "/edit-plan",
     jsonParser,
     auth,
+    rootAuth,
     adaptRoute(makeEditPlanController())
   );
 };
