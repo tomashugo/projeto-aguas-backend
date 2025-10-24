@@ -7,6 +7,8 @@ import { type LoadOrderRepository } from "../../../../data/protocols/db/order/lo
 import { type LoadOrderByNumberRepository } from "../../../../data/protocols/db/order/load-order-by-number-repository";
 import { type EditOrderRepository } from "../../../../data/protocols/db/order/edit-order-repository";
 import { type ListOrderByStatusRepository } from "../../../../data/protocols/db/order/list-order-by-status-repository";
+import { type FinalizeOrderRepository } from "../../../../data/protocols/db/order/finalize-order-repository";
+import { type FinalizeOrderModel } from "../../../../domain/usecases/finalize-order";
 
 export class OrderPostgresqlRepository
   implements
@@ -15,7 +17,8 @@ export class OrderPostgresqlRepository
     LoadOrderRepository,
     LoadOrderByNumberRepository,
     EditOrderRepository,
-    ListOrderByStatusRepository
+    ListOrderByStatusRepository,
+    FinalizeOrderRepository
 {
   async create(order: CreateOrderModel): Promise<OrderModel> {
     // Validate contract
@@ -278,5 +281,99 @@ export class OrderPostgresqlRepository
         status: true,
       },
     })) as unknown as OrderModel[];
+  }
+
+  async finalize(orderData: FinalizeOrderModel): Promise<FinalizeOrderModel> {
+    console.log("Repository finalize called with:", orderData);
+
+    // Load the order with status to check if already finalized
+    const existingOrder = await prisma.order.findUnique({
+      where: { id: orderData.id },
+      include: {
+        status: true,
+      },
+    });
+
+    console.log("Existing order found:", existingOrder);
+
+    if (!existingOrder) {
+      throw new Error("Order not found");
+    }
+
+    // Check if order belongs to the provided contractId
+    if (existingOrder.contractId !== orderData.contractId) {
+      console.log("Contract mismatch:", {
+        orderContractId: existingOrder.contractId,
+        providedContractId: orderData.contractId,
+      });
+      throw new Error("Order does not belong to the provided contract");
+    }
+
+    // Check if order is already finalized
+    if (existingOrder.status?.name === "Finalizado") {
+      console.log("Order already finalized:", existingOrder.status);
+      throw new Error("Order is already finalized");
+    }
+
+    // Find the "Finalizado" status for this contract
+    const finalizedStatus = await prisma.status.findFirst({
+      where: {
+        name: "Finalizado",
+        contractId: orderData.contractId,
+      },
+    });
+
+    console.log("Finalized status found:", finalizedStatus);
+
+    if (!finalizedStatus) {
+      throw new Error("Finalizado status not found for this contract");
+    }
+
+    // Update the order with new fields and set status to "Finalizado"
+    const updateData = {
+      note: orderData.note !== undefined ? orderData.note : existingOrder.note,
+      attachments:
+        orderData.attachments !== undefined
+          ? orderData.attachments
+          : existingOrder.attachments,
+      closedAt:
+        orderData.closedAt !== undefined
+          ? orderData.closedAt
+          : existingOrder.closedAt,
+      workDone:
+        orderData.workDone !== undefined
+          ? orderData.workDone
+          : existingOrder.workDone,
+      materials:
+        orderData.materials !== undefined
+          ? orderData.materials
+          : existingOrder.materials,
+      timeSpent:
+        orderData.timeSpent !== undefined
+          ? orderData.timeSpent
+          : existingOrder.timeSpent,
+      statusId: finalizedStatus.id,
+    };
+
+    console.log("Updating order with data:", updateData);
+
+    const updatedOrder = await prisma.order.update({
+      where: { id: orderData.id },
+      data: updateData,
+      include: {
+        contract: true,
+        consumerUnit: {
+          include: {
+            partner: true,
+          },
+        },
+        serviceType: true,
+        status: true,
+      },
+    });
+
+    console.log("Order updated successfully:", updatedOrder);
+
+    return updatedOrder as unknown as FinalizeOrderModel;
   }
 }

@@ -6,6 +6,9 @@ export interface CreateOrderModel {
   note?: string | null;
   attachments?: string[];
   closedAt?: Date | null;
+  workDone?: string | null;
+  materials?: string | null;
+  timeSpent?: number | null;
   contractId: string;
   consumerUnitId?: string | null;
   serviceTypeId?: string | null;

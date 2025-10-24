@@ -10,6 +10,9 @@ export interface OrderModel {
   note: string | null;
   attachments: string[];
   closedAt: Date | null;
+  workDone: string | null;
+  materials: string | null;
+  timeSpent: number | null;
   contractId: string;
   contract: ContractModel;
   consumerUnitId: string | null;

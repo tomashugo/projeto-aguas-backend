@@ -1,7 +1,12 @@
 import { type Router } from "express";
 
 import { adaptRoute } from "../adapters/express/express-route-adapter";
-import { auth, contractAuth, jsonParser } from "../middlewares";
+import {
+  auth,
+  contractAuth,
+  jsonParser,
+  operationalAuth,
+} from "../middlewares";
 
 import {
   makeCreateOrderController,
@@ -10,6 +15,7 @@ import {
   makeLoadOrderController,
   makeLoadOrderByNumberController,
 } from "../factories/order";
+import { makeFinalizeOrderController } from "../factories/order/finalize-order-factory";
 import { makeCountOrderController } from "../factories/order/count-order-factory";
 
 export default (router: Router): void => {
@@ -56,5 +62,12 @@ export default (router: Router): void => {
     auth,
     contractAuth,
     adaptRoute(makeCountOrderController())
+  );
+  router.post(
+    "/app/finalize-order",
+    jsonParser,
+    auth,
+    operationalAuth,
+    adaptRoute(makeFinalizeOrderController())
   );
 };

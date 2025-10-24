@@ -204,6 +204,9 @@ model Order {
   note             String?      // Observação
   attachments      String[]     // Anexos (lista de URLs/paths)
   closedAt         DateTime?    // Data Fechamento
+  workDone         String?      // Trabalho realizado
+  materials        String?      // Materiais utilizados
+  timeSpent        Float?       // Tempo gasto (em horas)
 
   // FKs
   contractId       String
