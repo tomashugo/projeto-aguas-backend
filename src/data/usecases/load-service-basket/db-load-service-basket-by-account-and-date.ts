@@ -28,9 +28,11 @@ export class DbLoadServiceBasketByAccountAndDate
       return userServiceBasket;
     }
 
-    // If no service basket found for the user, look for an unassigned one
+    // If no service basket found for the user, look for an unassigned one for today
     const unassignedServiceBasket =
-      await this.loadUnassignedServiceBasketRepository.loadOldestUnassigned();
+      await this.loadUnassignedServiceBasketRepository.loadOldestUnassigned(
+        date
+      );
 
     if (unassignedServiceBasket) {
       // Assign the unassigned service basket to the user

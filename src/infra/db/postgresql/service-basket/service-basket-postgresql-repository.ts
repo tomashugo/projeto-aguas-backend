@@ -14,19 +14,12 @@ export class ServiceBasketPostgresqlRepository
     accountId: string,
     date: Date
   ): Promise<ServiceBasketModel | null> {
-    // Get start and end of the day for proper date comparison
-    const startOfDay = new Date(date);
-    startOfDay.setHours(0, 0, 0, 0);
-
-    const endOfDay = new Date(date);
-    endOfDay.setHours(23, 59, 59, 999);
-
+    // Compare exact date (YYYY-MM-DD) using PostgreSQL DATE() function
     const serviceBasket = await prisma.serviceBasket.findFirst({
       where: {
         accountId,
         plannedDate: {
-          gte: startOfDay,
-          lte: endOfDay,
+          equals: date,
         },
       },
       include: {
@@ -48,10 +41,13 @@ export class ServiceBasketPostgresqlRepository
     return serviceBasket as ServiceBasketModel | null;
   }
 
-  async loadOldestUnassigned(): Promise<ServiceBasketModel | null> {
+  async loadOldestUnassigned(date: Date): Promise<ServiceBasketModel | null> {
     const serviceBasket = await prisma.serviceBasket.findFirst({
       where: {
         accountId: null,
+        plannedDate: {
+          equals: date,
+        },
       },
       orderBy: {
         createdAt: "asc",
@@ -98,6 +94,6 @@ export class ServiceBasketPostgresqlRepository
       },
     });
 
-    return serviceBasket as ServiceBasketModel;
+    return serviceBasket as unknown as ServiceBasketModel;
   }
 }

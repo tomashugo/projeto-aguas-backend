@@ -14,7 +14,9 @@ export class LoadServiceBasketController implements Controller {
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
       const { accountId } = httpRequest.params;
+      // Normalize to start of day (00:00:00.000) for exact date comparison
       const today = new Date();
+      today.setHours(0, 0, 0, 0);
 
       const serviceBasket = await this.loadServiceBasketByAccountAndDate.load(
         accountId,

@@ -183,8 +183,8 @@ model ServiceBasket {
   plannedDate DateTime // Data planejada no formato DateTime
   
   // FKs
-  accountId   String
-  account     Account  @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  accountId   String?
+  account     Account? @relation(fields: [accountId], references: [id], onDelete: Restrict)
   
   contractId  String
   contract    Contract @relation(fields: [contractId], references: [id], onDelete: Restrict)
@@ -195,7 +195,6 @@ model ServiceBasket {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   
-  @@unique([accountId, plannedDate], name: "unique_basket_per_account_per_day")
   @@index([accountId])
   @@index([contractId])
   @@map("service_baskets")
