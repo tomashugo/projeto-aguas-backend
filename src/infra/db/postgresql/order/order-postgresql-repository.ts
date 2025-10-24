@@ -6,6 +6,7 @@ import { type ListOrderRepository } from "../../../../data/protocols/db/order/li
 import { type LoadOrderRepository } from "../../../../data/protocols/db/order/load-order-repository";
 import { type LoadOrderByNumberRepository } from "../../../../data/protocols/db/order/load-order-by-number-repository";
 import { type EditOrderRepository } from "../../../../data/protocols/db/order/edit-order-repository";
+import { type ListOrderByStatusRepository } from "../../../../data/protocols/db/order/list-order-by-status-repository";
 
 export class OrderPostgresqlRepository
   implements
@@ -13,7 +14,8 @@ export class OrderPostgresqlRepository
     ListOrderRepository,
     LoadOrderRepository,
     LoadOrderByNumberRepository,
-    EditOrderRepository
+    EditOrderRepository,
+    ListOrderByStatusRepository
 {
   async create(order: CreateOrderModel): Promise<OrderModel> {
     // Validate contract
@@ -87,7 +89,7 @@ export class OrderPostgresqlRepository
 
   async list(contractId?: string): Promise<OrderModel[]> {
     const whereClause = contractId ? { contractId } : {};
-    
+
     return (await prisma.order.findMany({
       where: whereClause,
       include: {
@@ -105,7 +107,7 @@ export class OrderPostgresqlRepository
 
   async listWithSkip(skip: number, contractId?: string): Promise<OrderModel[]> {
     const whereClause = contractId ? { contractId } : {};
-    
+
     return (await prisma.order.findMany({
       where: whereClause,
       skip: skip,
@@ -239,5 +241,42 @@ export class OrderPostgresqlRepository
         status: true,
       },
     })) as unknown as OrderModel;
+  }
+
+  async listByStatusName(
+    statusName: string,
+    contractId: string,
+    limit: number
+  ): Promise<OrderModel[]> {
+    // First, find the status by name and contractId
+    const status = await prisma.status.findFirst({
+      where: {
+        name: statusName,
+        contractId: contractId,
+      },
+    });
+
+    if (!status) {
+      return []; // Return empty array if status not found
+    }
+
+    // Then find orders with that statusId and contractId
+    return (await prisma.order.findMany({
+      where: {
+        statusId: status.id,
+        contractId: contractId,
+      },
+      take: limit,
+      include: {
+        contract: true,
+        consumerUnit: {
+          include: {
+            partner: true,
+          },
+        },
+        serviceType: true,
+        status: true,
+      },
+    })) as unknown as OrderModel[];
   }
 }

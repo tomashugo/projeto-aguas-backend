@@ -39,31 +39,49 @@ export class AccountPostgresqlRepository
         userType: accountData.userType ?? "ADMIN",
         contractId: accountData.contractId ?? null,
         tokenVersion: 0,
-      },
+      } as any,
     });
 
-    return result;
+    return {
+      ...result,
+      userType: (result as any).userType,
+    } as AccountModel;
   }
 
   async loadByEmail(email: string): Promise<AccountModel | null> {
     const account = await prisma.account.findUnique({
       where: { email },
     });
-    return account;
+    return account
+      ? ({
+          ...account,
+          userType: (account as any).userType,
+        } as AccountModel)
+      : null;
   }
 
   async loadById(id: string): Promise<AccountModel | null> {
     const account = await prisma.account.findUnique({
       where: { id },
     });
-    return account;
+    return account
+      ? ({
+          ...account,
+          userType: (account as any).userType,
+        } as AccountModel)
+      : null;
   }
 
   async loadByAccessToken(accessToken: string): Promise<AccountModel | null> {
     const account = await prisma.account.findFirst({
       where: { accessToken },
     });
-    return account;
+    return account
+      ? ({
+          ...account,
+          userType: (account as any).userType,
+        } as AccountModel)
+      : null;
   }
 
   async updateAccessToken(id: string, token: string): Promise<void> {
@@ -77,7 +95,10 @@ export class AccountPostgresqlRepository
     const accounts = await prisma.account.findMany({
       orderBy: { createdAt: "desc" },
     });
-    return accounts;
+    return accounts.map((account) => ({
+      ...account,
+      userType: (account as any).userType,
+    })) as AccountModel[];
   }
 
   async edit(
@@ -103,9 +124,13 @@ export class AccountPostgresqlRepository
         ...(accountData.contractId !== undefined && {
           contractId: accountData.contractId,
         }),
+        ...(accountData.password && { password: accountData.password }),
       },
     });
 
-    return result;
+    return {
+      ...result,
+      userType: (result as any).userType,
+    } as AccountModel;
   }
 }

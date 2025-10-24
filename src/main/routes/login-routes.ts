@@ -25,12 +25,7 @@ export default (router: Router): void => {
     adaptRoute(makeSignUpController())
   );
   // eslint-disable-next-line @typescript-eslint/no-misused-promises
-  router.get(
-    "/load-account",
-    auth,
-    adminAuth,
-    adaptRoute(makeLoadAccountController())
-  );
+  router.get("/load-account", auth, adaptRoute(makeLoadAccountController()));
   // eslint-disable-next-line @typescript-eslint/no-misused-promises
   router.get(
     "/list-accounts",

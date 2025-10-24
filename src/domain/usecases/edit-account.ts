@@ -5,6 +5,8 @@ export interface EditAccountModel {
   email?: string;
   userType?: string;
   contractId?: string | null;
+  password?: string;
+  passwordConfirmation?: string;
 }
 
 export interface EditAccount {

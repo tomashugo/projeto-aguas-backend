@@ -106,6 +106,7 @@ export class AccountMongoRepository
     if (accountData.userType) updateData.userType = accountData.userType;
     if (accountData.contractId !== undefined)
       updateData.contractId = accountData.contractId;
+    if (accountData.password) updateData.password = accountData.password;
 
     await accountCollection.updateOne(
       { _id: new ObjectId(id) },

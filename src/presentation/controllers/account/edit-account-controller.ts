@@ -18,7 +18,14 @@ export class EditAccountController implements Controller {
     console.log("httpRequest", httpRequest);
     try {
       const { id } = httpRequest.params;
-      const { name, email, userType, contractId } = httpRequest.body;
+      const {
+        name,
+        email,
+        userType,
+        contractId,
+        password,
+        passwordConfirmation,
+      } = httpRequest.body;
 
       if (!id) {
         return badRequest(new Error("ID é obrigatório"));
@@ -30,6 +37,25 @@ export class EditAccountController implements Controller {
       if (userType !== undefined) accountData.userType = userType;
       if (contractId !== undefined) accountData.contractId = contractId;
 
+      // Validação de senha
+      if (password && passwordConfirmation) {
+        if (password !== passwordConfirmation) {
+          return badRequest(
+            new Error("Senha e confirmação de senha não coincidem")
+          );
+        }
+        if (password.trim().length === 0) {
+          return badRequest(new Error("Senha não pode estar vazia"));
+        }
+        accountData.password = password;
+      } else if (password || passwordConfirmation) {
+        return badRequest(
+          new Error(
+            "Ambos os campos 'password' e 'passwordConfirmation' devem ser fornecidos"
+          )
+        );
+      }
+
       if (Object.keys(accountData).length === 0) {
         return badRequest(
           new Error("Pelo menos um campo deve ser fornecido para edição")
@@ -39,11 +65,11 @@ export class EditAccountController implements Controller {
       const account = await this.editAccount.edit(id, accountData);
 
       if (!account) {
-        return notFound();
+        return notFound(new Error("Conta não encontrada"));
       }
 
       // Remove password from response
-      const { password, ...accountDataResponse } = account;
+      const { password: _, ...accountDataResponse } = account;
       return ok(accountDataResponse);
     } catch (error) {
       return serverError(error as Error);
