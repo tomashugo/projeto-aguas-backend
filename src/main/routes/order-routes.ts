@@ -14,6 +14,7 @@ import {
   makeEditOrderController,
   makeLoadOrderController,
   makeLoadOrderByNumberController,
+  makeNiOrderController,
 } from "../factories/order";
 import { makeFinalizeOrderController } from "../factories/order/finalize-order-factory";
 import { makeCountOrderController } from "../factories/order/count-order-factory";
@@ -69,5 +70,12 @@ export default (router: Router): void => {
     auth,
     operationalAuth,
     adaptRoute(makeFinalizeOrderController())
+  );
+  router.put(
+    "/app/ni-order",
+    jsonParser,
+    auth,
+    operationalAuth,
+    adaptRoute(makeNiOrderController())
   );
 };

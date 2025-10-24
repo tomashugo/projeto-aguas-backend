@@ -9,6 +9,8 @@ import { type EditOrderRepository } from "../../../../data/protocols/db/order/ed
 import { type ListOrderByStatusRepository } from "../../../../data/protocols/db/order/list-order-by-status-repository";
 import { type FinalizeOrderRepository } from "../../../../data/protocols/db/order/finalize-order-repository";
 import { type FinalizeOrderModel } from "../../../../domain/usecases/finalize-order";
+import { type NiOrderRepository } from "../../../../data/protocols/db/order/ni-order-repository";
+import { type NiOrderModel } from "../../../../domain/usecases/ni-order";
 
 export class OrderPostgresqlRepository
   implements
@@ -18,7 +20,8 @@ export class OrderPostgresqlRepository
     LoadOrderByNumberRepository,
     EditOrderRepository,
     ListOrderByStatusRepository,
-    FinalizeOrderRepository
+    FinalizeOrderRepository,
+    NiOrderRepository
 {
   async create(order: CreateOrderModel): Promise<OrderModel> {
     // Validate contract
@@ -251,11 +254,10 @@ export class OrderPostgresqlRepository
     contractId: string,
     limit: number
   ): Promise<OrderModel[]> {
-    // First, find the status by name and contractId
+    // First, find the status by name
     const status = await prisma.status.findFirst({
       where: {
         name: statusName,
-        contractId: contractId,
       },
     });
 
@@ -322,7 +324,7 @@ export class OrderPostgresqlRepository
       note: orderData.note !== undefined ? orderData.note : existingOrder.note,
       attachments:
         orderData.attachments !== undefined
-          ? orderData.attachments
+          ? orderData.attachments || []
           : existingOrder.attachments,
       closedAt:
         orderData.closedAt !== undefined
@@ -359,5 +361,64 @@ export class OrderPostgresqlRepository
     });
 
     return updatedOrder as unknown as FinalizeOrderModel;
+  }
+
+  async niOrder(orderData: NiOrderModel): Promise<OrderModel> {
+    // Load the order with status to check if already has "Não Inspecionado" status
+    const existingOrder = await prisma.order.findUnique({
+      where: { id: orderData.id },
+      include: {
+        status: true,
+      },
+    });
+
+    if (!existingOrder) {
+      throw new Error("Order not found");
+    }
+
+    // Check if order belongs to the provided contractId
+    if (existingOrder.contractId !== orderData.contractId) {
+      throw new Error("Order does not belong to the provided contract");
+    }
+
+    // Check if order is already with "Não Inspecionado" status
+    if (existingOrder.status?.name === "Não Inspecionado") {
+      throw new Error("Order is already not inspected");
+    }
+
+    // Find the "Não Inspecionado" status
+    const notInspectedStatus = await prisma.status.findFirst({
+      where: {
+        name: "Não Inspecionado",
+      },
+    });
+
+    if (!notInspectedStatus) {
+      throw new Error("Não Inspecionado status not found");
+    }
+
+    // Update the order with note, closedAt and set status to "Não Inspecionado"
+    const updateData = {
+      note: orderData.note !== undefined ? orderData.note : existingOrder.note,
+      closedAt: new Date(), // Set current date and time
+      statusId: notInspectedStatus.id,
+    };
+
+    const updatedOrder = await prisma.order.update({
+      where: { id: orderData.id },
+      data: updateData,
+      include: {
+        contract: true,
+        consumerUnit: {
+          include: {
+            partner: true,
+          },
+        },
+        serviceType: true,
+        status: true,
+      },
+    });
+
+    return updatedOrder as unknown as OrderModel;
   }
 }
