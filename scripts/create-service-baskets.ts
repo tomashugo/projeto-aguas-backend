@@ -72,15 +72,20 @@ async function createServiceBaskets(plannedDate: Date): Promise<ScriptSummary> {
 
   console.log("🚀 Iniciando criação de service baskets...");
   console.log(`📅 Data planejada: ${formatDate(plannedDate)}`);
-  console.log("🔍 Buscando orders sem serviceBasketId...\n");
+  console.log(
+    "🔍 Buscando orders sem serviceBasketId e com status 'Aberto'...\n"
+  );
 
   // Create service baskets with accountId: null (unassigned)
 
-  // 1. Find all orders without serviceBasketId
+  // 1. Find all orders without serviceBasketId and with status "Aberto"
   const ordersWithoutBasket = (await prisma.order.findMany({
     where: {
       serviceBasketId: {
         equals: null,
+      },
+      status: {
+        name: "Aberto",
       },
     },
     orderBy: {
@@ -94,7 +99,9 @@ async function createServiceBaskets(plannedDate: Date): Promise<ScriptSummary> {
   })) as OrderWithoutBasket[];
 
   if (ordersWithoutBasket.length === 0) {
-    console.log("⚠️  Nenhuma order encontrada sem serviceBasketId");
+    console.log(
+      "⚠️  Nenhuma order encontrada sem serviceBasketId e com status 'Aberto'"
+    );
     return {
       totalOrdersFound: 0,
       basketsCreated: 0,
@@ -105,7 +112,9 @@ async function createServiceBaskets(plannedDate: Date): Promise<ScriptSummary> {
     };
   }
 
-  console.log(`📊 Encontradas ${ordersWithoutBasket.length} orders sem basket`);
+  console.log(
+    `📊 Encontradas ${ordersWithoutBasket.length} orders sem basket e com status 'Aberto'`
+  );
 
   // 2. Group orders by contractId first, then batch
   const ordersByContract: Record<string, OrderWithoutBasket[]> = {};
