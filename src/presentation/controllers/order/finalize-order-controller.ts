@@ -20,8 +20,6 @@ export class FinalizeOrderController implements Controller {
       const orderData = httpRequest.body;
       const userContractId = httpRequest.params.contractId;
 
-      console.log("Finalize Order Request:", { orderData, userContractId });
-
       // Validate required fields
       if (!orderData || !orderData.id) {
         return badRequest(new Error("Order ID is required"));

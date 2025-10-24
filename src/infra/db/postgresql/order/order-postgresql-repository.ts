@@ -284,8 +284,6 @@ export class OrderPostgresqlRepository
   }
 
   async finalize(orderData: FinalizeOrderModel): Promise<FinalizeOrderModel> {
-    console.log("Repository finalize called with:", orderData);
-
     // Load the order with status to check if already finalized
     const existingOrder = await prisma.order.findUnique({
       where: { id: orderData.id },
@@ -294,39 +292,29 @@ export class OrderPostgresqlRepository
       },
     });
 
-    console.log("Existing order found:", existingOrder);
-
     if (!existingOrder) {
       throw new Error("Order not found");
     }
 
     // Check if order belongs to the provided contractId
     if (existingOrder.contractId !== orderData.contractId) {
-      console.log("Contract mismatch:", {
-        orderContractId: existingOrder.contractId,
-        providedContractId: orderData.contractId,
-      });
       throw new Error("Order does not belong to the provided contract");
     }
 
     // Check if order is already finalized
     if (existingOrder.status?.name === "Finalizado") {
-      console.log("Order already finalized:", existingOrder.status);
       throw new Error("Order is already finalized");
     }
 
-    // Find the "Finalizado" status for this contract
+    // Find the "Finalizado" status globally
     const finalizedStatus = await prisma.status.findFirst({
       where: {
         name: "Finalizado",
-        contractId: orderData.contractId,
       },
     });
 
-    console.log("Finalized status found:", finalizedStatus);
-
     if (!finalizedStatus) {
-      throw new Error("Finalizado status not found for this contract");
+      throw new Error("Finalizado status not found");
     }
 
     // Update the order with new fields and set status to "Finalizado"
@@ -355,8 +343,6 @@ export class OrderPostgresqlRepository
       statusId: finalizedStatus.id,
     };
 
-    console.log("Updating order with data:", updateData);
-
     const updatedOrder = await prisma.order.update({
       where: { id: orderData.id },
       data: updateData,
@@ -371,8 +357,6 @@ export class OrderPostgresqlRepository
         status: true,
       },
     });
-
-    console.log("Order updated successfully:", updatedOrder);
 
     return updatedOrder as unknown as FinalizeOrderModel;
   }

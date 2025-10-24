@@ -18,11 +18,7 @@ export class EditStatusController implements Controller {
       const status = await this.editStatus.edit(statusData);
       return ok({ status });
     } catch (error) {
-      if (
-        error instanceof Error &&
-        (error.message === "Status ID is required" ||
-          error.message === "Contract not found")
-      ) {
+      if (error instanceof Error && error.message === "Status ID is required") {
         return badRequest(error);
       }
       return serverError(error as Error);

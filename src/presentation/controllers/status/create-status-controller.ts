@@ -11,16 +11,13 @@ export class CreateStatusController implements Controller {
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      const { name, contractId } = httpRequest.body;
-      if (!name || !contractId) {
-        return badRequest(new Error("name and contractId are required"));
+      const { name } = httpRequest.body;
+      if (!name) {
+        return badRequest(new Error("name is required"));
       }
-      const status = await this.createStatus.create({ name, contractId });
+      const status = await this.createStatus.create({ name });
       return ok(status);
     } catch (error) {
-      if (error instanceof Error && error.message === "Invalid contractId") {
-        return badRequest(error);
-      }
       return serverError(error as Error);
     }
   }

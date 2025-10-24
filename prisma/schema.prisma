@@ -20,17 +20,12 @@ model Status {
   /// Nome do status (ex.: "Aberta", "Em execução", "Concluída")
   name       String
 
-  // FK
-  contractId String
-  contract   Contract @relation(fields: [contractId], references: [id], onDelete: Restrict)
-
   // backrefs
   orders     Order[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@index([contractId])
   @@map("status")
 }
 
@@ -91,7 +86,6 @@ model Contract {
   orders         Order[]
   consumerUnits  ConsumerUnit[]
   partners       BusinessPartner[]
-  statuses       Status[]
   accounts       Account[]
 
   createdAt DateTime @default(now())
