@@ -1,0 +1,46 @@
+import { ServiceBasketModel } from "../../../domain/models/service-basket";
+import { LoadServiceBasketByAccountAndDate } from "../../../domain/usecases/load-service-basket-by-account-and-date";
+import { LoadServiceBasketByAccountAndDateRepository } from "../../protocols/db/service-basket/load-service-basket-by-account-and-date-repository";
+import { LoadUnassignedServiceBasketRepository } from "../../protocols/db/service-basket/load-unassigned-service-basket-repository";
+import { AssignServiceBasketToAccountRepository } from "../../protocols/db/service-basket/assign-service-basket-to-account-repository";
+
+export class DbLoadServiceBasketByAccountAndDate
+  implements LoadServiceBasketByAccountAndDate
+{
+  constructor(
+    private readonly loadServiceBasketByAccountAndDateRepository: LoadServiceBasketByAccountAndDateRepository,
+    private readonly loadUnassignedServiceBasketRepository: LoadUnassignedServiceBasketRepository,
+    private readonly assignServiceBasketToAccountRepository: AssignServiceBasketToAccountRepository
+  ) {}
+
+  async load(
+    accountId: string,
+    date: Date
+  ): Promise<ServiceBasketModel | null> {
+    // First, try to find a service basket for the user on the given date
+    const userServiceBasket =
+      await this.loadServiceBasketByAccountAndDateRepository.load(
+        accountId,
+        date
+      );
+
+    if (userServiceBasket) {
+      return userServiceBasket;
+    }
+
+    // If no service basket found for the user, look for an unassigned one
+    const unassignedServiceBasket =
+      await this.loadUnassignedServiceBasketRepository.loadOldestUnassigned();
+
+    if (unassignedServiceBasket) {
+      // Assign the unassigned service basket to the user
+      return await this.assignServiceBasketToAccountRepository.assignToAccount(
+        unassignedServiceBasket.id,
+        accountId
+      );
+    }
+
+    // No service basket available (neither assigned nor unassigned)
+    return null;
+  }
+}
