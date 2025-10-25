@@ -48,7 +48,6 @@ export const auth = async (
     req.params.contractId = accountData.contractId || "";
     req.params.root = accountData.root.toString();
     req.params.userType = accountData.userType;
-    console.log(req.params);
   }
 
   next();
