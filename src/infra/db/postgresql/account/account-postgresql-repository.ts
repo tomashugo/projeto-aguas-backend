@@ -125,6 +125,7 @@ export class AccountPostgresqlRepository
           contractId: accountData.contractId,
         }),
         ...(accountData.password && { password: accountData.password }),
+        ...(accountData.root !== undefined && { root: accountData.root }),
       },
     });
 

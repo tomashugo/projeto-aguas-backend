@@ -25,6 +25,7 @@ export class EditAccountController implements Controller {
         contractId,
         password,
         passwordConfirmation,
+        root,
       } = httpRequest.body;
 
       if (!id) {
@@ -36,6 +37,7 @@ export class EditAccountController implements Controller {
       if (email !== undefined) accountData.email = email;
       if (userType !== undefined) accountData.userType = userType;
       if (contractId !== undefined) accountData.contractId = contractId;
+      if (root !== undefined) accountData.root = root;
 
       // Validação de senha
       if (password && passwordConfirmation) {
