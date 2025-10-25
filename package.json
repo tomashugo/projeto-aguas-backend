@@ -8,7 +8,8 @@
     "start": "node dist/main/server.js",
     "dev": "nodemon --exec sucrase-node src/main/server.ts --watch src --ext ts,js,json",
     "test": "echo \"Error: no test specified\" && exit 1",
-    "create-baskets": "sucrase-node scripts/create-service-baskets.ts"
+    "create-baskets": "sucrase-node scripts/create-service-baskets.ts",
+    "replan-baskets": "sucrase-node scripts/replan-service-baskets.ts"
   },
   "keywords": [],
   "author": "",
