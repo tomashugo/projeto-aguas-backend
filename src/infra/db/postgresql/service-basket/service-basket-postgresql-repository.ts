@@ -3,12 +3,14 @@ import { ServiceBasketModel } from "../../../../domain/models/service-basket";
 import { LoadServiceBasketByAccountAndDateRepository } from "../../../../data/protocols/db/service-basket/load-service-basket-by-account-and-date-repository";
 import { LoadUnassignedServiceBasketRepository } from "../../../../data/protocols/db/service-basket/load-unassigned-service-basket-repository";
 import { AssignServiceBasketToAccountRepository } from "../../../../data/protocols/db/service-basket/assign-service-basket-to-account-repository";
+import { ListServiceBasketRepository } from "../../../../data/protocols/db/service-basket/list-service-basket-repository";
 
 export class ServiceBasketPostgresqlRepository
   implements
     LoadServiceBasketByAccountAndDateRepository,
     LoadUnassignedServiceBasketRepository,
-    AssignServiceBasketToAccountRepository
+    AssignServiceBasketToAccountRepository,
+    ListServiceBasketRepository
 {
   async load(
     accountId: string,
@@ -95,5 +97,45 @@ export class ServiceBasketPostgresqlRepository
     });
 
     return serviceBasket as unknown as ServiceBasketModel;
+  }
+
+  async list(contractId?: string): Promise<ServiceBasketModel[]> {
+    const whereClause = contractId ? { contractId } : {};
+    const serviceBaskets = await prisma.serviceBasket.findMany({
+      where: whereClause,
+      include: {
+        orders: {
+          include: {
+            contract: true,
+            consumerUnit: {
+              include: {
+                partner: true,
+              },
+            },
+            serviceType: true,
+            status: true,
+          },
+        },
+        account: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          },
+        },
+        contract: {
+          select: {
+            id: true,
+            number: true,
+            contractor: true,
+          },
+        },
+      },
+      orderBy: {
+        plannedDate: "desc",
+      },
+    });
+
+    return serviceBaskets as ServiceBasketModel[];
   }
 }
