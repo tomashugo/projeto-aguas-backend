@@ -6,6 +6,7 @@ import { auth, operationalAuth } from "../middlewares";
 import { makeLoadBdiController } from "../factories/app/load-bdi-factory";
 import { makeLoadOrderByIdController } from "../factories/app/load-order-by-id-factory";
 import { makeLoadServiceBasketController } from "../factories/app/load-service-basket-factory";
+import { makeLoadServiceBasketByDateController } from "../factories/app/load-service-basket-by-date-factory";
 
 export default (router: Router): void => {
   router.get(
@@ -25,5 +26,11 @@ export default (router: Router): void => {
     auth,
     operationalAuth,
     adaptRoute(makeLoadServiceBasketController())
+  );
+  router.get(
+    "/app/load-service-basket-by-date/:plannedDate",
+    auth,
+    operationalAuth,
+    adaptRoute(makeLoadServiceBasketByDateController())
   );
 };
