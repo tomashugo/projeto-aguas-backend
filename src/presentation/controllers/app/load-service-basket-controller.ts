@@ -14,13 +14,28 @@ export class LoadServiceBasketController implements Controller {
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
       const { accountId } = httpRequest.params;
-      // Normalize to start of day (00:00:00.000) in UTC for exact date comparison
+      // Normalize to start of day (00:00:00.000) in Brazil timezone (America/Sao_Paulo)
       const today = new Date();
-      today.setUTCHours(0, 0, 0, 0);
+      // Get current date in Brazil timezone
+      const brazilNow = new Date(
+        today.toLocaleString("en-US", { timeZone: "America/Sao_Paulo" })
+      );
+      // Create date at midnight in Brazil timezone, then convert to UTC for database comparison
+      const brazilDate = new Date(
+        brazilNow.getFullYear(),
+        brazilNow.getMonth(),
+        brazilNow.getDate(),
+        0,
+        0,
+        0,
+        0
+      );
+      // Convert to UTC for database comparison (service baskets are stored in UTC)
+      brazilDate.setUTCHours(0, 0, 0, 0);
 
       const serviceBasket = await this.loadServiceBasketByAccountAndDate.load(
         accountId,
-        today
+        brazilDate
       );
 
       return ok({ serviceBasket });
