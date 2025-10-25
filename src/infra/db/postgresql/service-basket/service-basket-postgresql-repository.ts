@@ -4,6 +4,7 @@ import { LoadServiceBasketByAccountAndDateRepository } from "../../../../data/pr
 import { LoadUnassignedServiceBasketRepository } from "../../../../data/protocols/db/service-basket/load-unassigned-service-basket-repository";
 import { AssignServiceBasketToAccountRepository } from "../../../../data/protocols/db/service-basket/assign-service-basket-to-account-repository";
 import { ListServiceBasketRepository } from "../../../../data/protocols/db/service-basket/list-service-basket-repository";
+import { LoadServiceBasketRepository } from "../../../../data/protocols/db/service-basket/load-service-basket-repository";
 
 export class ServiceBasketPostgresqlRepository
   implements
@@ -137,5 +138,41 @@ export class ServiceBasketPostgresqlRepository
     });
 
     return serviceBaskets as ServiceBasketModel[];
+  }
+
+  async loadById(id: string): Promise<ServiceBasketModel | null> {
+    const serviceBasket = await prisma.serviceBasket.findUnique({
+      where: { id },
+      include: {
+        orders: {
+          include: {
+            contract: true,
+            consumerUnit: {
+              include: {
+                partner: true,
+              },
+            },
+            serviceType: true,
+            status: true,
+          },
+        },
+        account: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          },
+        },
+        contract: {
+          select: {
+            id: true,
+            number: true,
+            contractor: true,
+          },
+        },
+      },
+    });
+
+    return serviceBasket as ServiceBasketModel | null;
   }
 }
