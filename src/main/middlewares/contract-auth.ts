@@ -5,10 +5,11 @@ export const contractAuth = async (
   res: Response,
   next: NextFunction
 ): Promise<any> => {
-  const { root, contractId, userContractId, filterContractId } = req.params;
+  const { root, targetContractId, userContractId, filterContractId } =
+    req.params;
 
-  // Use userContractId from auth instead of contractId
-  const userContract = userContractId || contractId;
+  // Use userContractId from auth instead of targetContractId from URL
+  const userContract = userContractId || targetContractId;
 
   // Root users: acesso total, não altera filterContractId
   if (root === "true") {

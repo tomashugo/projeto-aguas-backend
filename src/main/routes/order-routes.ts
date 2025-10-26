@@ -53,7 +53,7 @@ export default (router: Router): void => {
     adaptRoute(makeLoadOrderController())
   );
   router.get(
-    "/load-order-by-number-and-contract-id/:number/:contractId",
+    "/load-order-by-number-and-contract-id/:number/:targetContractId",
     auth,
     contractAuth,
     adaptRoute(makeLoadOrderByNumberController())

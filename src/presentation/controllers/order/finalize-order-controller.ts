@@ -18,7 +18,7 @@ export class FinalizeOrderController implements Controller {
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
       const orderData = httpRequest.body;
-      const userContractId = httpRequest.params.contractId;
+      const userContractId = httpRequest.params.userContractId;
 
       // Validate required fields
       if (!orderData || !orderData.id) {

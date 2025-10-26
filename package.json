@@ -1,6 +1,6 @@
 {
   "name": "backend-projeto-aguas",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "Backend do aria, sistema de roteirização de serviços",
   "main": "index.js",
   "scripts": {

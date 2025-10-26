@@ -16,14 +16,17 @@ export class LoadOrderByNumberController implements Controller {
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      const { number, contractId } = httpRequest.params;
+      const { number, targetContractId } = httpRequest.params;
       if (!number) {
         return badRequest(new Error("Order number is required"));
       }
-      if (!contractId) {
-        return badRequest(new Error("ContractId is required"));
+      if (!targetContractId) {
+        return badRequest(new Error("targetContractId is required"));
       }
-      const order = await this.loadOrderByNumber.loadByNumberAndContractId(number, contractId);
+      const order = await this.loadOrderByNumber.loadByNumberAndContractId(
+        number,
+        targetContractId
+      );
       if (!order) {
         return notFound(new Error("Order not found"));
       }

@@ -11,28 +11,30 @@ export class ListServiceBasketController implements Controller {
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      const { filterContractId, contractId, root } = httpRequest.params;
+      const { filterContractId, targetContractId, root } = httpRequest.params;
 
       // Root users: can access all service baskets (no contractId filter)
-      if (root === 'true') {
+      if (root === "true") {
         const serviceBaskets = await this.listServiceBasket.list();
         return ok({ serviceBaskets });
       }
 
-      // Non-root users: must use contractId param and validate it matches their contract
-      if (!contractId) {
+      // Non-root users: must use targetContractId param and validate it matches their contract
+      if (!targetContractId) {
         return badRequest(
-          new Error("ContractId parameter is required for non-root users")
+          new Error("targetContractId parameter is required for non-root users")
         );
       }
 
-      if (filterContractId && contractId !== filterContractId) {
+      if (filterContractId && targetContractId !== filterContractId) {
         return badRequest(
           new Error("You can only access service baskets for your own contract")
         );
       }
 
-      const serviceBaskets = await this.listServiceBasket.list(contractId);
+      const serviceBaskets = await this.listServiceBasket.list(
+        targetContractId
+      );
       return ok({ serviceBaskets });
     } catch (error) {
       return serverError(error as Error);

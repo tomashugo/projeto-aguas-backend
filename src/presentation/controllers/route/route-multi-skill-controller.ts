@@ -11,9 +11,10 @@ export class RouteMultiSkillController implements Controller {
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      // Use contractId from URL, or filterContractId from auth if available
+      // Use targetContractId from URL, or filterContractId from auth if available
       const contractId =
-        httpRequest.params.contractId || httpRequest.params.filterContractId;
+        httpRequest.params.targetContractId ||
+        httpRequest.params.filterContractId;
 
       if (!contractId) {
         return badRequest(new Error("contractId is required"));

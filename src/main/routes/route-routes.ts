@@ -7,7 +7,7 @@ import { makeRouteMultiSkillController } from "../factories/route/route-multi-sk
 
 export default (router: Router): void => {
   router.get(
-    "/route-multi-skill/:contractId",
+    "/route-multi-skill/:targetContractId",
     auth,
     contractAuth,
     adaptRoute(makeRouteMultiSkillController())

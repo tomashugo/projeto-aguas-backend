@@ -22,7 +22,7 @@ export default (router: Router): void => {
     adaptRoute(makeLoadOrderByIdController())
   );
   router.get(
-    "/app/load-service-basket/:accountId",
+    "/app/load-service-basket/:targetAccountId",
     auth,
     operationalAuth,
     adaptRoute(makeLoadServiceBasketController())

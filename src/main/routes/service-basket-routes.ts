@@ -17,7 +17,7 @@ export default (router: Router): void => {
 
   // Non-root users: access service baskets for specific contract
   router.get(
-    "/list-service-basket/:contractId",
+    "/list-service-basket/:targetContractId",
     auth,
     adaptRoute(makeListServiceBasketController())
   );
