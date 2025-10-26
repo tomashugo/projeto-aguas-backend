@@ -9,6 +9,7 @@ export interface VroomInputVehicle {
 export interface VroomInputJob {
   id: number;
   service: number;
+  delivery: number[];
   priority: number;
   location: [number, number];
   skills: number[];
@@ -77,6 +78,7 @@ export interface SimplifiedStep {
 }
 
 export interface SimplifiedRoute {
+  vehicle: string;
   steps: SimplifiedStep[];
 }
 

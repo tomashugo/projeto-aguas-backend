@@ -100,6 +100,7 @@ export class DbRouteMultiSkill implements RouteMultiSkill {
       return {
         id: orderIdToJobId.get(order.id)!,
         service: serviceType.estimatedTimeMin! * 60,
+        delivery: [1],
         priority: serviceType.priority,
         location: [consumerUnit.longitude!, consumerUnit.latitude!] as [
           number,
@@ -157,6 +158,7 @@ export class DbRouteMultiSkill implements RouteMultiSkill {
 
     // Transform to simplified response format
     const simplifiedRoutes = transformedRoutes.map((route) => ({
+      vehicle: route.vehicle,
       steps: route.steps.map((step) => {
         const simplifiedStep: any = {
           type: step.type,
