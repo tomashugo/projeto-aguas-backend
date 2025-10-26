@@ -1,25 +1,16 @@
 import { prisma } from "../src/infra/db/postgresql/helpers/prisma-client";
 import * as readline from "readline";
-
-interface OrderWithoutBasket {
-  id: string;
-  contractId: string;
-  createdAt: Date;
-}
-
-interface ServiceBasketResult {
-  id: string;
-  ordersCount: number;
-  contractId: string;
-}
+import { DbRouteMultiSkill } from "../src/data/usecases/route-multi-skill/db-route-multi-skill";
+import { TeamPostgresqlRepository } from "../src/infra/db/postgresql/team/team-postgresql-repository";
+import { ServiceTypePostgresqlRepository } from "../src/infra/db/postgresql/service-type/service-type-postgresql-repository";
 
 interface ScriptSummary {
   totalOrdersFound: number;
   basketsCreated: number;
   ordersProcessed: number;
-  sobras: number;
   executionTime: number;
-  basketsByContract: Record<string, number>;
+  basketsByTeam: Record<string, number>;
+  averageOrdersPerBasket: number;
 }
 
 function createProgressBar(
@@ -31,14 +22,6 @@ function createProgressBar(
   const filled = Math.round((current / total) * width);
   const bar = "█".repeat(filled) + "░".repeat(width - filled);
   return `[${bar}] ${percentage}% | ${current}/${total} baskets criados`;
-}
-
-function chunkArray<T>(array: T[], size: number): T[][] {
-  const chunks: T[][] = [];
-  for (let i = 0; i < array.length; i += size) {
-    chunks.push(array.slice(i, i + size));
-  }
-  return chunks;
 }
 
 function parseDate(dateString: string): Date {
@@ -67,156 +50,138 @@ async function askConfirmation(message: string): Promise<boolean> {
   });
 }
 
-async function createServiceBaskets(plannedDate: Date): Promise<ScriptSummary> {
+async function createServiceBaskets(
+  plannedDate: Date,
+  contractId: string
+): Promise<ScriptSummary> {
   const startTime = Date.now();
 
   console.log("🚀 Iniciando criação de service baskets...");
   console.log(`📅 Data planejada: ${formatDate(plannedDate)}`);
-  console.log(
-    "🔍 Buscando orders sem serviceBasketId e com status 'Aberto'...\n"
+  console.log(`📋 Contrato: ${contractId}`);
+  console.log("🧭 Chamando algoritmo de roteirização...\n");
+
+  // Initialize route-multi-skill use case
+  const teamRepository = new TeamPostgresqlRepository();
+  const serviceTypeRepository = new ServiceTypePostgresqlRepository();
+  const routeMultiSkill = new DbRouteMultiSkill(
+    teamRepository,
+    serviceTypeRepository
   );
 
-  // Create service baskets with accountId: null (unassigned)
+  // Call route-multi-skill algorithm
+  let routingResult;
+  try {
+    routingResult = await routeMultiSkill.route({ contractId });
+  } catch (error) {
+    console.error("❌ Erro ao chamar algoritmo de roteirização:", error);
+    throw error;
+  }
 
-  // 1. Find all orders without serviceBasketId and with status "Aberto"
-  const ordersWithoutBasket = (await prisma.order.findMany({
-    where: {
-      serviceBasketId: {
-        equals: null,
-      },
-      status: {
-        name: "Aberto",
-      },
-    },
-    orderBy: {
-      createdAt: "asc",
-    },
-    select: {
-      id: true,
-      contractId: true,
-      createdAt: true,
-    },
-  })) as OrderWithoutBasket[];
-
-  if (ordersWithoutBasket.length === 0) {
-    console.log(
-      "⚠️  Nenhuma order encontrada sem serviceBasketId e com status 'Aberto'"
-    );
+  if (!routingResult.routes || routingResult.routes.length === 0) {
+    console.log("⚠️  Nenhuma rota gerada pelo algoritmo");
     return {
       totalOrdersFound: 0,
       basketsCreated: 0,
       ordersProcessed: 0,
-      sobras: 0,
       executionTime: Date.now() - startTime,
-      basketsByContract: {},
+      basketsByTeam: {},
+      averageOrdersPerBasket: 0,
     };
   }
 
-  console.log(
-    `📊 Encontradas ${ordersWithoutBasket.length} orders sem basket e com status 'Aberto'`
-  );
-
-  // 2. Group orders by contractId first, then batch
-  const ordersByContract: Record<string, OrderWithoutBasket[]> = {};
-  for (const order of ordersWithoutBasket) {
-    if (!ordersByContract[order.contractId]) {
-      ordersByContract[order.contractId] = [];
+  // Extract orders from routes
+  const ordersInRoutes = new Set<string>();
+  for (const route of routingResult.routes) {
+    for (const step of route.steps) {
+      if (step.type === "job" && step.id) {
+        ordersInRoutes.add(step.id);
+      }
     }
-    ordersByContract[order.contractId]!.push(order);
   }
-
-  // 3. Calculate batches and sobras
-  let totalBasketsToCreate = 0;
-  let totalOrdersToProcess = 0;
-  const sobrasByContract: Record<string, number> = {};
-
-  for (const [contractId, orders] of Object.entries(ordersByContract)) {
-    const completeBatches = Math.floor(orders.length / 12);
-    const sobras = orders.length % 12;
-
-    totalBasketsToCreate += completeBatches;
-    totalOrdersToProcess += completeBatches * 12;
-    sobrasByContract[contractId] = sobras;
-  }
-
-  const totalSobras = Object.values(sobrasByContract).reduce(
-    (sum, sobras) => sum + sobras,
-    0
-  );
 
   console.log(
-    `📦 Serão criados ${totalBasketsToCreate} service baskets (${totalOrdersToProcess} orders)`
+    `📊 Algoritmo gerou ${routingResult.routes.length} rotas com ${ordersInRoutes.size} orders`
   );
-  if (totalSobras > 0) {
-    console.log(`⚠️  Sobras: ${totalSobras} orders`);
-  }
-  console.log("");
 
   // 4. Ask for confirmation
   const confirmed = await askConfirmation("Deseja continuar?");
   if (!confirmed) {
     console.log("❌ Operação cancelada pelo usuário");
     return {
-      totalOrdersFound: ordersWithoutBasket.length,
+      totalOrdersFound: ordersInRoutes.size,
       basketsCreated: 0,
       ordersProcessed: 0,
-      sobras: totalSobras,
       executionTime: Date.now() - startTime,
-      basketsByContract: {},
+      basketsByTeam: {},
+      averageOrdersPerBasket: 0,
     };
   }
 
   console.log("\n✅ Criando service baskets...");
 
-  // 5. Create service baskets with transactions
-  const basketsByContract: Record<string, number> = {};
+  // 5. Create service baskets based on routes
+  const basketsByTeam: Record<string, number> = {};
   let basketsCreated = 0;
+  let totalOrdersProcessed = 0;
 
-  for (const [contractId, orders] of Object.entries(ordersByContract)) {
-    const batches = chunkArray(orders, 12);
-    basketsByContract[contractId] = 0;
+  for (const route of routingResult.routes) {
+    const teamId = route.vehicle;
 
-    for (const batch of batches) {
-      if (batch.length === 12) {
-        try {
-          await prisma.$transaction(async (tx) => {
-            // Create service basket
-            const serviceBasket = await tx.serviceBasket.create({
-              data: {
-                plannedDate: plannedDate,
-                accountId: null, // Unassigned service baskets
-                contractId: contractId,
-              },
-            });
-
-            // Update orders with serviceBasketId
-            await tx.order.updateMany({
-              where: {
-                id: { in: batch.map((order) => order.id) },
-              },
-              data: {
-                serviceBasketId: serviceBasket.id,
-              },
-            });
-          });
-
-          basketsCreated++;
-          basketsByContract[contractId]++;
-
-          // Display progress
-          const progressBar = createProgressBar(
-            basketsCreated,
-            totalBasketsToCreate
-          );
-          process.stdout.write(`\r${progressBar}`);
-        } catch (error) {
-          console.error(
-            `\n❌ Erro ao criar service basket para contract ${contractId}:`,
-            error
-          );
-          throw error;
-        }
+    // Extract order IDs from route steps
+    const orderIds: string[] = [];
+    for (const step of route.steps) {
+      if (step.type === "job" && step.id) {
+        orderIds.push(step.id);
       }
+    }
+
+    if (orderIds.length === 0) {
+      // Skip routes with no jobs
+      continue;
+    }
+
+    try {
+      await prisma.$transaction(async (tx) => {
+        // Create service basket
+        const serviceBasket = await tx.serviceBasket.create({
+          data: {
+            plannedDate: plannedDate,
+            accountId: null, // Unassigned service baskets
+            contractId: contractId,
+            teamId: teamId, // Assigned to team from route
+          } as any, // Type assertion to bypass Prisma type check
+        });
+
+        // Update orders with serviceBasketId
+        await tx.order.updateMany({
+          where: {
+            id: { in: orderIds },
+          },
+          data: {
+            serviceBasketId: serviceBasket.id,
+          },
+        });
+      });
+
+      basketsCreated++;
+      totalOrdersProcessed += orderIds.length;
+
+      // Track baskets by team
+      if (!basketsByTeam[teamId]) {
+        basketsByTeam[teamId] = 0;
+      }
+      basketsByTeam[teamId]++;
+
+      // Display progress
+      const progressBar = createProgressBar(
+        basketsCreated,
+        routingResult.routes.length
+      );
+      process.stdout.write(`\r${progressBar}`);
+    } catch (error) {
+      console.error(`\n❌ Erro ao criar service basket:`, error);
+      throw error;
     }
   }
 
@@ -224,31 +189,32 @@ async function createServiceBaskets(plannedDate: Date): Promise<ScriptSummary> {
 
   // 6. Display summary
   const executionTime = Date.now() - startTime;
+  const averageOrdersPerBasket =
+    basketsCreated > 0 ? totalOrdersProcessed / basketsCreated : 0;
   const summary: ScriptSummary = {
-    totalOrdersFound: ordersWithoutBasket.length,
+    totalOrdersFound: ordersInRoutes.size,
     basketsCreated,
-    ordersProcessed: totalOrdersToProcess,
-    sobras: totalSobras,
+    ordersProcessed: totalOrdersProcessed,
     executionTime,
-    basketsByContract,
+    basketsByTeam,
+    averageOrdersPerBasket,
   };
 
   console.log("✨ Resumo:");
   console.log(`- Orders encontradas: ${summary.totalOrdersFound}`);
   console.log(`- Orders processadas: ${summary.ordersProcessed}`);
   console.log(`- Service baskets criados: ${summary.basketsCreated}`);
-  console.log(`- Orders por basket: 12`);
-  console.log(`- Sobras: ${summary.sobras} orders`);
+  console.log(
+    `- Média de orders por basket: ${summary.averageOrdersPerBasket.toFixed(1)}`
+  );
   console.log(
     `- Tempo de execução: ${(summary.executionTime / 1000).toFixed(1)}s`
   );
 
-  if (Object.keys(summary.basketsByContract).length > 1) {
-    console.log("\n📊 Baskets por contrato:");
-    for (const [contractId, count] of Object.entries(
-      summary.basketsByContract
-    )) {
-      console.log(`- Contrato ${contractId}: ${count} baskets`);
+  if (Object.keys(summary.basketsByTeam).length > 0) {
+    console.log("\n📊 Baskets por equipe:");
+    for (const [teamId, count] of Object.entries(summary.basketsByTeam)) {
+      console.log(`- Equipe ${teamId}: ${count} baskets`);
     }
   }
 
@@ -261,18 +227,19 @@ async function main() {
     // Parse command line arguments
     const args = process.argv.slice(2);
 
-    if (args.length === 0) {
-      console.error("❌ Erro: Data planejada é obrigatória");
-      console.log("Uso: npm run create-baskets <YYYY-MM-DD>");
-      console.log("Exemplo: npm run create-baskets 2025-10-25");
+    if (args.length < 2) {
+      console.error("❌ Erro: Data planejada e Contract ID são obrigatórios");
+      console.log("Uso: npm run create-baskets <YYYY-MM-DD> <contractId>");
+      console.log("Exemplo: npm run create-baskets 2025-10-25 abc123");
       process.exit(1);
     }
 
     const plannedDateString = args[0]!;
+    const contractId = args[1]!;
     const plannedDate = parseDate(plannedDateString);
 
     // Execute main function
-    await createServiceBaskets(plannedDate);
+    await createServiceBaskets(plannedDate, contractId);
   } catch (error) {
     console.error("❌ Erro durante a execução:", error);
     process.exit(1);

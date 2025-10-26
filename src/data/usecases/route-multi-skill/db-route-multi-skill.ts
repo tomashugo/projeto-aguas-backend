@@ -28,6 +28,7 @@ export class DbRouteMultiSkill implements RouteMultiSkill {
     const orders = await prisma.order.findMany({
       where: {
         contractId,
+        serviceBasketId: null, // Only orders not yet assigned to a basket
         status: {
           name: "Aberto",
         },
