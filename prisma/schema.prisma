@@ -121,6 +121,7 @@ model Team {
   updatedAt  DateTime @updatedAt
   contract   Contract @relation(fields: [contractId], references: [id])
   skill      Skill?   @relation(fields: [skillId], references: [id])
+  serviceBaskets ServiceBasket[]
 
   @@index([skillId])
   @@index([contractId])
@@ -189,6 +190,9 @@ model ServiceBasket {
   contractId  String
   contract    Contract @relation(fields: [contractId], references: [id], onDelete: Restrict)
   
+  teamId      String?
+  team        Team?    @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  
   // backrefs
   orders      Order[]
   
@@ -197,6 +201,7 @@ model ServiceBasket {
   
   @@index([accountId])
   @@index([contractId])
+  @@index([teamId])
   @@map("service_baskets")
 }
 
