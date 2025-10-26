@@ -70,10 +70,24 @@ export interface VroomResponse {
   routes: VroomRoute[];
 }
 
+export interface SimplifiedStep {
+  type: string;
+  location: [number, number];
+  id?: string; // Only present for job type steps
+}
+
+export interface SimplifiedRoute {
+  steps: SimplifiedStep[];
+}
+
+export interface SimplifiedRouteResponse {
+  routes: SimplifiedRoute[];
+}
+
 export interface RouteMultiSkillModel {
   contractId: string;
 }
 
 export interface RouteMultiSkill {
-  route(model: RouteMultiSkillModel): Promise<VroomResponse>;
+  route(model: RouteMultiSkillModel): Promise<SimplifiedRouteResponse>;
 }

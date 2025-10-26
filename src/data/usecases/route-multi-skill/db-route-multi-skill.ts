@@ -1,6 +1,7 @@
 import {
   RouteMultiSkill,
   RouteMultiSkillModel,
+  SimplifiedRouteResponse,
 } from "../../../domain/usecases/route-multi-skill";
 import { prisma } from "../../../infra/db/postgresql/helpers/prisma-client";
 import { ListTeamRepository } from "../../protocols/db/team/list-team-repository";
@@ -14,7 +15,7 @@ export class DbRouteMultiSkill implements RouteMultiSkill {
     private readonly listServiceTypeRepository: ListServiceTypeRepository
   ) {}
 
-  async route(model: RouteMultiSkillModel) {
+  async route(model: RouteMultiSkillModel): Promise<SimplifiedRouteResponse> {
     const { contractId } = model;
 
     // 1. Fetch teams
@@ -154,10 +155,25 @@ export class DbRouteMultiSkill implements RouteMultiSkill {
       };
     });
 
-    // Return transformed response
+    // Transform to simplified response format
+    const simplifiedRoutes = transformedRoutes.map((route) => ({
+      steps: route.steps.map((step) => {
+        const simplifiedStep: any = {
+          type: step.type,
+          location: step.location,
+        };
+
+        // Only include id for job type steps
+        if (step.type === "job" && step.id) {
+          simplifiedStep.id = step.id;
+        }
+
+        return simplifiedStep;
+      }),
+    }));
+
     return {
-      ...vroomResponse,
-      routes: transformedRoutes,
+      routes: simplifiedRoutes,
     };
   }
 }
