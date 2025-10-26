@@ -8,4 +8,5 @@ export default {
   port: 5050,
   jwtSecret: process.env.JWT_SECRET ?? "kkis84$855asd990234na-##0ka@odj24",
   fullPath: process.env.FULL_PATH ?? "/home/tomas/dev/backend-aguas",
+  vroomUrl: process.env.VROOM_URL ?? "http://localhost:3000",
 };

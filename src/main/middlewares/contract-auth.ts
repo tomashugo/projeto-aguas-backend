@@ -5,24 +5,35 @@ export const contractAuth = async (
   res: Response,
   next: NextFunction
 ): Promise<any> => {
-  const { root, contractId } = req.params;
+  const { root, contractId, userContractId, filterContractId } = req.params;
 
-  // Root users: acesso total (não define filterContractId)
-  if (root === 'true') {
-    console.log('🔑 Root user detected - full access granted');
+  // Use userContractId from auth instead of contractId
+  const userContract = userContractId || contractId;
+
+  // Root users: acesso total, não altera filterContractId
+  if (root === "true") {
+    console.log("🔑 Root user detected - full access granted");
     return next();
   }
 
   // Usuários normais: apenas seu contrato
-  if (!contractId || contractId === '') {
-    return res.status(403).json({ 
-      msg: "Usuário não possui contrato vinculado" 
+  // Se já existe filterContractId (da URL), verifica se é do usuário
+  if (filterContractId && filterContractId !== userContract) {
+    return res.status(403).json({
+      msg: "Você não tem permissão para acessar este contrato",
     });
   }
 
-  // Define o contractId para filtro nos controllers
-  req.params.filterContractId = contractId;
-  console.log(`🔒 User contract access: ${contractId}`);
-  
+  // Se não tem filterContractId, usa o contractId do usuário
+  if (!filterContractId) {
+    if (!userContract || userContract === "") {
+      return res.status(403).json({
+        msg: "Usuário não possui contrato vinculado",
+      });
+    }
+    req.params.filterContractId = userContract;
+    console.log(`🔒 User contract access: ${userContract}`);
+  }
+
   next();
 };

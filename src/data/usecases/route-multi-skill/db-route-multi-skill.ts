@@ -1,0 +1,163 @@
+import {
+  RouteMultiSkill,
+  RouteMultiSkillModel,
+} from "../../../domain/usecases/route-multi-skill";
+import { prisma } from "../../../infra/db/postgresql/helpers/prisma-client";
+import { ListTeamRepository } from "../../protocols/db/team/list-team-repository";
+import { ListServiceTypeRepository } from "../../protocols/db/service-type/list-service-type-repository";
+import axios from "axios";
+import env from "../../../main/config/env";
+
+export class DbRouteMultiSkill implements RouteMultiSkill {
+  constructor(
+    private readonly listTeamRepository: ListTeamRepository,
+    private readonly listServiceTypeRepository: ListServiceTypeRepository
+  ) {}
+
+  async route(model: RouteMultiSkillModel) {
+    const { contractId } = model;
+
+    // 1. Fetch teams
+    const teams = await this.listTeamRepository.list(contractId);
+
+    // 2. Fetch service types
+    const serviceTypes = await this.listServiceTypeRepository.list(contractId);
+
+    // 3. Fetch open orders with required data
+    const orders = await prisma.order.findMany({
+      where: {
+        contractId,
+        status: {
+          name: "Aberto",
+        },
+      },
+      include: {
+        consumerUnit: true,
+        serviceType: true,
+        status: true,
+      },
+    });
+
+    // 4. Filter valid data
+    const validTeams = teams.filter((team) => team.skillId !== null);
+
+    const validOrders = orders.filter((order) => {
+      return (
+        order.consumerUnit?.latitude !== null &&
+        order.consumerUnit?.longitude !== null &&
+        order.serviceTypeId !== null &&
+        order.serviceType?.estimatedTimeMin !== null
+      );
+    });
+
+    if (validTeams.length === 0) {
+      throw new Error("No valid teams found for this contract");
+    }
+
+    if (validOrders.length === 0) {
+      throw new Error("No valid orders found for this contract");
+    }
+
+    // 5. Create ID mappings
+    const teamIdToVehicleId = new Map<string, number>();
+    const vehicleIdToTeamId = new Map<number, string>();
+    validTeams.forEach((team, index) => {
+      const vehicleId = index + 1;
+      teamIdToVehicleId.set(team.id, vehicleId);
+      vehicleIdToTeamId.set(vehicleId, team.id);
+    });
+
+    const orderIdToJobId = new Map<string, number>();
+    const jobIdToOrderId = new Map<number, string>();
+    validOrders.forEach((order, index) => {
+      const jobId = index + 1;
+      orderIdToJobId.set(order.id, jobId);
+      jobIdToOrderId.set(jobId, order.id);
+    });
+
+    // Map service types to skill IDs
+    const skillIdToInt = new Map<string, number>();
+    serviceTypes.forEach((serviceType, index) => {
+      if (serviceType.skillId) {
+        skillIdToInt.set(serviceType.skillId, index + 1);
+      }
+    });
+
+    // 6. Build VROOM input
+    const vehicles = validTeams.map((team) => ({
+      id: teamIdToVehicleId.get(team.id)!,
+      start: [-43.1999648, -22.9126879] as [number, number],
+      end: [-43.1999648, -22.9126879] as [number, number],
+      capacity: [12],
+      skills: team.skillId ? [skillIdToInt.get(team.skillId) || 0] : [],
+    }));
+
+    const jobs = validOrders.map((order) => {
+      const serviceType = order.serviceType!;
+      const consumerUnit = order.consumerUnit!;
+
+      return {
+        id: orderIdToJobId.get(order.id)!,
+        service: serviceType.estimatedTimeMin! * 60,
+        priority: serviceType.priority,
+        location: [consumerUnit.longitude!, consumerUnit.latitude!] as [
+          number,
+          number
+        ],
+        skills: serviceType.skillId
+          ? [skillIdToInt.get(serviceType.skillId) || 0]
+          : [],
+      };
+    });
+
+    const vroomInput = {
+      vehicles,
+      jobs,
+    };
+
+    // 7. Call VROOM API
+    let vroomResponse;
+    try {
+      const response = await axios.post(env.vroomUrl, vroomInput);
+      vroomResponse = response.data;
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        throw new Error(
+          `VROOM API error: ${error.message} - ${JSON.stringify(
+            error.response?.data
+          )}`
+        );
+      }
+      throw error;
+    }
+
+    // 8. Transform response - map IDs back to real IDs
+    const transformedRoutes = vroomResponse.routes.map((route: any) => {
+      const realTeamId = vehicleIdToTeamId.get(route.vehicle);
+
+      const transformedSteps = route.steps.map((step: any) => {
+        if (step.job !== undefined) {
+          const realOrderId = jobIdToOrderId.get(step.job);
+          return {
+            ...step,
+            job: realOrderId,
+            id: realOrderId,
+          };
+        }
+        return step;
+      });
+
+      return {
+        ...route,
+        vehicle: realTeamId,
+        steps: transformedSteps,
+      };
+    });
+
+    // Return transformed response
+    return {
+      ...vroomResponse,
+      routes: transformedRoutes,
+    };
+  }
+}
