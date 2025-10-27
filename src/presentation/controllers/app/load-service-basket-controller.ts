@@ -13,7 +13,7 @@ export class LoadServiceBasketController implements Controller {
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      const { accountId } = httpRequest.params;
+      const { targetAccountId: accountId, carPlate } = httpRequest.params;
       // Normalize to start of day (00:00:00.000) in Brazil timezone (America/Sao_Paulo)
       const today = new Date();
       // Get current date in Brazil timezone
@@ -35,7 +35,8 @@ export class LoadServiceBasketController implements Controller {
 
       const serviceBasket = await this.loadServiceBasketByAccountAndDate.load(
         accountId,
-        brazilDate
+        brazilDate,
+        carPlate
       );
 
       return ok({ serviceBasket });

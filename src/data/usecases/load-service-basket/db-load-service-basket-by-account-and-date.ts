@@ -15,13 +15,15 @@ export class DbLoadServiceBasketByAccountAndDate
 
   async load(
     accountId: string,
-    date: Date
+    date: Date,
+    carPlate: string
   ): Promise<ServiceBasketModel | null> {
     // First, try to find a service basket for the user on the given date
     const userServiceBasket =
       await this.loadServiceBasketByAccountAndDateRepository.load(
         accountId,
-        date
+        date,
+        carPlate
       );
 
     if (userServiceBasket) {
@@ -31,7 +33,8 @@ export class DbLoadServiceBasketByAccountAndDate
     // If no service basket found for the user, look for an unassigned one for today
     const unassignedServiceBasket =
       await this.loadUnassignedServiceBasketRepository.loadOldestUnassigned(
-        date
+        date,
+        carPlate
       );
 
     if (unassignedServiceBasket) {

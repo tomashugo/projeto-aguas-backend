@@ -13,14 +13,15 @@ export class LoadServiceBasketByDateController implements Controller {
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      const { accountId, plannedDate } = httpRequest.params;
+      const { accountId, plannedDate, carPlate } = httpRequest.params;
 
       // Convert YYYY-MM-DD to YYYY-MM-DDT00:00:00.000Z
       const date = new Date(`${plannedDate}T00:00:00.000Z`);
 
       const serviceBasket = await this.loadServiceBasketByAccountAndDate.load(
         accountId,
-        date
+        date,
+        carPlate
       );
 
       return ok({ serviceBasket });

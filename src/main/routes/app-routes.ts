@@ -22,13 +22,13 @@ export default (router: Router): void => {
     adaptRoute(makeLoadOrderByIdController())
   );
   router.get(
-    "/app/load-service-basket/:targetAccountId",
+    "/app/load-service-basket/:targetAccountId/:carPlate",
     auth,
     operationalAuth,
     adaptRoute(makeLoadServiceBasketController())
   );
   router.get(
-    "/app/load-service-basket-by-date/:plannedDate",
+    "/app/load-service-basket-by-date/:plannedDate/:carPlate",
     auth,
     operationalAuth,
     adaptRoute(makeLoadServiceBasketByDateController())

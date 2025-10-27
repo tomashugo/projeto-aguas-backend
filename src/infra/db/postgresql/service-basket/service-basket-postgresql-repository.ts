@@ -15,7 +15,8 @@ export class ServiceBasketPostgresqlRepository
 {
   async load(
     accountId: string,
-    date: Date
+    date: Date,
+    carPlate: string
   ): Promise<ServiceBasketModel | null> {
     // Compare exact date (YYYY-MM-DD) using PostgreSQL DATE() function
     const serviceBasket = await prisma.serviceBasket.findFirst({
@@ -23,6 +24,11 @@ export class ServiceBasketPostgresqlRepository
         accountId,
         plannedDate: {
           equals: date,
+        },
+        team: {
+          carPlate: {
+            equals: carPlate,
+          },
         },
       },
       include: {
@@ -38,18 +44,27 @@ export class ServiceBasketPostgresqlRepository
             status: true,
           },
         },
+        team: true,
       },
     });
 
-    return serviceBasket as ServiceBasketModel | null;
+    return serviceBasket as unknown as ServiceBasketModel | null;
   }
 
-  async loadOldestUnassigned(date: Date): Promise<ServiceBasketModel | null> {
+  async loadOldestUnassigned(
+    date: Date,
+    carPlate: string
+  ): Promise<ServiceBasketModel | null> {
     const serviceBasket = await prisma.serviceBasket.findFirst({
       where: {
         accountId: null,
         plannedDate: {
           equals: date,
+        },
+        team: {
+          carPlate: {
+            equals: carPlate,
+          },
         },
       },
       orderBy: {
@@ -68,10 +83,11 @@ export class ServiceBasketPostgresqlRepository
             status: true,
           },
         },
+        team: true,
       },
     });
 
-    return serviceBasket as ServiceBasketModel | null;
+    return serviceBasket as unknown as ServiceBasketModel | null;
   }
 
   async assignToAccount(
@@ -131,13 +147,14 @@ export class ServiceBasketPostgresqlRepository
             contractor: true,
           },
         },
+        team: true,
       },
       orderBy: {
         plannedDate: "desc",
       },
     });
 
-    return serviceBaskets as ServiceBasketModel[];
+    return serviceBaskets as unknown as ServiceBasketModel[];
   }
 
   async loadById(id: string): Promise<ServiceBasketModel | null> {
@@ -170,9 +187,10 @@ export class ServiceBasketPostgresqlRepository
             contractor: true,
           },
         },
+        team: true,
       },
     });
 
-    return serviceBasket as ServiceBasketModel | null;
+    return serviceBasket as unknown as ServiceBasketModel | null;
   }
 }
