@@ -1,4 +1,5 @@
 <!-- bfafe4dc-123c-437e-91af-5e3195a87d36 f6089375-8b4f-4f10-ba9e-29109efc27a5 -->
+
 # Liberar /api/list-status para ADMIN ou ROOT
 
 ## O que será feito
@@ -16,15 +17,19 @@
 ## Snippets essenciais
 
 - Middleware (essência):
+
 ```ts
 export const adminOrRootAuth = async (req, res, next) => {
   const { root, userType } = req.params;
   if (root === "true" || userType === UserType.ADMIN) return next();
-  return res.status(403).json({ msg: "Acesso negado. Apenas usuários root ou administrativos." });
+  return res
+    .status(403)
+    .json({ msg: "Acesso negado. Apenas usuários root ou administrativos." });
 };
 ```
 
 - Rota (`src/main/routes/status-routes.ts`):
+
 ```ts
 router.get(
   "/list-status",
@@ -33,7 +38,6 @@ router.get(
   adaptRoute(makeListStatusController())
 );
 ```
-
 
 ## Considerações
 
@@ -45,5 +49,3 @@ router.get(
 - [ ] Criar middleware adminOrRootAuth permitindo ADMIN ou ROOT
 - [ ] Exportar adminOrRootAuth em src/main/middlewares/index.ts
 - [ ] Trocar rootAuth por adminOrRootAuth em GET /list-status
-
-
