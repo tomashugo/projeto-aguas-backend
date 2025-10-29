@@ -151,6 +151,7 @@ model ServiceType {
 model Order {
   id             String        @id @default(uuid())
   number         String
+  seq            Int?
   origin         String?
   note           String?
   attachments    String[]

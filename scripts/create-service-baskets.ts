@@ -128,15 +128,17 @@ async function createServiceBaskets(
   for (const route of routingResult.routes) {
     const teamId = route.vehicle;
 
-    // Extract order IDs from route steps
-    const orderIds: string[] = [];
+    // Extract order IDs and sequence numbers from route steps
+    const orderSequences: Array<{ orderId: string; seq: number }> = [];
+    let seqCounter = 1;
     for (const step of route.steps) {
       if (step.type === "job" && step.id) {
-        orderIds.push(step.id);
+        orderSequences.push({ orderId: step.id, seq: seqCounter });
+        seqCounter++;
       }
     }
 
-    if (orderIds.length === 0) {
+    if (orderSequences.length === 0) {
       // Skip routes with no jobs
       continue;
     }
@@ -153,19 +155,20 @@ async function createServiceBaskets(
           } as any, // Type assertion to bypass Prisma type check
         });
 
-        // Update orders with serviceBasketId
-        await tx.order.updateMany({
-          where: {
-            id: { in: orderIds },
-          },
-          data: {
-            serviceBasketId: serviceBasket.id,
-          },
-        });
+        // Update orders with serviceBasketId and sequence number
+        for (const orderSeq of orderSequences) {
+          await tx.order.update({
+            where: { id: orderSeq.orderId },
+            data: {
+              serviceBasketId: serviceBasket.id,
+              seq: orderSeq.seq,
+            },
+          });
+        }
       });
 
       basketsCreated++;
-      totalOrdersProcessed += orderIds.length;
+      totalOrdersProcessed += orderSequences.length;
 
       // Track baskets by team
       if (!basketsByTeam[teamId]) {

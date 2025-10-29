@@ -1,7 +1,7 @@
 import { type Router } from "express";
 
 import { adaptRoute } from "../adapters/express/express-route-adapter";
-import { auth, rootAuth, jsonParser } from "../middlewares";
+import { auth, rootAuth, jsonParser, adminOrRootAuth } from "../middlewares";
 
 import {
   makeCreateStatusController,
@@ -21,7 +21,7 @@ export default (router: Router): void => {
   router.get(
     "/list-status",
     auth,
-    rootAuth,
+    adminOrRootAuth,
     adaptRoute(makeListStatusController())
   );
   router.put(
