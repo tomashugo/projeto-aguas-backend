@@ -8,3 +8,4 @@ export * from "./cors";
 export * from "./my-body-parser";
 export * from "./my-urlencoded";
 export * from "./json-parser";
+export * from "./admin-or-root-auth";
