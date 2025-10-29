@@ -18,10 +18,14 @@ export class EditSkillController implements Controller {
       const skill = await this.editSkill.edit(skillData);
       return ok({ skill });
     } catch (error) {
+      console.error("Erro no EditSkillController:", error);
       if (
         error instanceof Error &&
         (error.message === "Skill ID is required" ||
-          error.message === "Skill name already in use for this contract")
+          error.message === "Skill name already in use for this contract" ||
+          error.message === "Skill not found" ||
+          error.message === "Contract not found" ||
+          error.message.includes("Erro ao atualizar skill"))
       ) {
         return badRequest(error);
       }

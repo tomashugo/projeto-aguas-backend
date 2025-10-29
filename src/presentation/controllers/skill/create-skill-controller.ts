@@ -11,11 +11,15 @@ export class CreateSkillController implements Controller {
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      const { name, contractId } = httpRequest.body;
+      const { name, contractId, monthlyCost } = httpRequest.body;
       if (!name || !contractId) {
         return badRequest(new Error("name and contractId are required"));
       }
-      const skill = await this.createSkill.create({ name, contractId });
+      const skill = await this.createSkill.create({
+        name,
+        contractId,
+        monthlyCost: monthlyCost ?? null,
+      });
       return ok(skill);
     } catch (error) {
       if (
