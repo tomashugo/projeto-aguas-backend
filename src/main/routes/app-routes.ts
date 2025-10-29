@@ -1,12 +1,14 @@
 import { type Router } from "express";
 
 import { adaptRoute } from "../adapters/express/express-route-adapter";
-import { auth, operationalAuth } from "../middlewares";
+import { auth, jsonParser, operationalAuth } from "../middlewares";
 
 import { makeLoadBdiController } from "../factories/app/load-bdi-factory";
 import { makeLoadOrderByIdController } from "../factories/app/load-order-by-id-factory";
 import { makeLoadServiceBasketController } from "../factories/app/load-service-basket-factory";
 import { makeLoadServiceBasketByDateController } from "../factories/app/load-service-basket-by-date-factory";
+import { makeFinalizeOrderController } from "../factories/order/finalize-order-factory";
+import { makeNiOrderController } from "../factories/order";
 
 export default (router: Router): void => {
   router.get(
@@ -32,5 +34,19 @@ export default (router: Router): void => {
     auth,
     operationalAuth,
     adaptRoute(makeLoadServiceBasketByDateController())
+  );
+  router.post(
+    "/app/finalize-order",
+    jsonParser,
+    auth,
+    operationalAuth,
+    adaptRoute(makeFinalizeOrderController())
+  );
+  router.put(
+    "/app/ni-order",
+    jsonParser,
+    auth,
+    operationalAuth,
+    adaptRoute(makeNiOrderController())
   );
 };
