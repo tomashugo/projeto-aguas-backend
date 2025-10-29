@@ -51,11 +51,18 @@ export class AccountPostgresqlRepository
   async loadByEmail(email: string): Promise<AccountModel | null> {
     const account = await prisma.account.findUnique({
       where: { email },
+      include: { contract: true },
     });
     return account
       ? ({
           ...account,
           userType: (account as any).userType,
+          contract: account.contract
+            ? {
+                number: account.contract.number,
+                contractor: account.contract.contractor,
+              }
+            : null,
         } as AccountModel)
       : null;
   }
