@@ -1,17 +1,17 @@
 import { type Router } from "express";
 
 import { adaptRoute } from "../adapters/express/express-route-adapter";
-import { auth, rootAuth } from "../middlewares";
+import { auth, adminAuth } from "../middlewares";
 
 import { makeListServiceBasketController } from "../factories/service-basket";
 import { makeLoadServiceBasketByIdController } from "../factories/service-basket/load-service-basket-by-id-factory";
 
 export default (router: Router): void => {
-  // Root users: access all service baskets
+  // All admin users: root sees all, non-root sees only their contract's service baskets
   router.get(
     "/list-service-basket",
     auth,
-    rootAuth,
+    adminAuth,
     adaptRoute(makeListServiceBasketController())
   );
 

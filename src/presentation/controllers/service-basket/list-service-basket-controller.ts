@@ -1,5 +1,5 @@
 import { type ListServiceBasket } from "../../../domain/usecases/list-service-basket";
-import { badRequest, ok, serverError } from "../../helpers/http/http-helper";
+import { ok, serverError } from "../../helpers/http/http-helper";
 import {
   type Controller,
   type HttpRequest,
@@ -11,7 +11,7 @@ export class ListServiceBasketController implements Controller {
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      const { filterContractId, targetContractId, root } = httpRequest.params;
+      const { userContractId, root } = httpRequest.params;
 
       // Root users: can access all service baskets (no contractId filter)
       if (root === "true") {
@@ -19,22 +19,8 @@ export class ListServiceBasketController implements Controller {
         return ok({ serviceBaskets });
       }
 
-      // Non-root users: must use targetContractId param and validate it matches their contract
-      if (!targetContractId) {
-        return badRequest(
-          new Error("targetContractId parameter is required for non-root users")
-        );
-      }
-
-      if (filterContractId && targetContractId !== filterContractId) {
-        return badRequest(
-          new Error("You can only access service baskets for your own contract")
-        );
-      }
-
-      const serviceBaskets = await this.listServiceBasket.list(
-        targetContractId
-      );
+      // Non-root admin users: automatically filter by their contractId
+      const serviceBaskets = await this.listServiceBasket.list(userContractId);
       return ok({ serviceBaskets });
     } catch (error) {
       return serverError(error as Error);
