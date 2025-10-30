@@ -41,6 +41,7 @@ export class SignUpController implements Controller {
         password,
         root: newUserRoot,
         contractId: newUserContractId,
+        userType: newUserUserType,
       } = httpRequest.body;
       const account = await this.addAccount.add({
         name,
@@ -48,6 +49,7 @@ export class SignUpController implements Controller {
         password,
         root: newUserRoot || false,
         contractId: newUserContractId || null,
+        userType: newUserUserType,
       });
       return ok(account);
     } catch (error) {
