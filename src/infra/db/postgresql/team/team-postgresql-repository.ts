@@ -58,7 +58,7 @@ export class TeamPostgresqlRepository
     return await prisma.team.findMany({
       where: whereClause,
       include: {
-        skill: { select: { name: true } },
+        skill: { select: { name: true, monthlyCost: true } },
         contract: { select: { contractor: true, number: true } },
       },
     });
