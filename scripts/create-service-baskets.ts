@@ -149,6 +149,7 @@ async function createServiceBaskets(
         const serviceBasket = await tx.serviceBasket.create({
           data: {
             plannedDate: plannedDate,
+            distance: route.distance, // Distance from vroom route
             accountId: null, // Unassigned service baskets
             contractId: contractId,
             teamId: teamId, // Assigned to team from route

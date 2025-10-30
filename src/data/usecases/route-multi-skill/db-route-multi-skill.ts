@@ -2,6 +2,7 @@ import {
   RouteMultiSkill,
   RouteMultiSkillModel,
   SimplifiedRouteResponse,
+  VroomRoute,
 } from "../../../domain/usecases/route-multi-skill";
 import { prisma } from "../../../infra/db/postgresql/helpers/prisma-client";
 import { ListTeamRepository } from "../../protocols/db/team/list-team-repository";
@@ -158,9 +159,10 @@ export class DbRouteMultiSkill implements RouteMultiSkill {
     });
 
     // Transform to simplified response format
-    const simplifiedRoutes = transformedRoutes.map((route) => ({
+    const simplifiedRoutes = transformedRoutes.map((route: any) => ({
       vehicle: route.vehicle,
-      steps: route.steps.map((step) => {
+      distance: route.distance,
+      steps: route.steps.map((step: any) => {
         const simplifiedStep: any = {
           type: step.type,
           location: step.location,

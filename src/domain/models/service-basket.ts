@@ -5,6 +5,7 @@ import { TeamModel } from "./team";
 export interface ServiceBasketModel {
   id: string;
   plannedDate: Date;
+  distance: number | null;
   accountId: string | null;
   contractId: string;
   teamId: string | null;
