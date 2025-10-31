@@ -185,6 +185,7 @@ model ServiceBasket {
   id          String   @id @default(uuid())
   plannedDate DateTime // Data planejada no formato DateTime
   distance    Float?   // Distância da rota em metros retornada pelo vroom
+  geometry    String?  // Geometria da rota em formato Polyline encoded do VROOM
   
   // FKs
   accountId   String?

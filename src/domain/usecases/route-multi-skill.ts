@@ -81,6 +81,7 @@ export interface SimplifiedRoute {
   vehicle: string;
   distance: number;
   steps: SimplifiedStep[];
+  geometry?: string;
 }
 
 export interface SimplifiedRouteResponse {

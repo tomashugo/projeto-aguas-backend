@@ -150,6 +150,7 @@ async function createServiceBaskets(
           data: {
             plannedDate: plannedDate,
             distance: route.distance, // Distance from vroom route
+            geometry: route.geometry, // Geometry polyline encoded from vroom route
             accountId: null, // Unassigned service baskets
             contractId: contractId,
             teamId: teamId, // Assigned to team from route

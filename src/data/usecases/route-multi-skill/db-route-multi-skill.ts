@@ -175,6 +175,7 @@ export class DbRouteMultiSkill implements RouteMultiSkill {
 
         return simplifiedStep;
       }),
+      geometry: route.geometry,
     }));
 
     return {

@@ -6,6 +6,7 @@ export interface ServiceBasketModel {
   id: string;
   plannedDate: Date;
   distance: number | null;
+  geometry: string | null;
   accountId: string | null;
   contractId: string;
   teamId: string | null;
