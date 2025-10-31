@@ -89,8 +89,8 @@ export class DbRouteMultiSkill implements RouteMultiSkill {
     // 6. Build VROOM input
     const vehicles = validTeams.map((team) => ({
       id: teamIdToVehicleId.get(team.id)!,
-      start: [-43.1999648, -22.9126879] as [number, number],
-      end: [-43.1999648, -22.9126879] as [number, number],
+      start: [-43.2839889, -22.8384917] as [number, number],
+      end: [-43.2839889, -22.8384917] as [number, number],
       capacity: [12],
       skills: team.skillId ? [skillIdToInt.get(team.skillId) || 0] : [],
     }));
