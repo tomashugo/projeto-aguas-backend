@@ -7,4 +7,3 @@ export interface MaterialModel {
   createdAt: Date;
   updatedAt: Date;
 }
-

@@ -33,7 +33,7 @@ export const adaptRoute = (controller: Controller) => {
       file: req.file,
       files: req.files as Express.Multer.File[] | undefined,
       body: req.body,
-      params,
+      params: { ...params, ...req.query },
     };
 
     const httpResponse: HttpResponse = await controller.handle(httpRequest);

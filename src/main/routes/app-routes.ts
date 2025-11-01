@@ -13,8 +13,11 @@ import { makeLoadBdiController } from "../factories/app/load-bdi-factory";
 import { makeLoadOrderByIdController } from "../factories/app/load-order-by-id-factory";
 import { makeLoadServiceBasketController } from "../factories/app/load-service-basket-factory";
 import { makeLoadServiceBasketByDateController } from "../factories/app/load-service-basket-by-date-factory";
+import { makeListMaterialController } from "../factories/app/list-material-factory";
+import { makeListWarehouseController } from "../factories/app/list-warehouse-factory";
 import { makeFinalizeOrderController } from "../factories/order/finalize-order-factory";
 import { makeNiOrderController } from "../factories/order";
+import { makeCreateMaterialOrderController } from "../factories/material-order";
 
 export default (router: Router): void => {
   router.get(
@@ -55,5 +58,24 @@ export default (router: Router): void => {
     auth,
     operationalAuth,
     adaptRoute(makeNiOrderController())
+  );
+  router.post(
+    "/app/create-material-order",
+    jsonParser,
+    auth,
+    operationalAuth,
+    adaptRoute(makeCreateMaterialOrderController())
+  );
+  router.get(
+    "/app/list-material",
+    auth,
+    operationalAuth,
+    adaptRoute(makeListMaterialController())
+  );
+  router.get(
+    "/app/list-warehouse",
+    auth,
+    operationalAuth,
+    adaptRoute(makeListWarehouseController())
   );
 };
