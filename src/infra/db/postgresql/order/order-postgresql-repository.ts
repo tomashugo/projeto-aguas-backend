@@ -286,17 +286,7 @@ export class OrderPostgresqlRepository
   }
 
   async finalize(orderData: FinalizeOrderModel): Promise<FinalizeOrderModel> {
-    console.log('[OrderPostgresqlRepository] Iniciando finalização da ordem no banco')
-    console.log('[OrderPostgresqlRepository] OrderData:', {
-      id: orderData.id,
-      contractId: orderData.contractId,
-      attachments: orderData.attachments,
-      attachmentsType: Array.isArray(orderData.attachments) ? 'array' : typeof orderData.attachments,
-      attachmentsLength: Array.isArray(orderData.attachments) ? orderData.attachments.length : 'N/A'
-    })
-    
     // Load the order with status to check if already finalized
-    console.log('[OrderPostgresqlRepository] Buscando ordem no banco...')
     const existingOrder = await prisma.order.findUnique({
       where: { id: orderData.id },
       include: {
@@ -305,32 +295,33 @@ export class OrderPostgresqlRepository
     });
 
     if (!existingOrder) {
-      console.error('[OrderPostgresqlRepository] ERRO: Ordem não encontrada com id:', orderData.id)
+      console.error(
+        "[OrderPostgresqlRepository] ERRO: Ordem não encontrada com id:",
+        orderData.id
+      );
       throw new Error("Order not found");
     }
 
-    console.log('[OrderPostgresqlRepository] Ordem encontrada:', {
-      id: existingOrder.id,
-      contractId: existingOrder.contractId,
-      statusName: existingOrder.status?.name,
-      currentAttachments: existingOrder.attachments,
-      currentAttachmentsType: Array.isArray(existingOrder.attachments) ? 'array' : typeof existingOrder.attachments
-    })
-
     // Check if order belongs to the provided contractId
     if (existingOrder.contractId !== orderData.contractId) {
-      console.error('[OrderPostgresqlRepository] ERRO: Ordem não pertence ao contrato. Order contractId:', existingOrder.contractId, 'Requested contractId:', orderData.contractId)
+      console.error(
+        "[OrderPostgresqlRepository] ERRO: Ordem não pertence ao contrato. Order contractId:",
+        existingOrder.contractId,
+        "Requested contractId:",
+        orderData.contractId
+      );
       throw new Error("Order does not belong to the provided contract");
     }
 
     // Check if order is already finalized
     if (existingOrder.status?.name === "Finalizado") {
-      console.error('[OrderPostgresqlRepository] ERRO: Ordem já está finalizada')
+      console.error(
+        "[OrderPostgresqlRepository] ERRO: Ordem já está finalizada"
+      );
       throw new Error("Order is already finalized");
     }
 
     // Find the "Finalizado" status globally
-    console.log('[OrderPostgresqlRepository] Buscando status "Finalizado"...')
     const finalizedStatus = await prisma.status.findFirst({
       where: {
         name: "Finalizado",
@@ -338,11 +329,11 @@ export class OrderPostgresqlRepository
     });
 
     if (!finalizedStatus) {
-      console.error('[OrderPostgresqlRepository] ERRO: Status "Finalizado" não encontrado no banco')
+      console.error(
+        '[OrderPostgresqlRepository] ERRO: Status "Finalizado" não encontrado no banco'
+      );
       throw new Error("Finalizado status not found");
     }
-
-    console.log('[OrderPostgresqlRepository] Status "Finalizado" encontrado:', finalizedStatus.id)
 
     // Update the order with new fields and set status to "Finalizado"
     const updateData = {
@@ -370,19 +361,6 @@ export class OrderPostgresqlRepository
       statusId: finalizedStatus.id,
     };
 
-    console.log('[OrderPostgresqlRepository] Dados para atualização preparados:', {
-      note: updateData.note ? 'presente' : 'nulo/indefinido',
-      attachments: updateData.attachments,
-      attachmentsType: Array.isArray(updateData.attachments) ? 'array' : typeof updateData.attachments,
-      attachmentsLength: Array.isArray(updateData.attachments) ? updateData.attachments.length : 'N/A',
-      closedAt: updateData.closedAt ? updateData.closedAt.toISOString() : 'nulo',
-      workDone: updateData.workDone ? 'presente' : 'nulo/indefinido',
-      materials: updateData.materials ? 'presente' : 'nulo/indefinido',
-      timeSpent: updateData.timeSpent !== null && updateData.timeSpent !== undefined ? updateData.timeSpent : 'nulo/indefinido',
-      statusId: updateData.statusId
-    })
-
-    console.log('[OrderPostgresqlRepository] Executando update no banco...')
     try {
       const updatedOrder = await prisma.order.update({
         where: { id: orderData.id },
@@ -399,18 +377,24 @@ export class OrderPostgresqlRepository
         },
       });
 
-      console.log('[OrderPostgresqlRepository] Ordem atualizada com sucesso:', {
-        id: updatedOrder.id,
-        statusName: updatedOrder.status?.name,
-        attachmentsCount: Array.isArray(updatedOrder.attachments) ? updatedOrder.attachments.length : 'N/A'
-      })
-
       return updatedOrder as unknown as FinalizeOrderModel;
     } catch (dbError) {
-      console.error('[OrderPostgresqlRepository] ERRO ao atualizar ordem no banco:', dbError)
-      console.error('[OrderPostgresqlRepository] Tipo do erro:', dbError?.constructor?.name)
-      console.error('[OrderPostgresqlRepository] Mensagem do erro:', (dbError as Error)?.message)
-      console.error('[OrderPostgresqlRepository] Stack trace:', (dbError as Error)?.stack)
+      console.error(
+        "[OrderPostgresqlRepository] ERRO ao atualizar ordem no banco:",
+        dbError
+      );
+      console.error(
+        "[OrderPostgresqlRepository] Tipo do erro:",
+        dbError?.constructor?.name
+      );
+      console.error(
+        "[OrderPostgresqlRepository] Mensagem do erro:",
+        (dbError as Error)?.message
+      );
+      console.error(
+        "[OrderPostgresqlRepository] Stack trace:",
+        (dbError as Error)?.stack
+      );
       throw dbError;
     }
   }

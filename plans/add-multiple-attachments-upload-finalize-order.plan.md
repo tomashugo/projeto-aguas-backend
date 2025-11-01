@@ -18,8 +18,9 @@
 - `src/main/middlewares/index.ts` - Exported new upload middleware
 - `src/main/routes/app-routes.ts` - Updated finalize-order route to use multipart/form-data instead of JSON
 - `src/presentation/controllers/order/finalize-order-controller.ts` - Added attachment processing and timeSpent string-to-float conversion
-- `src/data/usecases/finalize-order/db-finalize-order.ts` - Added debug logging
-- `src/infra/db/postgresql/order/order-postgresql-repository.ts` - Added debug logging
+- `src/data/usecases/finalize-order/db-finalize-order.ts` - Removed debug logging (kept error logging)
+- `src/infra/db/postgresql/order/order-postgresql-repository.ts` - Removed debug logging (kept error logging)
+- `src/main/middlewares/attachments-upload-middleware.ts` - Removed debug logging (kept error logging)
 
 ## Implementation details
 
@@ -42,7 +43,7 @@
 - Validates orderId presence
 - Sanitizes orderId to prevent path traversal
 - Cleans up temporary files on error
-- Detailed logging for debugging
+- Error logging only (debug logs removed for cleaner production code)
 
 ### Type conversion fixes
 - `timeSpent`: Converts string to float before sending to Prisma
