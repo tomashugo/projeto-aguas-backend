@@ -81,8 +81,23 @@ export class MaterialOrderPostgresqlRepository
     };
   }
 
-  async list(orderId?: string): Promise<MaterialOrderWithRelations[]> {
-    const whereClause = orderId ? { orderId } : {};
+  async list(
+    orderId?: string,
+    isRoot?: boolean,
+    contractId?: string
+  ): Promise<MaterialOrderWithRelations[]> {
+    const whereClause: any = {};
+    
+    if (orderId) {
+      whereClause.orderId = orderId;
+    }
+    
+    if (!isRoot && contractId) {
+      whereClause.order = {
+        contractId: contractId,
+      };
+    }
+    
     const result = await prisma.materialOrder.findMany({
       where: whereClause,
       include: {

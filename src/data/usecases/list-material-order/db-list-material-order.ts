@@ -7,8 +7,16 @@ export class DbListMaterialOrder implements ListMaterialOrder {
     private readonly listMaterialOrderRepository: ListMaterialOrderRepository
   ) {}
 
-  async list(orderId?: string): Promise<MaterialOrderWithRelations[]> {
-    return await this.listMaterialOrderRepository.list(orderId);
+  async list(
+    orderId?: string,
+    isRoot?: boolean,
+    contractId?: string
+  ): Promise<MaterialOrderWithRelations[]> {
+    return await this.listMaterialOrderRepository.list(
+      orderId,
+      isRoot,
+      contractId
+    );
   }
 }
 

@@ -1,6 +1,10 @@
 import { type MaterialOrderWithRelations } from "../models/material-order";
 
 export interface ListMaterialOrder {
-  list(orderId?: string): Promise<MaterialOrderWithRelations[]>;
+  list(
+    orderId?: string,
+    isRoot?: boolean,
+    contractId?: string
+  ): Promise<MaterialOrderWithRelations[]>;
 }
 
