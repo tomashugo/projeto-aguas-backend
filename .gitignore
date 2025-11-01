@@ -12,3 +12,6 @@ batch/__pycache__/
 *.log
 
 /src/generated/prisma
+attachments/.temp/
+attachments/*/
+!attachments/.gitkeep

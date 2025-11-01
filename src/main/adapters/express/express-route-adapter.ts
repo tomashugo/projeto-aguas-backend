@@ -14,6 +14,7 @@ export const adaptRoute = (controller: Controller) => {
   return async (req: Request, res: Response): Promise<void> => {
     const httpRequest: HttpRequest = {
       file: req.file,
+      files: req.files as Express.Multer.File[] | undefined,
       body: req.body,
       params: req.params,
     };

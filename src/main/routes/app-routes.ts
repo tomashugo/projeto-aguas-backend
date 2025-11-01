@@ -1,7 +1,13 @@
 import { type Router } from "express";
 
 import { adaptRoute } from "../adapters/express/express-route-adapter";
-import { auth, jsonParser, operationalAuth } from "../middlewares";
+import {
+  auth,
+  operationalAuth,
+  attachmentsUpload,
+  moveAttachmentsToOrderDir,
+  jsonParser,
+} from "../middlewares";
 
 import { makeLoadBdiController } from "../factories/app/load-bdi-factory";
 import { makeLoadOrderByIdController } from "../factories/app/load-order-by-id-factory";
@@ -37,9 +43,10 @@ export default (router: Router): void => {
   );
   router.post(
     "/app/finalize-order",
-    jsonParser,
     auth,
     operationalAuth,
+    attachmentsUpload.array("attachments"),
+    moveAttachmentsToOrderDir,
     adaptRoute(makeFinalizeOrderController())
   );
   router.put(
