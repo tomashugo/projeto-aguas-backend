@@ -12,11 +12,28 @@ const UPLOAD_DIR = path.resolve(process.env.UPLOAD_DIR ?? "uploads");
 
 export const adaptRoute = (controller: Controller) => {
   return async (req: Request, res: Response): Promise<void> => {
+    // For wildcard routes, extract path from URL if not in params
+    const params = { ...req.params };
+    if (!params.path) {
+      // For regex routes, Express puts captured groups in numeric keys
+      // Check if we have a captured group from regex route
+      const paramsAny = req.params as any;
+      if (paramsAny[0] !== undefined) {
+        params.path = paramsAny[0];
+      } else if (req.path) {
+        // Fallback: extract path from req.path for regex routes
+        const match = req.path.match(/^\/order-attachment\/(.+)$/);
+        if (match) {
+          params.path = match[1];
+        }
+      }
+    }
+
     const httpRequest: HttpRequest = {
       file: req.file,
       files: req.files as Express.Multer.File[] | undefined,
       body: req.body,
-      params: req.params,
+      params,
     };
 
     const httpResponse: HttpResponse = await controller.handle(httpRequest);
@@ -33,11 +50,12 @@ export const adaptRoute = (controller: Controller) => {
         filePath = path.resolve(UPLOAD_DIR, safeName);
       }
 
-      // Evita path traversal e acessos fora de UPLOAD_DIR ou process_uploads
+      // Evita path traversal e acessos fora de UPLOAD_DIR, process_uploads ou attachments
       const projectRoot = path.resolve(process.cwd());
       const allowedPaths = [
         path.resolve(projectRoot, "uploads"),
         path.resolve(projectRoot, "process_uploads"),
+        path.resolve(projectRoot, "attachments"),
       ];
 
       const isAllowed = allowedPaths.some(

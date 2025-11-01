@@ -6,6 +6,7 @@ import {
   contractAuth,
   jsonParser,
   operationalAuth,
+  adminOrRootAuth,
 } from "../middlewares";
 
 import {
@@ -14,6 +15,7 @@ import {
   makeEditOrderController,
   makeLoadOrderController,
   makeLoadOrderByNumberController,
+  makeLoadOrderAttachmentController,
 } from "../factories/order";
 import { makeCountOrderController } from "../factories/order/count-order-factory";
 
@@ -61,5 +63,11 @@ export default (router: Router): void => {
     auth,
     contractAuth,
     adaptRoute(makeCountOrderController())
+  );
+  router.get(
+    /^\/order-attachment\/(.+)$/,
+    auth,
+    adminOrRootAuth,
+    adaptRoute(makeLoadOrderAttachmentController())
   );
 };

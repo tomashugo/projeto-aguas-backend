@@ -43,7 +43,7 @@ const storage = multer.diskStorage({
   },
 });
 
-// Allowed file types for attachments (images, documents)
+// Allowed file types for attachments (images, documents, videos)
 const allowedMimeTypes = [
   "image/jpeg",
   "image/jpg",
@@ -57,18 +57,26 @@ const allowedMimeTypes = [
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   "text/plain",
   "text/csv",
+  "video/mp4",
+  "video/mpeg",
+  "video/quicktime",
+  "video/x-msvideo",
+  "video/webm",
+  "video/x-matroska",
+  "video/3gpp",
+  "video/x-flv",
 ];
 
 export const attachmentsUpload = multer({
   storage,
-  limits: { fileSize: 20 * 1024 * 1024 }, // 20 MB per file
+  limits: { fileSize: 200 * 1024 * 1024 }, // 200 MB per file (increased for videos)
   fileFilter: (req, file, cb) => {
     if (allowedMimeTypes.includes(file.mimetype)) {
       cb(null, true);
     } else {
       cb(
         new Error(
-          `Tipo de arquivo não permitido: ${file.mimetype}. Tipos permitidos: imagens, PDFs, documentos do Office.`
+          `Tipo de arquivo não permitido: ${file.mimetype}. Tipos permitidos: imagens, PDFs, documentos do Office, vídeos.`
         )
       );
     }
