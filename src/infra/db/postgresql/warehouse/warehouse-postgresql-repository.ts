@@ -4,12 +4,14 @@ import { type CreateWarehouseModel } from "../../../../domain/usecases/create-wa
 import { type CreateWarehouseRepository } from "../../../../data/protocols/db/warehouse/create-warehouse-repository";
 import { type ListWarehouseRepository } from "../../../../data/protocols/db/warehouse/list-warehouse-repository";
 import { type EditWarehouseRepository } from "../../../../data/protocols/db/warehouse/edit-warehouse-repository";
+import { type LoadWarehouseRepository } from "../../../../data/protocols/db/warehouse/load-warehouse-repository";
 
 export class WarehousePostgresqlRepository
   implements
     CreateWarehouseRepository,
     ListWarehouseRepository,
-    EditWarehouseRepository
+    EditWarehouseRepository,
+    LoadWarehouseRepository
 {
   async create(warehouse: CreateWarehouseModel): Promise<WarehouseModel> {
     // Validate contract
@@ -27,9 +29,7 @@ export class WarehousePostgresqlRepository
         where: { name: warehouse.name, contractId: warehouse.contractId },
       })) != null
     ) {
-      throw new Error(
-        "Warehouse name already in use for this contract"
-      );
+      throw new Error("Warehouse name already in use for this contract");
     }
 
     const result = await prisma.warehouse.create({
@@ -47,6 +47,31 @@ export class WarehousePostgresqlRepository
     const whereClause = contractId ? { contractId } : {};
     const result = await prisma.warehouse.findMany({
       where: whereClause,
+      include: {
+        contract: {
+          select: {
+            id: true,
+            number: true,
+            contractor: true,
+          },
+        },
+      },
+    });
+    return result;
+  }
+
+  async load(id: string): Promise<WarehouseModel | null> {
+    const result = await prisma.warehouse.findUnique({
+      where: { id },
+      include: {
+        contract: {
+          select: {
+            id: true,
+            number: true,
+            contractor: true,
+          },
+        },
+      },
     });
     return result;
   }
@@ -76,9 +101,7 @@ export class WarehousePostgresqlRepository
       },
     });
     if (existingWithSameName) {
-      throw new Error(
-        "Warehouse name already in use for this contract"
-      );
+      throw new Error("Warehouse name already in use for this contract");
     }
 
     // Prepare update data - contractId cannot be updated directly (it's a relation in Prisma)
@@ -114,4 +137,3 @@ export class WarehousePostgresqlRepository
     }
   }
 }
-

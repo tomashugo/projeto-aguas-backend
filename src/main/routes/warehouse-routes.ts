@@ -7,6 +7,7 @@ import {
   makeCreateWarehouseController,
   makeListWarehouseController,
   makeEditWarehouseController,
+  makeLoadWarehouseController,
 } from "../factories/warehouse";
 
 export default (router: Router): void => {
@@ -29,5 +30,11 @@ export default (router: Router): void => {
     auth,
     contractAuth,
     adaptRoute(makeEditWarehouseController())
+  );
+  router.get(
+    "/load-warehouse/:id",
+    auth,
+    contractAuth,
+    adaptRoute(makeLoadWarehouseController())
   );
 };
