@@ -48,6 +48,15 @@ export class MaterialPostgresqlRepository
     const whereClause = contractId ? { contractId } : {};
     const result = await prisma.material.findMany({
       where: whereClause,
+      include: {
+        contract: {
+          select: {
+            id: true,
+            number: true,
+            contractor: true,
+          },
+        },
+      },
     });
     return result;
   }
