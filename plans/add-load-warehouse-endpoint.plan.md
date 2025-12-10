@@ -47,3 +47,6 @@ Implementação da rota GET `/load-warehouse/:id` que carrega um warehouse por I
 - Segue o mesmo padrão de `LoadPlanController` e `LoadServiceBasketByIdController`
 - Uso de `LogControllerDecorator` para logging
 
+
+
+

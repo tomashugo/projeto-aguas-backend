@@ -5,3 +5,9 @@ export interface CreateMaterialOrderRepository {
   create(materialOrder: CreateMaterialOrderModel): Promise<MaterialOrderModel>;
 }
 
+
+
+
+
+
+
