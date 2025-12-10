@@ -1,4 +1,5 @@
 // src/main/server.ts
+import 'dotenv/config'
 import env from './config/env'
 import { MongoHelper } from '../infra/db/mongodb/helpers/mongo-helper'
 import { prisma } from '../infra/db/postgresql/helpers/prisma-client'
