@@ -54,14 +54,39 @@ export class TeamPostgresqlRepository
   }
 
   async list(contractId?: string): Promise<TeamModel[]> {
+    // #region agent log
+    fetch('http://127.0.0.1:7243/ingest/30401f24-6950-40a9-849b-74593d3a5507',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'team-postgresql-repository.ts:56',message:'list() entry',data:{contractId,hasContractId:!!contractId},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A,C'})}).catch(()=>{});
+    // #endregion
+    
+    // Check if contract exists
+    if (contractId) {
+      const contractExists = await prisma.contract.findUnique({ where: { id: contractId } });
+      // #region agent log
+      fetch('http://127.0.0.1:7243/ingest/30401f24-6950-40a9-849b-74593d3a5507',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'team-postgresql-repository.ts:60',message:'contract check',data:{contractId,contractExists:!!contractExists,contractNumber:contractExists?.number},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'C'})}).catch(()=>{});
+      // #endregion
+      
+      // Check total teams in database
+      const totalTeams = await prisma.team.count();
+      // #region agent log
+      fetch('http://127.0.0.1:7243/ingest/30401f24-6950-40a9-849b-74593d3a5507',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'team-postgresql-repository.ts:65',message:'total teams check',data:{totalTeams},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
+      // #endregion
+    }
+    
     const whereClause = contractId ? { contractId } : {};
-    return await prisma.team.findMany({
+    // #region agent log
+    fetch('http://127.0.0.1:7243/ingest/30401f24-6950-40a9-849b-74593d3a5507',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'team-postgresql-repository.ts:70',message:'before prisma query',data:{whereClause},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'D'})}).catch(()=>{});
+    // #endregion
+    const result = await prisma.team.findMany({
       where: whereClause,
       include: {
         skill: { select: { name: true, monthlyCost: true } },
         contract: { select: { contractor: true, number: true } },
       },
     });
+    // #region agent log
+    fetch('http://127.0.0.1:7243/ingest/30401f24-6950-40a9-849b-74593d3a5507',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'team-postgresql-repository.ts:80',message:'after prisma query',data:{resultCount:result.length,teams:result.map(t=>({id:t.id,identifier:t.identifier,skillId:t.skillId,contractId:t.contractId}))},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A,D,E'})}).catch(()=>{});
+    // #endregion
+    return result;
   }
 
   async load(id: string): Promise<TeamModel | null> {

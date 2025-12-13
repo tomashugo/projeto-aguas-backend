@@ -119,10 +119,30 @@ export class DbRouteMultiSkill implements RouteMultiSkill {
       jobs,
     };
 
+    // Count coordinates being sent
+    const vehicleCoordinates = vehicles.length * 2; // start + end for each vehicle
+    const jobCoordinates = jobs.length; // location for each job
+    const totalCoordinates = vehicleCoordinates + jobCoordinates;
+    
+    console.log(`📊 Estatísticas da requisição VROOM:`);
+    console.log(`   - Veículos: ${vehicles.length}`);
+    console.log(`   - Jobs/Orders: ${jobs.length}`);
+    console.log(`   - Coordenadas de veículos (start+end): ${vehicleCoordinates}`);
+    console.log(`   - Coordenadas de jobs: ${jobCoordinates}`);
+    console.log(`   - Total de coordenadas: ${totalCoordinates}`);
+
     // 7. Call VROOM API
     let vroomResponse;
     try {
-      const response = await axios.post(env.vroomUrl, vroomInput);
+      const response = await axios.post(
+        env.vroomApiUrl,
+        vroomInput,
+        {
+          headers: {
+            "X-API-Key": env.vroomApiKey,
+          },
+        }
+      );
       vroomResponse = response.data;
     } catch (error) {
       if (axios.isAxiosError(error)) {

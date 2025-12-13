@@ -1,8 +1,10 @@
+import 'dotenv/config';
 import { prisma } from "../src/infra/db/postgresql/helpers/prisma-client";
 import * as readline from "readline";
 import { DbRouteMultiSkill } from "../src/data/usecases/route-multi-skill/db-route-multi-skill";
 import { TeamPostgresqlRepository } from "../src/infra/db/postgresql/team/team-postgresql-repository";
 import { ServiceTypePostgresqlRepository } from "../src/infra/db/postgresql/service-type/service-type-postgresql-repository";
+import env from "../src/main/config/env";
 
 interface ScriptSummary {
   totalOrdersFound: number;
@@ -59,6 +61,7 @@ async function createServiceBaskets(
   console.log("🚀 Iniciando criação de service baskets...");
   console.log(`📅 Data planejada: ${formatDate(plannedDate)}`);
   console.log(`📋 Contrato: ${contractId}`);
+  console.log(`🌐 API VROOM: ${env.vroomApiUrl}`);
   console.log("🧭 Chamando algoritmo de roteirização...\n");
 
   // Initialize route-multi-skill use case
