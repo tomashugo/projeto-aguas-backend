@@ -9,6 +9,7 @@ import {
   CheckPlateInUseRepository,
   PlateInUseResult,
 } from "../../../../data/protocols/db/service-basket/check-plate-in-use-repository";
+import { CheckShiftStartedRepository } from "../../../../data/protocols/db/service-basket/check-shift-started-repository";
 
 export class ServiceBasketPostgresqlRepository
   implements
@@ -16,7 +17,8 @@ export class ServiceBasketPostgresqlRepository
     LoadUnassignedServiceBasketRepository,
     AssignServiceBasketToAccountRepository,
     ListServiceBasketRepository,
-    CheckPlateInUseRepository
+    CheckPlateInUseRepository,
+    CheckShiftStartedRepository
 {
   async load(
     accountId: string,
@@ -231,5 +233,50 @@ export class ServiceBasketPostgresqlRepository
     }
 
     return null;
+  }
+
+  async checkShiftStarted(
+    accountId: string,
+    date: Date
+  ): Promise<ServiceBasketModel | null> {
+    const serviceBasket = await prisma.serviceBasket.findFirst({
+      where: {
+        accountId,
+        plannedDate: {
+          equals: date,
+        },
+      },
+      include: {
+        orders: {
+          include: {
+            contract: true,
+            consumerUnit: {
+              include: {
+                partner: true,
+              },
+            },
+            serviceType: true,
+            status: true,
+          },
+        },
+        account: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          },
+        },
+        contract: {
+          select: {
+            id: true,
+            number: true,
+            contractor: true,
+          },
+        },
+        team: true,
+      },
+    });
+
+    return serviceBasket as unknown as ServiceBasketModel | null;
   }
 }

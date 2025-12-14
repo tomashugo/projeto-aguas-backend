@@ -21,6 +21,7 @@ import { makeCreateMaterialOrderController } from "../factories/material-order";
 import { makeCreateTeamLocationController } from "../factories/app/create-team-location-factory";
 import { makeListTeamLocationsController } from "../factories/app/list-team-locations-factory";
 import { makeLoadLatestTeamLocationController } from "../factories/app/load-latest-team-location-factory";
+import { makeCheckShiftStartedController } from "../factories/app/check-shift-started-factory";
 
 export default (router: Router): void => {
   router.get(
@@ -99,5 +100,11 @@ export default (router: Router): void => {
     auth,
     operationalAuth,
     adaptRoute(makeLoadLatestTeamLocationController())
+  );
+  router.get(
+    "/app/check-shift-started/:accountId/:date",
+    auth,
+    operationalAuth,
+    adaptRoute(makeCheckShiftStartedController())
   );
 };
