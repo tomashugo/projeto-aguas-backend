@@ -13,6 +13,7 @@ export const makeLoadServiceBasketController = (): Controller => {
     new DbLoadServiceBasketByAccountAndDate(
       serviceBasketPostgresqlRepository,
       serviceBasketPostgresqlRepository,
+      serviceBasketPostgresqlRepository,
       serviceBasketPostgresqlRepository
     );
   const loadServiceBasketController = new LoadServiceBasketController(

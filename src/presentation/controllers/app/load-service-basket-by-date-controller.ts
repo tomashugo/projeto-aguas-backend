@@ -1,10 +1,11 @@
-import { ok, serverError } from "../../helpers/http/http-helper";
+import { ok, serverError, conflict } from "../../helpers/http/http-helper";
 import { LoadServiceBasketByAccountAndDate } from "../../../domain/usecases/load-service-basket-by-account-and-date";
 import {
   type Controller,
   type HttpRequest,
   type HttpResponse,
 } from "../../protocols";
+import { PlateInUseError } from "../../errors/plate-in-use-error";
 
 export class LoadServiceBasketByDateController implements Controller {
   constructor(
@@ -26,6 +27,9 @@ export class LoadServiceBasketByDateController implements Controller {
 
       return ok({ serviceBasket });
     } catch (error) {
+      if (error instanceof PlateInUseError) {
+        return conflict(error);
+      }
       return serverError(error as Error);
     }
   }

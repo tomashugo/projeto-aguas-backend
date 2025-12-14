@@ -3,6 +3,8 @@ import { LoadServiceBasketByAccountAndDate } from "../../../domain/usecases/load
 import { LoadServiceBasketByAccountAndDateRepository } from "../../protocols/db/service-basket/load-service-basket-by-account-and-date-repository";
 import { LoadUnassignedServiceBasketRepository } from "../../protocols/db/service-basket/load-unassigned-service-basket-repository";
 import { AssignServiceBasketToAccountRepository } from "../../protocols/db/service-basket/assign-service-basket-to-account-repository";
+import { CheckPlateInUseRepository } from "../../protocols/db/service-basket/check-plate-in-use-repository";
+import { PlateInUseError } from "../../../presentation/errors/plate-in-use-error";
 
 export class DbLoadServiceBasketByAccountAndDate
   implements LoadServiceBasketByAccountAndDate
@@ -10,7 +12,8 @@ export class DbLoadServiceBasketByAccountAndDate
   constructor(
     private readonly loadServiceBasketByAccountAndDateRepository: LoadServiceBasketByAccountAndDateRepository,
     private readonly loadUnassignedServiceBasketRepository: LoadUnassignedServiceBasketRepository,
-    private readonly assignServiceBasketToAccountRepository: AssignServiceBasketToAccountRepository
+    private readonly assignServiceBasketToAccountRepository: AssignServiceBasketToAccountRepository,
+    private readonly checkPlateInUseRepository: CheckPlateInUseRepository
   ) {}
 
   async load(
@@ -28,6 +31,14 @@ export class DbLoadServiceBasketByAccountAndDate
 
     if (userServiceBasket) {
       return userServiceBasket;
+    }
+
+    // Check if the plate is already in use by another user
+    const plateInUse =
+      await this.checkPlateInUseRepository.checkPlateInUse(date, carPlate);
+
+    if (plateInUse && plateInUse.accountId !== accountId) {
+      throw new PlateInUseError(carPlate);
     }
 
     // If no service basket found for the user, look for an unassigned one for today

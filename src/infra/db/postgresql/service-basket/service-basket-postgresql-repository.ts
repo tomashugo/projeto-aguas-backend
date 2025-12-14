@@ -5,13 +5,18 @@ import { LoadUnassignedServiceBasketRepository } from "../../../../data/protocol
 import { AssignServiceBasketToAccountRepository } from "../../../../data/protocols/db/service-basket/assign-service-basket-to-account-repository";
 import { ListServiceBasketRepository } from "../../../../data/protocols/db/service-basket/list-service-basket-repository";
 import { LoadServiceBasketRepository } from "../../../../data/protocols/db/service-basket/load-service-basket-repository";
+import {
+  CheckPlateInUseRepository,
+  PlateInUseResult,
+} from "../../../../data/protocols/db/service-basket/check-plate-in-use-repository";
 
 export class ServiceBasketPostgresqlRepository
   implements
     LoadServiceBasketByAccountAndDateRepository,
     LoadUnassignedServiceBasketRepository,
     AssignServiceBasketToAccountRepository,
-    ListServiceBasketRepository
+    ListServiceBasketRepository,
+    CheckPlateInUseRepository
 {
   async load(
     accountId: string,
@@ -192,5 +197,39 @@ export class ServiceBasketPostgresqlRepository
     });
 
     return serviceBasket as unknown as ServiceBasketModel | null;
+  }
+
+  async checkPlateInUse(
+    date: Date,
+    carPlate: string
+  ): Promise<PlateInUseResult | null> {
+    const serviceBasket = await prisma.serviceBasket.findFirst({
+      where: {
+        accountId: {
+          not: null,
+        },
+        plannedDate: {
+          equals: date,
+        },
+        team: {
+          carPlate: {
+            equals: carPlate,
+          },
+        },
+      },
+      select: {
+        id: true,
+        accountId: true,
+      },
+    });
+
+    if (serviceBasket && serviceBasket.accountId) {
+      return {
+        accountId: serviceBasket.accountId,
+        serviceBasketId: serviceBasket.id,
+      };
+    }
+
+    return null;
   }
 }
