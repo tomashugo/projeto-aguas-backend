@@ -172,10 +172,16 @@ class UploadProcessor:
             service_type_name = order_data.get("serviceTypeName") or order_data.get("type")
             order_data["_service_type_name"] = service_type_name
             
-            # Remove .0 do final dos números de instalação (formato float do Excel)
+            # Normaliza o número de instalação
             installation = order_data.get("installation")
-            if installation and str(installation).endswith('.0'):
-                installation = str(installation)[:-2]
+            if installation:
+                # Converte para string e remove espaços
+                installation = str(installation).strip()
+                # Remove .0 do final (formato float do Excel)
+                if installation.endswith('.0'):
+                    installation = installation[:-2]
+                # Remove espaços extras
+                installation = installation.strip()
             order_data["_installation"] = installation
             
             orders.append(order_data)
@@ -236,35 +242,106 @@ class UploadProcessor:
             print(f"❌ Erro ao buscar service type: {e}")
             return None
 
+    def normalize_installation(self, installation: str) -> List[str]:
+        """Normaliza o número de instalação e retorna variações possíveis para tentar."""
+        if not installation:
+            return []
+        
+        # Normaliza: remove espaços, converte para string
+        normalized = str(installation).strip()
+        
+        # Remove .0 do final se existir (formato float do Excel)
+        if normalized.endswith('.0'):
+            normalized = normalized[:-2].strip()
+        
+        # Remove espaços extras que possam ter sobrado
+        normalized = normalized.strip()
+        
+        variations = [normalized]  # Sempre tenta primeiro o formato normalizado
+        
+        # Se for numérico, tenta diferentes formatos
+        if normalized.isdigit():
+            # Tenta com zeros à esquerda removidos (se for número)
+            try:
+                without_leading_zeros = str(int(normalized))
+                if without_leading_zeros != normalized:
+                    variations.append(without_leading_zeros)
+            except ValueError:
+                pass
+            
+            # Tenta com zeros à esquerda para diferentes tamanhos comuns
+            # Formato comum de instalação pode ter 9, 12 ou 15 dígitos
+            for target_length in [9, 12, 15]:
+                if len(normalized) < target_length:
+                    with_leading_zeros = normalized.zfill(target_length)
+                    if with_leading_zeros != normalized and with_leading_zeros not in variations:
+                        variations.append(with_leading_zeros)
+        else:
+            # Se não for totalmente numérico, tenta remover caracteres não numéricos
+            digits_only = ''.join(filter(str.isdigit, normalized))
+            if digits_only and digits_only != normalized:
+                variations.append(digits_only)
+        
+        # Remove duplicatas mantendo ordem
+        seen = set()
+        unique_variations = []
+        for var in variations:
+            if var and var not in seen:
+                seen.add(var)
+                unique_variations.append(var)
+        
+        return unique_variations
+    
     def get_consumer_unit_id(self, installation: str, contract_id: str) -> Optional[str]:
         """Busca o ID da consumer unit pela instalação e contractId."""
-        try:
-            headers = {
-                "Authorization": f"Bearer {self.auth_token}",
-                "Content-Type": "application/json"
-            }
-            
-            response = self.session.put(
-                f"{self.base_url}/api/load-consumer-unit-by-installation-and-contract-id",
-                json={"installation": installation, "contractId": contract_id},
-                headers=headers
-            )
-            
-            if response.status_code == 200:
-                data = response.json()
-                consumer_unit_id = data.get("consumerUnit", {}).get("id")
-                print(f"✅ Consumer Unit encontrada: {installation} -> {consumer_unit_id}")
-                return consumer_unit_id
-            elif response.status_code == 404:
-                print(f"❌ Consumer Unit não encontrada: {installation}")
-                return None
-            else:
-                print(f"❌ Erro ao buscar consumer unit: {response.status_code} - {response.text}")
-                return None
-                
-        except Exception as e:
-            print(f"❌ Erro ao buscar consumer unit: {e}")
+        if not installation:
+            print(f"❌ Número de instalação vazio")
             return None
+        
+        # Normaliza e obtém variações possíveis
+        variations = self.normalize_installation(installation)
+        
+        if not variations:
+            print(f"❌ Não foi possível normalizar o número de instalação: {installation}")
+            return None
+        
+        headers = {
+            "Authorization": f"Bearer {self.auth_token}",
+            "Content-Type": "application/json"
+        }
+        
+        # Tenta cada variação
+        for variation in variations:
+            try:
+                print(f"🔍 Tentando buscar Consumer Unit com instalação: '{variation}' (original: '{installation}')")
+                
+                response = self.session.put(
+                    f"{self.base_url}/api/load-consumer-unit-by-installation-and-contract-id",
+                    json={"installation": variation, "contractId": contract_id},
+                    headers=headers
+                )
+                
+                if response.status_code == 200:
+                    data = response.json()
+                    consumer_unit_id = data.get("consumerUnit", {}).get("id")
+                    print(f"✅ Consumer Unit encontrada: '{variation}' -> {consumer_unit_id}")
+                    return consumer_unit_id
+                elif response.status_code == 404:
+                    print(f"⚠️ Consumer Unit não encontrada com instalação: '{variation}'")
+                    continue  # Tenta próxima variação
+                else:
+                    print(f"❌ Erro ao buscar consumer unit: {response.status_code} - {response.text}")
+                    # Em caso de erro diferente de 404, retorna None
+                    return None
+                    
+            except Exception as e:
+                print(f"❌ Erro ao buscar consumer unit com variação '{variation}': {e}")
+                continue  # Tenta próxima variação
+        
+        # Se nenhuma variação funcionou
+        print(f"❌ Consumer Unit não encontrada após tentar {len(variations)} variação(ões) do número '{installation}'")
+        print(f"   Variações tentadas: {variations}")
+        return None
 
     def create_order(self, order_data: Dict[str, Any]) -> bool:
         """Cria uma Order na API."""
