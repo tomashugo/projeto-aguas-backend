@@ -18,6 +18,9 @@ import { makeListWarehouseController } from "../factories/app/list-warehouse-fac
 import { makeFinalizeOrderController } from "../factories/order/finalize-order-factory";
 import { makeNiOrderController } from "../factories/order";
 import { makeCreateMaterialOrderController } from "../factories/material-order";
+import { makeCreateTeamLocationController } from "../factories/app/create-team-location-factory";
+import { makeListTeamLocationsController } from "../factories/app/list-team-locations-factory";
+import { makeLoadLatestTeamLocationController } from "../factories/app/load-latest-team-location-factory";
 
 export default (router: Router): void => {
   router.get(
@@ -77,5 +80,24 @@ export default (router: Router): void => {
     auth,
     operationalAuth,
     adaptRoute(makeListWarehouseController())
+  );
+  router.post(
+    "/app/team-location",
+    jsonParser,
+    auth,
+    operationalAuth,
+    adaptRoute(makeCreateTeamLocationController())
+  );
+  router.get(
+    "/app/team-locations",
+    auth,
+    operationalAuth,
+    adaptRoute(makeListTeamLocationsController())
+  );
+  router.get(
+    "/app/team-location/latest",
+    auth,
+    operationalAuth,
+    adaptRoute(makeLoadLatestTeamLocationController())
   );
 };

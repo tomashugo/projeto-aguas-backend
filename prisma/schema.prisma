@@ -269,6 +269,7 @@ model Account {
   userType       String          @default("ADMIN")
   contract       Contract?       @relation(fields: [contractId], references: [id])
   serviceBaskets ServiceBasket[]
+  teamLocations  TeamLocation[]
 
   @@index([contractId])
   @@map("accounts")
@@ -320,4 +321,19 @@ model MaterialOrder {
   @@index([materialId])
   @@index([warehouseId])
   @@map("materiais_ordem")
+}
+
+model TeamLocation {
+  id        String   @id @default(uuid())
+  accountId String
+  latitude  Float
+  longitude Float
+  timestamp DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@index([timestamp])
+  @@map("team_locations")
 }
