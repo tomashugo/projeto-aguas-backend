@@ -10,6 +10,7 @@ src/main/config/env.ts
 *.pyc
 batch/__pycache__/
 *.log
+venv/
 
 /src/generated/prisma
 attachments/.temp/
