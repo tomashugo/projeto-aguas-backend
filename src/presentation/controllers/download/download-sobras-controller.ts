@@ -51,7 +51,7 @@ export class DownloadSobrasController implements Controller {
         return badRequest(new InvalidParamError('id'))
       }
     } catch (error) {
-      return serverError(error)
+      return serverError(error as Error)
     }
   }
 }

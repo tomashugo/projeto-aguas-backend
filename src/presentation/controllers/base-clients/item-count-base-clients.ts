@@ -14,7 +14,7 @@ export class ItemCountBaseClientsController implements Controller {
 
       return ok({ itemCount })
     } catch (error) {
-      return serverError(error)
+      return serverError(error as Error)
     }
   }
 }

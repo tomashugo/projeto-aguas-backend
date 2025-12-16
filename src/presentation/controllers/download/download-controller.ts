@@ -24,8 +24,9 @@ export class DownloadController implements Controller {
       let file
 
       for (var i=0;i<files.length;i++) {
-        if (files[i].includes(`${id}.xlsx`)) {
-          file = files[i]
+        const currentFile = files[i]
+        if (currentFile && currentFile.includes(`${id}.xlsx`)) {
+          file = currentFile
           break
         }
       }
@@ -36,7 +37,7 @@ export class DownloadController implements Controller {
 
       return download(`${env.fullPath}/xlsx/${file}`)
     } catch (error) {
-      return serverError(error)
+      return serverError(error as Error)
     }
   }
 }

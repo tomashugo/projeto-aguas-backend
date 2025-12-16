@@ -5,6 +5,7 @@ import {
   type HttpResponse,
 } from "../../../presentation/protocols";
 import path from "path";
+// @ts-expect-error -- mime-types has no types
 import * as mime from "mime-types";
 import fs from "fs";
 
@@ -23,7 +24,7 @@ export const adaptRoute = (controller: Controller) => {
       } else if (req.path) {
         // Fallback: extract path from req.path for regex routes
         const match = req.path.match(/^\/order-attachment\/(.+)$/);
-        if (match) {
+        if (match && match[1]) {
           params.path = match[1];
         }
       }

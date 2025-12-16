@@ -12,7 +12,7 @@ export class MultiRouterMongoRepository implements ListMultiRouterRepository {
     const result = filterCollection.find({}).sort('createdAt', -1)
 
     while (await result.hasNext()) {
-      const item = await result.next()
+      const item = await result.next() as any
       const uploadId = item?.uploadId
       let baseName
       let enviadoPor
@@ -20,7 +20,7 @@ export class MultiRouterMongoRepository implements ListMultiRouterRepository {
       if (uploadId !== undefined) {
         const uploadsCollection = await MongoHelper.getCollection('uploads')
         const uploadResult = uploadsCollection.find({_id: new ObjectId(uploadId)})
-        const upload = await uploadResult.next()
+        const upload = await uploadResult.next() as any
 
         baseName = upload?.originalname
         enviadoPor = upload?.createdBy

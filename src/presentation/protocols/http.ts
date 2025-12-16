@@ -1,6 +1,6 @@
 export interface HttpRequest {
   file?: any
-  files?: any[]
+  files?: any[] | undefined
   body?: any
   params?: any
 }

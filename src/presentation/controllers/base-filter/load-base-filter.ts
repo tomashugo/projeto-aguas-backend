@@ -14,7 +14,7 @@ export class LoadBaseFilterController implements Controller {
 
       return ok({ baseFilter })
     } catch (error) {
-      return serverError(error)
+      return serverError(error as Error)
     }
   }
 }

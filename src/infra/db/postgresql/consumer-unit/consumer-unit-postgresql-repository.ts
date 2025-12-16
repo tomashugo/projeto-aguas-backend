@@ -59,7 +59,7 @@ export class ConsumerUnitPostgresqlRepository
         contractId: consumerUnit.contractId,
         partnerId: consumerUnit.partnerId ?? null,
       },
-    });
+    }) as unknown as ConsumerUnitModel;
   }
 
   async list(contractId?: string): Promise<ConsumerUnitModel[]> {
@@ -70,7 +70,7 @@ export class ConsumerUnitPostgresqlRepository
         contract: { select: { contractor: true, number: true } },
         partner: { select: { name: true } },
       },
-    });
+    }) as unknown as ConsumerUnitModel[];
   }
 
   async listWithSkip(
@@ -87,7 +87,7 @@ export class ConsumerUnitPostgresqlRepository
         partner: { select: { name: true } },
       },
       orderBy: { createdAt: "desc" }, // Ordenação consistente
-    });
+    }) as unknown as ConsumerUnitModel[];
   }
 
   async count(contractId?: string): Promise<number> {
@@ -102,7 +102,7 @@ export class ConsumerUnitPostgresqlRepository
         contract: { select: { contractor: true, number: true } },
         partner: { select: { name: true } },
       },
-    });
+    }) as unknown as ConsumerUnitModel | null;
   }
 
   async edit(consumerUnitData: ConsumerUnitModel): Promise<ConsumerUnitModel> {
@@ -144,12 +144,12 @@ export class ConsumerUnitPostgresqlRepository
 
     const { id, createdAt, updatedAt, ...updateData } = consumerUnitData;
     const filteredData = Object.fromEntries(
-      Object.entries(updateData).filter(([_, value]) => value !== null)
+      Object.entries(updateData).filter(([_, value]) => value !== null && value !== undefined)
     );
     return await prisma.consumerUnit.update({
       where: { id },
       data: filteredData,
-    });
+    }) as unknown as ConsumerUnitModel;
   }
 
   async loadByInstallationAndContractId(
@@ -165,6 +165,6 @@ export class ConsumerUnitPostgresqlRepository
         contract: { select: { contractor: true, number: true } },
         partner: { select: { name: true } },
       },
-    });
+    }) as unknown as ConsumerUnitModel | null;
   }
 }

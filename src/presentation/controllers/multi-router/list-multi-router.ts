@@ -14,7 +14,7 @@ export class ListMultiRouterController implements Controller {
       const list = await this.listMultiRouter.list()
       return ok(list)
     } catch (error) {
-      return serverError(error)
+      return serverError(error as Error)
     }
   }
 }

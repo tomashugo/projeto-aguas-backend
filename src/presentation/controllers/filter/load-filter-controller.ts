@@ -15,7 +15,7 @@ export class LoadFilterByIdController implements Controller {
       const filter = await this.loadFilterById.load(id)
       return ok(filter)
     } catch (error) {
-      return serverError(error)
+      return serverError(error as Error)
     }
   }
 }

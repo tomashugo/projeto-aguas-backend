@@ -51,11 +51,14 @@ export const MongoHelper = new (class {
     }
   }
 
-  async getCollection(name: string): Promise<Collection<Document> | undefined> {
+  async getCollection(name: string): Promise<Collection<Document>> {
     if (!this.client) {
       await this.connect(this.uri as string);
     }
-    return this.client?.db().collection(name);
+    if (!this.client) {
+      throw new Error('MongoDB connection failed');
+    }
+    return this.client.db().collection(name);
   }
 
   map(collection: any): any {

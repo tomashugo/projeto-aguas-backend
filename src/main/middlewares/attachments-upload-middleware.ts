@@ -38,7 +38,7 @@ const storage = multer.diskStorage({
 
       cb(null, finalName);
     } catch (error) {
-      cb(error as Error);
+      cb(error as Error, '');
     }
   },
 });
@@ -138,8 +138,10 @@ export const moveAttachmentsToOrderDir = async (
     const movedPaths: string[] = []; // Track successfully moved files for cleanup on error
 
     try {
-      for (let i = 0; i < (req.files as Express.Multer.File[]).length; i++) {
-        const file = (req.files as Express.Multer.File[])[i];
+      const filesArray = req.files as Express.Multer.File[];
+      for (let i = 0; i < filesArray.length; i++) {
+        const file = filesArray[i];
+        if (!file) continue;
 
         if (file.path && fs.existsSync(file.path)) {
           const finalPath = path.join(orderDir, path.basename(file.path));

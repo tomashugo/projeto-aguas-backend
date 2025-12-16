@@ -26,29 +26,29 @@ export class AccountMongoRepository
   private postgresRepo = new AccountPostgresqlRepository();
   async loadByAccessToken(accessToken: string): Promise<AccountModel | null> {
     const accountCollection = await MongoHelper.getCollection("accounts");
-    const account = await accountCollection?.findOne({ accessToken });
+    const account = await accountCollection.findOne({ accessToken });
     console.log("Account found:", account);
     return MongoHelper.map(account);
   }
 
   async loadById(id: string): Promise<AccountModel | null> {
     const accountCollection = await MongoHelper.getCollection("accounts");
-    const account = await accountCollection?.findOne({ _id: new ObjectId(id) });
+    const account = await accountCollection.findOne({ _id: new ObjectId(id) });
     return account && MongoHelper.map(account);
   }
 
   async add(accountData: AddAccountModel): Promise<AccountModel> {
     // Escrever no MongoDB (atual)
     const accountCollection = await MongoHelper.getCollection("accounts");
-    const result = await accountCollection?.insertOne({
+    const result = await accountCollection.insertOne({
       ...accountData,
       userType: accountData.userType ?? "ADMIN",
       tokenVersion: 0,
       accessToken: null,
-    });
-    const id = result?.insertedId;
+    } as any);
+    const id = result.insertedId;
 
-    const account = await accountCollection?.findOne({
+    const account = await accountCollection.findOne({
       _id: id,
     });
     const mongoResult = MongoHelper.map(account);

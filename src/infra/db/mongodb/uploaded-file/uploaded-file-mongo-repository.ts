@@ -17,7 +17,7 @@ export class UploadedFileMongoRepository
 {
   async add(fileData: AddUploadedFileModel): Promise<UploadedFileModel> {
     const uploadCollection = await MongoHelper.getCollection("uploads");
-    const result = await uploadCollection.insertOne(fileData);
+    const result = await uploadCollection.insertOne(fileData as any);
     const id = result.insertedId;
 
     const upload = await uploadCollection.findOne({

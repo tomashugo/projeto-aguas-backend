@@ -15,7 +15,7 @@ export class LoadAccountByIdController implements Controller {
       const account = await this.loadAccountById.loadById(id);
 
       if (!account) {
-        return notFound();
+        return notFound(new Error('Account not found'));
       }
 
       // Remove password from response

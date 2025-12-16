@@ -14,7 +14,7 @@ export class EditFilterController implements Controller {
       const filter = await this.editFilter.edit(httpRequest.body)
       return ok(filter)
     } catch (error) {
-      return serverError(error)
+      return serverError(error as Error)
     }
   }
 }

@@ -8,6 +8,6 @@ export class LogMongoRepository implements LogErrorRepository {
     await errorCollection.insertOne({
       stack,
       data: new Date()
-    })
+    } as any)
   }
 }

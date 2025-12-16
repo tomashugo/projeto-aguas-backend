@@ -29,7 +29,7 @@ export class DeleteFilterController implements Controller {
 
       return ok(filter)
     } catch (error) {
-      return serverError(error)
+      return serverError(error as Error)
     }
   }
 }

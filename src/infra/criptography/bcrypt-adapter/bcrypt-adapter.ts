@@ -1,3 +1,4 @@
+// @ts-expect-error -- bcrypt has no types
 import bcrypt from 'bcrypt'
 
 import { type HashComparer } from '../../../data/protocols/criptography/hash-comparer'

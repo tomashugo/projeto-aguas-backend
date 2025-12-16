@@ -41,16 +41,24 @@ export class ListTeamLocationsController implements Controller {
       }
 
       const parsedLimit = limit ? Number(limit) : undefined;
-      if (limit && (isNaN(parsedLimit) || parsedLimit < 1)) {
+      if (parsedLimit !== undefined && (isNaN(parsedLimit) || parsedLimit < 1)) {
         return badRequest(new Error("Invalid limit value"));
       }
 
-      const teamLocations = await this.listTeamLocations.list({
+      const filters: Parameters<typeof this.listTeamLocations.list>[0] = {
         accountId,
-        startDate: parsedStartDate,
-        endDate: parsedEndDate,
-        limit: parsedLimit,
-      });
+      };
+      if (parsedStartDate !== undefined) {
+        filters.startDate = parsedStartDate;
+      }
+      if (parsedEndDate !== undefined) {
+        filters.endDate = parsedEndDate;
+      }
+      if (parsedLimit !== undefined) {
+        filters.limit = parsedLimit;
+      }
+
+      const teamLocations = await this.listTeamLocations.list(filters);
 
       return ok({ teamLocations });
     } catch (error) {
@@ -58,5 +66,12 @@ export class ListTeamLocationsController implements Controller {
     }
   }
 }
+
+
+
+
+
+
+
 
 

@@ -23,7 +23,7 @@ export class ListFilterController implements Controller {
 
       return ok(list)
     } catch (error) {
-      return serverError(error)
+      return serverError(error as Error)
     }
   }
 }

@@ -16,7 +16,7 @@ export class LoadUploadByIdController implements Controller {
       const upload = await this.loadUploadById.loadById(id);
 
       if (!upload) {
-        return notFound();
+        return notFound(new Error('Upload not found'));
       }
 
       return ok(upload);

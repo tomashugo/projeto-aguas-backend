@@ -71,7 +71,7 @@ export class FilterMongoRepository implements
 
   async add (filterData: AddFilterModel): Promise<FilterModel> {
     const filterCollection = await MongoHelper.getCollection('filters')
-    const result = await filterCollection.insertOne(filterData)
+    const result = await filterCollection.insertOne(filterData as any)
     const id = result.insertedId
 
     const filter = await filterCollection.findOne({

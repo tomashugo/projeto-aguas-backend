@@ -25,7 +25,7 @@ export class ListUploadsController implements Controller {
 
       return ok({ uploads })
     } catch (error) {
-      return serverError(error)
+      return serverError(error as Error)
     }
   }
 }

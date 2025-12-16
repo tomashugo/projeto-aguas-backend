@@ -4,6 +4,7 @@
   "description": "Backend do aria, sistema de roteirização de serviços",
   "main": "index.js",
   "scripts": {
+    "prebuild": "npm run test:unit",
     "build": "rimraf dist && tsc",
     "start": "node dist/main/server.js",
     "dev": "nodemon --exec sucrase-node src/main/server.ts --watch src --ext ts,js,json",
