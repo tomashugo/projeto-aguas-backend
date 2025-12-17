@@ -14,6 +14,7 @@ export const makeLoadServiceBasketByDateController = (): Controller => {
       serviceBasketPostgresqlRepository,
       serviceBasketPostgresqlRepository,
       serviceBasketPostgresqlRepository,
+      serviceBasketPostgresqlRepository,
       serviceBasketPostgresqlRepository
     );
   const loadServiceBasketByDateController =

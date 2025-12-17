@@ -14,6 +14,7 @@ export const makeLoadServiceBasketController = (): Controller => {
       serviceBasketPostgresqlRepository,
       serviceBasketPostgresqlRepository,
       serviceBasketPostgresqlRepository,
+      serviceBasketPostgresqlRepository,
       serviceBasketPostgresqlRepository
     );
   const loadServiceBasketController = new LoadServiceBasketController(

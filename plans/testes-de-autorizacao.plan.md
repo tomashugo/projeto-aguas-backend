@@ -187,3 +187,4 @@ Atualizar [`package.json`](package.json) para garantir que o build so passa se o
 3. Os testes serao escritos em portugues (comentarios e descricoes)
 4. O build sera configurado para falhar se algum teste falhar
 
+

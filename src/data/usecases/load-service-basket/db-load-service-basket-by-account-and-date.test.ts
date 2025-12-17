@@ -3,8 +3,10 @@ import { LoadServiceBasketByAccountAndDateRepository } from "../../protocols/db/
 import { LoadUnassignedServiceBasketRepository } from "../../protocols/db/service-basket/load-unassigned-service-basket-repository";
 import { AssignServiceBasketToAccountRepository } from "../../protocols/db/service-basket/assign-service-basket-to-account-repository";
 import { CheckPlateInUseRepository, PlateInUseResult } from "../../protocols/db/service-basket/check-plate-in-use-repository";
+import { CheckShiftStartedRepository } from "../../protocols/db/service-basket/check-shift-started-repository";
 import { ServiceBasketModel } from "../../../domain/models/service-basket";
 import { PlateInUseError } from "../../../presentation/errors/plate-in-use-error";
+import { ServiceBasketAlreadyAssignedError } from "../../../presentation/errors/service-basket-already-assigned-error";
 
 const makeServiceBasketModel = (overrides: Partial<ServiceBasketModel> = {}): ServiceBasketModel => ({
   id: "any_id",
@@ -71,12 +73,22 @@ const makeCheckPlateInUseRepository = (): CheckPlateInUseRepository => {
   return new CheckPlateInUseRepositoryStub();
 };
 
+const makeCheckShiftStartedRepository = (): CheckShiftStartedRepository => {
+  class CheckShiftStartedRepositoryStub implements CheckShiftStartedRepository {
+    async checkShiftStarted(accountId: string, date: Date): Promise<ServiceBasketModel | null> {
+      return null;
+    }
+  }
+  return new CheckShiftStartedRepositoryStub();
+};
+
 interface SutTypes {
   sut: DbLoadServiceBasketByAccountAndDate;
   loadServiceBasketByAccountAndDateRepositoryStub: LoadServiceBasketByAccountAndDateRepository;
   loadUnassignedServiceBasketRepositoryStub: LoadUnassignedServiceBasketRepository;
   assignServiceBasketToAccountRepositoryStub: AssignServiceBasketToAccountRepository;
   checkPlateInUseRepositoryStub: CheckPlateInUseRepository;
+  checkShiftStartedRepositoryStub: CheckShiftStartedRepository;
 }
 
 const makeSut = (): SutTypes => {
@@ -84,11 +96,13 @@ const makeSut = (): SutTypes => {
   const loadUnassignedServiceBasketRepositoryStub = makeLoadUnassignedServiceBasketRepository();
   const assignServiceBasketToAccountRepositoryStub = makeAssignServiceBasketToAccountRepository();
   const checkPlateInUseRepositoryStub = makeCheckPlateInUseRepository();
+  const checkShiftStartedRepositoryStub = makeCheckShiftStartedRepository();
   const sut = new DbLoadServiceBasketByAccountAndDate(
     loadServiceBasketByAccountAndDateRepositoryStub,
     loadUnassignedServiceBasketRepositoryStub,
     assignServiceBasketToAccountRepositoryStub,
-    checkPlateInUseRepositoryStub
+    checkPlateInUseRepositoryStub,
+    checkShiftStartedRepositoryStub
   );
   return {
     sut,
@@ -96,6 +110,7 @@ const makeSut = (): SutTypes => {
     loadUnassignedServiceBasketRepositoryStub,
     assignServiceBasketToAccountRepositoryStub,
     checkPlateInUseRepositoryStub,
+    checkShiftStartedRepositoryStub,
   };
 };
 
@@ -125,7 +140,61 @@ describe("DbLoadServiceBasketByAccountAndDate", () => {
     });
   });
 
-  describe("Cenário 2: Não há cesta do usuário, existe cesta não atribuída com mesma placa", () => {
+  describe("Cenário 2: Usuário já possui cesta vinculada com outra placa", () => {
+    test("Deve lançar ServiceBasketAlreadyAssignedError quando o usuário já tem uma cesta vinculada com outra placa", async () => {
+      const { sut, checkShiftStartedRepositoryStub } = makeSut();
+      const existingBasketWithDifferentPlate = makeServiceBasketModel({
+        id: "existing_basket_id",
+        accountId,
+        team: {
+          id: "other_team_id",
+          identifier: "TEAM-002",
+          carPlate: "XYZ5678", // placa diferente
+          skillId: null,
+          contractId: "any_contract_id",
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+      });
+      jest
+        .spyOn(checkShiftStartedRepositoryStub, "checkShiftStarted")
+        .mockResolvedValueOnce(existingBasketWithDifferentPlate);
+
+      await expect(sut.load(accountId, date, carPlate)).rejects.toThrow(
+        ServiceBasketAlreadyAssignedError
+      );
+    });
+
+    test("Deve incluir o ID da cesta existente na mensagem de erro", async () => {
+      const { sut, checkShiftStartedRepositoryStub } = makeSut();
+      const existingBasketId = "existing_basket_id";
+      const existingBasket = makeServiceBasketModel({
+        id: existingBasketId,
+        accountId,
+      });
+      jest
+        .spyOn(checkShiftStartedRepositoryStub, "checkShiftStarted")
+        .mockResolvedValueOnce(existingBasket);
+
+      await expect(sut.load(accountId, date, carPlate)).rejects.toThrow(
+        `ServiceBasketAlreadyAssignedError: Usuário já possui uma cesta de serviços vinculada para esta data. Cesta atual: ${existingBasketId}`
+      );
+    });
+
+    test("Deve chamar checkShiftStartedRepository com os parâmetros corretos", async () => {
+      const { sut, checkShiftStartedRepositoryStub } = makeSut();
+      const checkShiftStartedSpy = jest.spyOn(
+        checkShiftStartedRepositoryStub,
+        "checkShiftStarted"
+      );
+
+      await sut.load(accountId, date, carPlate);
+
+      expect(checkShiftStartedSpy).toHaveBeenCalledWith(accountId, date);
+    });
+  });
+
+  describe("Cenário 3: Não há cesta do usuário, existe cesta não atribuída com mesma placa", () => {
     test("Deve atribuir a cesta não alocada ao usuário quando existe uma disponível com a mesma placa", async () => {
       const { sut, loadUnassignedServiceBasketRepositoryStub, assignServiceBasketToAccountRepositoryStub } = makeSut();
       const unassignedBasket = makeServiceBasketModel({ id: "unassigned_basket_id", accountId: null });
@@ -148,7 +217,7 @@ describe("DbLoadServiceBasketByAccountAndDate", () => {
     });
   });
 
-  describe("Cenário 3: Não há cesta disponível", () => {
+  describe("Cenário 4: Não há cesta disponível", () => {
     test("Deve retornar null quando não há cesta atribuída nem não atribuída disponível", async () => {
       const { sut } = makeSut();
 
@@ -158,7 +227,7 @@ describe("DbLoadServiceBasketByAccountAndDate", () => {
     });
   });
 
-  describe("Cenário 4: Placa já em uso por outro usuário", () => {
+  describe("Cenário 5: Placa já em uso por outro usuário", () => {
     test("Deve lançar PlateInUseError quando a placa já está em uso por outro usuário", async () => {
       const { sut, checkPlateInUseRepositoryStub } = makeSut();
       const otherUserId = "other_user_id";
@@ -205,7 +274,7 @@ describe("DbLoadServiceBasketByAccountAndDate", () => {
     });
   });
 
-  describe("Cenário 5: Cesta não atribuída tem placa diferente (filtro de placa)", () => {
+  describe("Cenário 6: Cesta não atribuída tem placa diferente (filtro de placa)", () => {
     test("Não deve atribuir cesta quando a placa não corresponde (loadOldestUnassigned retorna null)", async () => {
       const { sut, loadUnassignedServiceBasketRepositoryStub, assignServiceBasketToAccountRepositoryStub } = makeSut();
       // O repositório filtra por placa e não encontra nenhuma cesta com a placa informada
@@ -221,14 +290,26 @@ describe("DbLoadServiceBasketByAccountAndDate", () => {
 
   describe("Ordem de execução", () => {
     test("Deve verificar primeiro se o usuário já tem uma cesta antes de verificar placa em uso", async () => {
-      const { sut, loadServiceBasketByAccountAndDateRepositoryStub, checkPlateInUseRepositoryStub } = makeSut();
+      const { sut, loadServiceBasketByAccountAndDateRepositoryStub, checkPlateInUseRepositoryStub, checkShiftStartedRepositoryStub } = makeSut();
       const existingBasket = makeServiceBasketModel({ accountId });
       const loadSpy = jest.spyOn(loadServiceBasketByAccountAndDateRepositoryStub, "load").mockResolvedValueOnce(existingBasket);
       const checkPlateSpy = jest.spyOn(checkPlateInUseRepositoryStub, "checkPlateInUse");
+      const checkShiftStartedSpy = jest.spyOn(checkShiftStartedRepositoryStub, "checkShiftStarted");
 
       await sut.load(accountId, date, carPlate);
 
       expect(loadSpy).toHaveBeenCalled();
+      expect(checkShiftStartedSpy).not.toHaveBeenCalled();
+      expect(checkPlateSpy).not.toHaveBeenCalled();
+    });
+
+    test("Deve verificar se usuário já tem cesta (independente da placa) antes de verificar placa em uso", async () => {
+      const { sut, checkShiftStartedRepositoryStub, checkPlateInUseRepositoryStub } = makeSut();
+      const existingBasket = makeServiceBasketModel({ id: "existing_basket_id", accountId });
+      jest.spyOn(checkShiftStartedRepositoryStub, "checkShiftStarted").mockResolvedValueOnce(existingBasket);
+      const checkPlateSpy = jest.spyOn(checkPlateInUseRepositoryStub, "checkPlateInUse");
+
+      await expect(sut.load(accountId, date, carPlate)).rejects.toThrow(ServiceBasketAlreadyAssignedError);
       expect(checkPlateSpy).not.toHaveBeenCalled();
     });
 
@@ -249,6 +330,13 @@ describe("DbLoadServiceBasketByAccountAndDate", () => {
     test("Deve propagar erro quando loadServiceBasketByAccountAndDateRepository lança exceção", async () => {
       const { sut, loadServiceBasketByAccountAndDateRepositoryStub } = makeSut();
       jest.spyOn(loadServiceBasketByAccountAndDateRepositoryStub, "load").mockRejectedValueOnce(new Error("Database error"));
+
+      await expect(sut.load(accountId, date, carPlate)).rejects.toThrow("Database error");
+    });
+
+    test("Deve propagar erro quando checkShiftStartedRepository lança exceção", async () => {
+      const { sut, checkShiftStartedRepositoryStub } = makeSut();
+      jest.spyOn(checkShiftStartedRepositoryStub, "checkShiftStarted").mockRejectedValueOnce(new Error("Database error"));
 
       await expect(sut.load(accountId, date, carPlate)).rejects.toThrow("Database error");
     });

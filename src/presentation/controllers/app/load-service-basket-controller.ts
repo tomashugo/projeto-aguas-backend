@@ -6,6 +6,7 @@ import {
   type HttpResponse,
 } from "../../protocols";
 import { PlateInUseError } from "../../errors/plate-in-use-error";
+import { ServiceBasketAlreadyAssignedError } from "../../errors/service-basket-already-assigned-error";
 
 export class LoadServiceBasketController implements Controller {
   constructor(
@@ -43,6 +44,9 @@ export class LoadServiceBasketController implements Controller {
       return ok({ serviceBasket });
     } catch (error) {
       if (error instanceof PlateInUseError) {
+        return conflict(error);
+      }
+      if (error instanceof ServiceBasketAlreadyAssignedError) {
         return conflict(error);
       }
       return serverError(error as Error);
