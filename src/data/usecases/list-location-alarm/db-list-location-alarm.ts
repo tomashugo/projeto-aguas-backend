@@ -13,5 +13,6 @@ export class DbListLocationAlarm implements ListLocationAlarm {
   async list(filters?: ListLocationAlarmFilters): Promise<ListLocationAlarmResult> {
     return await this.listLocationAlarmRepository.list(filters);
   }
+  }
 }
 

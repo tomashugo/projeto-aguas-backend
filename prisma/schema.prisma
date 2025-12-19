@@ -44,31 +44,33 @@ model Skill {
 }
 
 model Contract {
-  id             String            @id @default(uuid())
-  number         String            @unique
-  contractor     String?
-  cnpj           String?
-  cpf            String?
-  alias          String?
-  startValidity  DateTime?
-  endValidity    DateTime?
-  statusText     String?
-  planId         String?
-  createdAt      DateTime          @default(now())
-  updatedAt      DateTime          @updatedAt
-  accounts       Account[]
-  contacts       Contact[]
-  plan           Plan?             @relation(fields: [planId], references: [id])
-  teams          Team[]
-  orders         Order[]
-  partners       BusinessPartner[]
-  setups         Setup[]
-  skills         Skill[]
-  serviceTypes   ServiceType[]
-  consumerUnits  ConsumerUnit[]
-  serviceBaskets ServiceBasket[]
-  materials      Material[]
-  warehouses     Warehouse[]
+  id                 String              @id @default(uuid())
+  number             String              @unique
+  contractor         String?
+  cnpj               String?
+  cpf                String?
+  alias              String?
+  startValidity      DateTime?
+  endValidity        DateTime?
+  statusText         String?
+  planId             String?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  accounts           Account[]
+  contacts           Contact[]
+  plan               Plan?               @relation(fields: [planId], references: [id])
+  teams              Team[]
+  orders             Order[]
+  partners           BusinessPartner[]
+  setups             Setup[]
+  skills             Skill[]
+  serviceTypes       ServiceType[]
+  consumerUnits      ConsumerUnit[]
+  serviceBaskets     ServiceBasket[]
+  materials          Material[]
+  warehouses         Warehouse[]
+  checklistTemplates ChecklistTemplate[]
+  checklistResponses ChecklistResponse[]
 
   @@index([planId])
   @@map("contratos")
@@ -153,29 +155,30 @@ model ServiceType {
 }
 
 model Order {
-  id              String          @id @default(uuid())
-  number          String
-  seq             Int?
-  origin          String?
-  note            String?
-  attachments     String[]
-  contractId      String
-  consumerUnitId  String?
-  serviceTypeId   String?
-  statusId        String?
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
-  closedAt        DateTime?
-  materials       String?
-  timeSpent       Float?
-  workDone        String?
-  consumerUnit    ConsumerUnit?   @relation(fields: [consumerUnitId], references: [id])
-  contract        Contract        @relation(fields: [contractId], references: [id])
-  serviceType     ServiceType?    @relation(fields: [serviceTypeId], references: [id])
-  status          Status?         @relation(fields: [statusId], references: [id])
-  serviceBasket   ServiceBasket?  @relation(fields: [serviceBasketId], references: [id])
-  serviceBasketId String?
-  materialOrders  MaterialOrder[]
+  id                 String              @id @default(uuid())
+  number             String
+  seq                Int?
+  origin             String?
+  note               String?
+  attachments        String[]
+  contractId         String
+  consumerUnitId     String?
+  serviceTypeId      String?
+  statusId           String?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  closedAt           DateTime?
+  materials          String?
+  timeSpent          Float?
+  workDone           String?
+  consumerUnit       ConsumerUnit?       @relation(fields: [consumerUnitId], references: [id])
+  contract           Contract            @relation(fields: [contractId], references: [id])
+  serviceType        ServiceType?        @relation(fields: [serviceTypeId], references: [id])
+  status             Status?             @relation(fields: [statusId], references: [id])
+  serviceBasket      ServiceBasket?      @relation(fields: [serviceBasketId], references: [id])
+  serviceBasketId    String?
+  materialOrders     MaterialOrder[]
+  checklistResponses ChecklistResponse[]
 
   @@index([contractId])
   @@index([consumerUnitId])
@@ -202,7 +205,8 @@ model ServiceBasket {
   team   Team?   @relation(fields: [teamId], references: [id], onDelete: Restrict)
 
   // backrefs
-  orders Order[]
+  orders             Order[]
+  checklistResponses ChecklistResponse[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -256,20 +260,21 @@ model BusinessPartner {
 }
 
 model Account {
-  id             String          @id @default(uuid())
-  name           String
-  email          String          @unique
-  password       String
-  tokenVersion   Int             @default(0)
-  accessToken    String?
-  root           Boolean         @default(false)
-  contractId     String?
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
-  userType       String          @default("ADMIN")
-  contract       Contract?       @relation(fields: [contractId], references: [id])
-  serviceBaskets ServiceBasket[]
-  teamLocations  TeamLocation[]
+  id                 String              @id @default(uuid())
+  name               String
+  email              String              @unique
+  password           String
+  tokenVersion       Int                 @default(0)
+  accessToken        String?
+  root               Boolean             @default(false)
+  contractId         String?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  userType           String              @default("ADMIN")
+  contract           Contract?           @relation(fields: [contractId], references: [id])
+  serviceBaskets     ServiceBasket[]
+  teamLocations      TeamLocation[]
+  checklistResponses ChecklistResponse[]
 
   @@index([contractId])
   @@map("accounts")
@@ -339,21 +344,21 @@ model TeamLocation {
 }
 
 model LocationAlarm {
-  id                        String   @id @default(uuid())
-  accountId                 String
-  operatorName              String
-  basketIds                 String[] // Array de IDs das cestas
-  teamNames                 String[] // Array de nomes das equipes
-  type                      String   // 'no_location' | 'outdated_location' | 'off_route'
-  message                   String
-  startedAt                 DateTime
-  endedAt                   DateTime?
-  isRead                    Boolean  @default(false)
-  minutesSinceLastUpdate    Int?
-  minDistanceFromRoutesKm   Float?
-  contractId                String?
-  createdAt                 DateTime  @default(now())
-  updatedAt                 DateTime  @updatedAt
+  id                      String    @id @default(uuid())
+  accountId               String
+  operatorName            String
+  basketIds               String[] // Array de IDs das cestas
+  teamNames               String[] // Array de nomes das equipes
+  type                    String // 'no_location' | 'outdated_location' | 'off_route'
+  message                 String
+  startedAt               DateTime
+  endedAt                 DateTime?
+  isRead                  Boolean   @default(false)
+  minutesSinceLastUpdate  Int?
+  minDistanceFromRoutesKm Float?
+  contractId              String?
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
 
   @@index([accountId])
   @@index([type])
@@ -362,4 +367,79 @@ model LocationAlarm {
   @@index([contractId])
   @@index([startedAt])
   @@map("location_alarms")
+}
+
+// ==================== CHECKLIST MODELS ====================
+
+model ChecklistTemplate {
+  id            String                   @id @default(uuid())
+  name          String
+  triggerMoment String // 'SHIFT_START' | 'BEFORE_SERVICE' | 'AFTER_SERVICE'
+  isRequired    Boolean                  @default(false)
+  contractId    String
+  createdAt     DateTime                 @default(now())
+  updatedAt     DateTime                 @updatedAt
+  contract      Contract                 @relation(fields: [contractId], references: [id])
+  fields        ChecklistTemplateField[]
+  responses     ChecklistResponse[]
+
+  @@index([contractId])
+  @@index([triggerMoment])
+  @@map("checklist_templates")
+}
+
+model ChecklistTemplateField {
+  id                  String                   @id @default(uuid())
+  label               String
+  fieldType           String // 'BOOLEAN' | 'LIST' | 'TEXT'
+  options             String[] // Opções para campos do tipo LIST
+  order               Int                      @default(0)
+  checklistTemplateId String
+  createdAt           DateTime                 @default(now())
+  updatedAt           DateTime                 @updatedAt
+  checklistTemplate   ChecklistTemplate        @relation(fields: [checklistTemplateId], references: [id], onDelete: Cascade)
+  fieldResponses      ChecklistFieldResponse[]
+
+  @@index([checklistTemplateId])
+  @@map("checklist_template_fields")
+}
+
+model ChecklistResponse {
+  id                  String                   @id @default(uuid())
+  checklistTemplateId String
+  accountId           String
+  orderId             String?
+  serviceBasketId     String?
+  contractId          String
+  createdAt           DateTime                 @default(now())
+  updatedAt           DateTime                 @updatedAt
+  checklistTemplate   ChecklistTemplate        @relation(fields: [checklistTemplateId], references: [id])
+  account             Account                  @relation(fields: [accountId], references: [id])
+  order               Order?                   @relation(fields: [orderId], references: [id])
+  serviceBasket       ServiceBasket?           @relation(fields: [serviceBasketId], references: [id])
+  contract            Contract                 @relation(fields: [contractId], references: [id])
+  fieldResponses      ChecklistFieldResponse[]
+
+  @@index([checklistTemplateId])
+  @@index([accountId])
+  @@index([orderId])
+  @@index([serviceBasketId])
+  @@index([contractId])
+  @@index([createdAt])
+  @@map("checklist_responses")
+}
+
+model ChecklistFieldResponse {
+  id                       String                 @id @default(uuid())
+  value                    String
+  checklistResponseId      String
+  checklistTemplateFieldId String
+  createdAt                DateTime               @default(now())
+  updatedAt                DateTime               @updatedAt
+  checklistResponse        ChecklistResponse      @relation(fields: [checklistResponseId], references: [id], onDelete: Cascade)
+  checklistTemplateField   ChecklistTemplateField @relation(fields: [checklistTemplateFieldId], references: [id])
+
+  @@index([checklistResponseId])
+  @@index([checklistTemplateFieldId])
+  @@map("checklist_field_responses")
 }

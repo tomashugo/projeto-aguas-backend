@@ -30,11 +30,23 @@ export const adaptRoute = (controller: Controller) => {
       }
     }
 
+    // Merge query params first, then middleware params
+    // This ensures query params take precedence over middleware params
+    // For accountId specifically: if it's in query string, use that; otherwise don't include middleware accountId
+    const mergedParams = { ...params, ...req.query };
+    // If accountId is in query string, it should be used; otherwise, don't include middleware accountId
+    // This prevents middleware accountId from being used as a filter when not explicitly requested
+    if (!req.query.accountId && params.accountId) {
+      // Remove accountId from middleware params if not in query string
+      // This prevents automatic filtering by authenticated user's accountId
+      delete mergedParams.accountId;
+    }
+
     const httpRequest: HttpRequest = {
       file: req.file,
       files: req.files as Express.Multer.File[] | undefined,
       body: req.body,
-      params: { ...params, ...req.query },
+      params: mergedParams,
     };
 
     const httpResponse: HttpResponse = await controller.handle(httpRequest);

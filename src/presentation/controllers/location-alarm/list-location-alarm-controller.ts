@@ -29,6 +29,8 @@ export class ListLocationAlarmController implements Controller {
         filters.contractId = contractId;
       }
 
+      // Only add accountId if it was explicitly provided in query string
+      // The adapter now excludes middleware accountId if not in query string
       if (accountId) {
         filters.accountId = accountId;
       }

@@ -22,6 +22,8 @@ import { makeCreateTeamLocationController } from "../factories/app/create-team-l
 import { makeListTeamLocationsController } from "../factories/app/list-team-locations-factory";
 import { makeLoadLatestTeamLocationController } from "../factories/app/load-latest-team-location-factory";
 import { makeCheckShiftStartedController } from "../factories/app/check-shift-started-factory";
+import { makeAppListChecklistTemplateController } from "../factories/app/list-checklist-template-factory";
+import { makeAppCreateChecklistResponseController } from "../factories/app/create-checklist-response-factory";
 
 export default (router: Router): void => {
   router.get(
@@ -106,5 +108,21 @@ export default (router: Router): void => {
     auth,
     operationalAuth,
     adaptRoute(makeCheckShiftStartedController())
+  );
+
+  // Checklist routes
+  router.get(
+    "/app/list-checklist-template",
+    auth,
+    operationalAuth,
+    adaptRoute(makeAppListChecklistTemplateController())
+  );
+
+  router.post(
+    "/app/create-checklist-response",
+    jsonParser,
+    auth,
+    operationalAuth,
+    adaptRoute(makeAppCreateChecklistResponseController())
   );
 };
