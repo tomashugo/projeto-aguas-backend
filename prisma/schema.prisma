@@ -337,3 +337,29 @@ model TeamLocation {
   @@index([timestamp])
   @@map("team_locations")
 }
+
+model LocationAlarm {
+  id                        String   @id @default(uuid())
+  accountId                 String
+  operatorName              String
+  basketIds                 String[] // Array de IDs das cestas
+  teamNames                 String[] // Array de nomes das equipes
+  type                      String   // 'no_location' | 'outdated_location' | 'off_route'
+  message                   String
+  startedAt                 DateTime
+  endedAt                   DateTime?
+  isRead                    Boolean  @default(false)
+  minutesSinceLastUpdate    Int?
+  minDistanceFromRoutesKm   Float?
+  contractId                String?
+  createdAt                 DateTime  @default(now())
+  updatedAt                 DateTime  @updatedAt
+
+  @@index([accountId])
+  @@index([type])
+  @@index([endedAt])
+  @@index([isRead])
+  @@index([contractId])
+  @@index([startedAt])
+  @@map("location_alarms")
+}
