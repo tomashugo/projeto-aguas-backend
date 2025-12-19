@@ -11,7 +11,7 @@ export class EditChecklistTemplateController implements Controller {
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      const { id, name, triggerMoment, isRequired, fields } = httpRequest.body;
+      const { id, name, triggerMoment, isRequired, fields, contractId } = httpRequest.body;
       const { userContractId, root } = httpRequest.params;
 
       if (!id) {
@@ -43,13 +43,18 @@ export class EditChecklistTemplateController implements Controller {
         }
       }
 
-      // Root users: can edit any checklist template (no contractId filter)
+      // Root users: can edit any checklist template and change contractId
+      // Non-root users: can only edit templates from their own contract
+      const finalContractId = root === "true" 
+        ? contractId  // Root users can pass contractId from body to update it
+        : userContractId; // Non-root users use their own contractId
+
       const checklistTemplate = await this.editChecklistTemplate.edit({
         id,
         name,
         triggerMoment,
         isRequired: isRequired ?? false,
-        contractId: root === "true" ? undefined : userContractId,
+        contractId: finalContractId,
         fields,
       });
 
@@ -60,6 +65,7 @@ export class EditChecklistTemplateController implements Controller {
         error instanceof Error &&
         (error.message === "Checklist template not found" ||
           error.message === "Invalid triggerMoment" ||
+          error.message === "Invalid contractId" ||
           error.message === "Missing required field responses" ||
           error.message === "Invalid field response: field does not belong to this template")
       ) {

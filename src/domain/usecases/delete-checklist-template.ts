@@ -1,4 +1,4 @@
 export interface DeleteChecklistTemplate {
-  delete(id: string, contractId: string): Promise<void>;
+  delete(id: string, contractId?: string): Promise<void>;
 }
 

@@ -11,13 +11,21 @@ export class DeleteChecklistTemplateController implements Controller {
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      const { id, userContractId } = httpRequest.params;
+      const { id, userContractId, root } = httpRequest.params;
 
       if (!id) {
         return badRequest(new Error("id is required"));
       }
 
-      await this.deleteChecklistTemplate.delete(id, userContractId);
+      // Root users: can delete any checklist template (no contractId filter)
+      // Non-root users: must provide userContractId
+      const contractId = root === "true" ? undefined : userContractId;
+
+      if (!contractId && root !== "true") {
+        return badRequest(new Error("userContractId is required"));
+      }
+
+      await this.deleteChecklistTemplate.delete(id, contractId);
 
       return ok({ message: "Checklist template deleted successfully" });
     } catch (error) {

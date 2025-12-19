@@ -6,7 +6,7 @@ export class DbDeleteChecklistTemplate implements DeleteChecklistTemplate {
     private readonly deleteChecklistTemplateRepository: DeleteChecklistTemplateRepository
   ) {}
 
-  async delete(id: string, contractId: string): Promise<void> {
+  async delete(id: string, contractId?: string): Promise<void> {
     // Verificar se o template tem respostas vinculadas
     const hasResponses = await this.deleteChecklistTemplateRepository.hasResponses(id);
     if (hasResponses) {

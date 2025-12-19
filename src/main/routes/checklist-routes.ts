@@ -9,6 +9,7 @@ import {
   makeLoadChecklistTemplateController,
   makeEditChecklistTemplateController,
   makeDeleteChecklistTemplateController,
+  makeDeleteChecklistTemplateFieldController,
   makeListChecklistResponseController,
   makeLoadChecklistResponseController,
 } from "../factories/checklist";
@@ -50,6 +51,13 @@ export default (router: Router): void => {
     auth,
     contractAuth,
     adaptRoute(makeDeleteChecklistTemplateController())
+  );
+
+  router.delete(
+    "/delete-checklist-template-field/:id",
+    auth,
+    contractAuth,
+    adaptRoute(makeDeleteChecklistTemplateFieldController())
   );
 
   // Checklist Response routes

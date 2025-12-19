@@ -2,6 +2,7 @@ import { prisma } from "../helpers/prisma-client";
 import {
   type ChecklistTemplateModel,
   type ChecklistResponseModel,
+  type ChecklistTemplateFieldModel,
   TriggerMoment,
 } from "../../../../domain/models/checklist";
 import { type CreateChecklistTemplateInput } from "../../../../domain/usecases/create-checklist-template";
@@ -14,6 +15,7 @@ import { type ListChecklistTemplateRepository } from "../../../../data/protocols
 import { type LoadChecklistTemplateRepository } from "../../../../data/protocols/db/checklist/load-checklist-template-repository";
 import { type EditChecklistTemplateRepository } from "../../../../data/protocols/db/checklist/edit-checklist-template-repository";
 import { type DeleteChecklistTemplateRepository } from "../../../../data/protocols/db/checklist/delete-checklist-template-repository";
+import { type DeleteChecklistTemplateFieldRepository } from "../../../../data/protocols/db/checklist/delete-checklist-template-field-repository";
 import { type CreateChecklistResponseRepository } from "../../../../data/protocols/db/checklist/create-checklist-response-repository";
 import { type ListChecklistResponseRepository } from "../../../../data/protocols/db/checklist/list-checklist-response-repository";
 import { type LoadChecklistResponseRepository } from "../../../../data/protocols/db/checklist/load-checklist-response-repository";
@@ -25,6 +27,7 @@ export class ChecklistPostgresqlRepository
     LoadChecklistTemplateRepository,
     EditChecklistTemplateRepository,
     DeleteChecklistTemplateRepository,
+    DeleteChecklistTemplateFieldRepository,
     CreateChecklistResponseRepository,
     ListChecklistResponseRepository,
     LoadChecklistResponseRepository
@@ -115,14 +118,9 @@ export class ChecklistPostgresqlRepository
   }
 
   async edit(data: EditChecklistTemplateInput): Promise<ChecklistTemplateModel> {
-    // Verificar se o template existe (e pertence ao contrato se contractId fornecido)
-    const whereClause: any = { id: data.id };
-    if (data.contractId) {
-      whereClause.contractId = data.contractId;
-    }
-
+    // Verificar se o template existe
     const existingTemplate = await prisma.checklistTemplate.findFirst({
-      where: whereClause,
+      where: { id: data.id },
       include: {
         fields: {
           orderBy: { order: "asc" },
@@ -132,6 +130,16 @@ export class ChecklistPostgresqlRepository
 
     if (!existingTemplate) {
       throw new Error("Checklist template not found");
+    }
+
+    // Se contractId foi fornecido, validar que o contrato existe
+    if (data.contractId) {
+      const contract = await prisma.contract.findUnique({
+        where: { id: data.contractId },
+      });
+      if (!contract) {
+        throw new Error("Invalid contractId");
+      }
     }
 
     // Validar triggerMoment
@@ -145,17 +153,24 @@ export class ChecklistPostgresqlRepository
     });
 
     // Atualizar template e campos
-    // Preservar o contractId original do template (não permitir alteração)
+    // Se contractId foi fornecido, atualizar o contractId (permitido para root users)
     const result = await prisma.$transaction(async (tx) => {
-      // Atualizar template (sem alterar contractId)
+      // Preparar dados de atualização
+      const updateData: any = {
+        name: data.name,
+        triggerMoment: data.triggerMoment,
+        isRequired: data.isRequired,
+      };
+
+      // Se contractId foi fornecido, incluir na atualização
+      if (data.contractId !== undefined) {
+        updateData.contractId = data.contractId;
+      }
+
+      // Atualizar template
       await tx.checklistTemplate.update({
         where: { id: data.id },
-        data: {
-          name: data.name,
-          triggerMoment: data.triggerMoment,
-          isRequired: data.isRequired,
-          // contractId não é alterado - mantém o valor original
-        },
+        data: updateData,
       });
 
       // Se não há respostas, podemos deletar e recriar os campos normalmente
@@ -179,15 +194,18 @@ export class ChecklistPostgresqlRepository
         }
       } else {
         // Se há respostas, não podemos deletar campos
-        // Apenas atualizar campos existentes e adicionar novos
-        const existingFieldIds = new Set(existingTemplate.fields.map((f) => f.id));
+        // Atualizar campos existentes e adicionar novos apenas se necessário
+        const existingFields = existingTemplate.fields;
+        const existingFieldIds = new Set(existingFields.map((f) => f.id));
+        const fieldsWithIds = data.fields.filter((f: any) => f.id && existingFieldIds.has(f.id));
+        const fieldsWithoutIds = data.fields.filter((f: any) => !f.id || !existingFieldIds.has(f.id));
 
-        // Atualizar campos existentes que foram enviados com ID
-        for (const field of data.fields) {
-          const fieldId = (field as any).id;
-          if (fieldId && existingFieldIds.has(fieldId)) {
+        // Se todos os campos têm IDs válidos, atualizar apenas esses
+        if (fieldsWithIds.length === data.fields.length) {
+          // Todos os campos têm IDs - atualizar apenas esses
+          for (const field of fieldsWithIds) {
             await tx.checklistTemplateField.update({
-              where: { id: fieldId },
+              where: { id: (field as any).id },
               data: {
                 label: field.label,
                 fieldType: field.fieldType,
@@ -196,23 +214,46 @@ export class ChecklistPostgresqlRepository
               },
             });
           }
-        }
+        } else {
+          // Alguns campos não têm IDs - fazer match por ordem
+          // Atualizar campos existentes na mesma ordem dos enviados
+          const minLength = Math.min(existingFields.length, data.fields.length);
+          
+          for (let i = 0; i < minLength; i++) {
+            const existingField = existingFields[i];
+            const newField = data.fields[i];
+            const fieldId = (newField as any).id;
 
-        // Criar novos campos (sem ID ou com ID que não existe)
-        const fieldsToCreate = data.fields.filter(
-          (field: any) => !field.id || !existingFieldIds.has(field.id)
-        );
+            // Se o campo enviado tem ID e corresponde ao existente, usar o ID
+            // Caso contrário, fazer match por ordem (primeiro com primeiro, etc.)
+            const targetFieldId = fieldId && existingFieldIds.has(fieldId) 
+              ? fieldId 
+              : existingField.id;
 
-        if (fieldsToCreate.length > 0) {
-          await tx.checklistTemplateField.createMany({
-            data: fieldsToCreate.map((field: any) => ({
-              checklistTemplateId: data.id,
-              label: field.label,
-              fieldType: field.fieldType,
-              options: field.options ?? [],
-              order: field.order,
-            })),
-          });
+            await tx.checklistTemplateField.update({
+              where: { id: targetFieldId },
+              data: {
+                label: newField.label,
+                fieldType: newField.fieldType,
+                options: newField.options ?? [],
+                order: newField.order,
+              },
+            });
+          }
+
+          // Se há mais campos enviados do que existentes, criar os extras
+          if (data.fields.length > existingFields.length) {
+            const extraFields = data.fields.slice(existingFields.length);
+            await tx.checklistTemplateField.createMany({
+              data: extraFields.map((field: any) => ({
+                checklistTemplateId: data.id,
+                label: field.label,
+                fieldType: field.fieldType,
+                options: field.options ?? [],
+                order: field.order,
+              })),
+            });
+          }
         }
       }
 
@@ -234,13 +275,34 @@ export class ChecklistPostgresqlRepository
     return result;
   }
 
-  async delete(id: string, contractId: string): Promise<void> {
-    // Verificar se o template existe e pertence ao contrato
+  // Overload para DeleteChecklistTemplateRepository
+  async delete(id: string, contractId?: string): Promise<void>;
+  // Overload para DeleteChecklistTemplateFieldRepository
+  async delete(fieldId: string): Promise<void>;
+  // Implementação
+  async delete(idOrFieldId: string, contractId?: string): Promise<void> {
+    // Se contractId é undefined e o segundo parâmetro não foi passado,
+    // então é uma chamada para deletar field (DeleteChecklistTemplateFieldRepository)
+    if (contractId === undefined && arguments.length === 1) {
+      // Deletar field
+      await prisma.checklistTemplateField.delete({
+        where: { id: idOrFieldId },
+      });
+      return;
+    }
+
+    // Caso contrário, é uma chamada para deletar template (DeleteChecklistTemplateRepository)
+    // Verificar se o template existe
+    const whereClause: any = { id: idOrFieldId };
+    
+    // Se contractId foi fornecido, validar que o template pertence ao contrato
+    // Root users: contractId é undefined, então não filtra por contrato
+    if (contractId !== undefined) {
+      whereClause.contractId = contractId;
+    }
+
     const existingTemplate = await prisma.checklistTemplate.findFirst({
-      where: {
-        id,
-        contractId,
-      },
+      where: whereClause,
     });
 
     if (!existingTemplate) {
@@ -249,7 +311,7 @@ export class ChecklistPostgresqlRepository
 
     // Deletar template (campos serão deletados em cascata)
     await prisma.checklistTemplate.delete({
-      where: { id },
+      where: { id: idOrFieldId },
     });
   }
 
@@ -259,6 +321,48 @@ export class ChecklistPostgresqlRepository
     });
     return count > 0;
   }
+
+  // ==================== TEMPLATE FIELD METHODS ====================
+
+  async hasFieldResponses(fieldId: string): Promise<boolean> {
+    const count = await prisma.checklistFieldResponse.count({
+      where: { checklistTemplateFieldId: fieldId },
+    });
+    return count > 0;
+  }
+
+  async loadFieldById(
+    fieldId: string,
+    contractId?: string
+  ): Promise<ChecklistTemplateFieldModel | null> {
+    const field = await prisma.checklistTemplateField.findUnique({
+      where: { id: fieldId },
+      include: {
+        checklistTemplate: {
+          select: {
+            contractId: true,
+          },
+        },
+      },
+    });
+
+    if (!field) {
+      return null;
+    }
+
+    // Se contractId não foi fornecido (usuário root), não validar contrato
+    if (contractId !== undefined) {
+      // Validar se o template pertence ao contrato
+      if (field.checklistTemplate.contractId !== contractId) {
+        return null;
+      }
+    }
+
+    // Retornar apenas os dados do campo (sem a relação)
+    const { checklistTemplate, ...fieldData } = field;
+    return fieldData as ChecklistTemplateFieldModel;
+  }
+
 
   // ==================== RESPONSE METHODS ====================
 

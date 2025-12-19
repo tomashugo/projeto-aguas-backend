@@ -58,6 +58,18 @@ describe("DbDeleteChecklistTemplate", () => {
       expect(deleteSpy).toHaveBeenCalledWith("any_template_id", "any_contract_id");
     });
 
+    test("Deve chamar delete sem contractId para usuários root", async () => {
+      const { sut, deleteChecklistTemplateRepositoryStub } = makeSut();
+      const deleteSpy = jest.spyOn(
+        deleteChecklistTemplateRepositoryStub,
+        "delete"
+      );
+
+      await sut.delete("any_template_id", undefined);
+
+      expect(deleteSpy).toHaveBeenCalledWith("any_template_id", undefined);
+    });
+
     test("Deve lançar erro quando template tem respostas vinculadas", async () => {
       const { sut, deleteChecklistTemplateRepositoryStub } = makeSut();
       jest
