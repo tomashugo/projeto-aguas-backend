@@ -90,7 +90,8 @@ describe("ListChecklistTemplateController", () => {
       const { sut, listChecklistTemplateStub } = makeSut();
       const listSpy = jest.spyOn(listChecklistTemplateStub, "list");
       const httpRequest = makeFakeRequest({
-        body: {
+        params: {
+          userContractId: "any_contract_id",
           triggerMoment: "SHIFT_START",
         },
       });

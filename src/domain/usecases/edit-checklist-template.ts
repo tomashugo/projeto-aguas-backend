@@ -12,7 +12,7 @@ export interface EditChecklistTemplateInput {
   name: string;
   triggerMoment: string;
   isRequired: boolean;
-  contractId: string;
+  contractId?: string;
   fields: EditChecklistTemplateFieldInput[];
 }
 

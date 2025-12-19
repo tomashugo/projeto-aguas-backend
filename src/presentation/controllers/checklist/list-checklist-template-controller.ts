@@ -11,12 +11,12 @@ export class ListChecklistTemplateController implements Controller {
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      const { userContractId } = httpRequest.params;
-      const { triggerMoment } = httpRequest.body || {};
+      const { userContractId, root, triggerMoment } = httpRequest.params;
 
+      // Root users: can access all checklist templates (no contractId filter)
       const checklistTemplates = await this.listChecklistTemplate.list({
-        contractId: userContractId,
-        triggerMoment,
+        contractId: root === "true" ? undefined : userContractId,
+        triggerMoment, // undefined é válido, retorna todos os templates
       });
 
       return ok({ checklistTemplates });

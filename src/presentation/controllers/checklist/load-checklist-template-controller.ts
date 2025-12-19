@@ -11,15 +11,16 @@ export class LoadChecklistTemplateController implements Controller {
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      const { id, userContractId } = httpRequest.params;
+      const { id, userContractId, root } = httpRequest.params;
 
       if (!id) {
         return badRequest(new Error("id is required"));
       }
 
+      // Root users: can access any checklist template (no contractId filter)
       const checklistTemplate = await this.loadChecklistTemplate.load(
         id,
-        userContractId
+        root === "true" ? undefined : userContractId
       );
 
       if (!checklistTemplate) {

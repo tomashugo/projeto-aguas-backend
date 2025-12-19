@@ -1,7 +1,7 @@
 import { type ChecklistResponseModel } from "../models/checklist";
 
 export interface ListChecklistResponseFilters {
-  contractId: string;
+  contractId?: string;
   checklistTemplateId?: string;
   accountId?: string;
   orderId?: string;

@@ -72,9 +72,11 @@ export class ChecklistPostgresqlRepository
   }
 
   async list(filters: ListChecklistTemplateFilters): Promise<ChecklistTemplateModel[]> {
-    const whereClause: any = {
-      contractId: filters.contractId,
-    };
+    const whereClause: any = {};
+
+    if (filters.contractId) {
+      whereClause.contractId = filters.contractId;
+    }
 
     if (filters.triggerMoment) {
       whereClause.triggerMoment = filters.triggerMoment;
@@ -93,12 +95,15 @@ export class ChecklistPostgresqlRepository
     return results;
   }
 
-  async load(id: string, contractId: string): Promise<ChecklistTemplateModel | null> {
+  async load(id: string, contractId?: string): Promise<ChecklistTemplateModel | null> {
+    const whereClause: any = { id };
+
+    if (contractId) {
+      whereClause.contractId = contractId;
+    }
+
     const result = await prisma.checklistTemplate.findFirst({
-      where: {
-        id,
-        contractId,
-      },
+      where: whereClause,
       include: {
         fields: {
           orderBy: { order: "asc" },
@@ -110,11 +115,18 @@ export class ChecklistPostgresqlRepository
   }
 
   async edit(data: EditChecklistTemplateInput): Promise<ChecklistTemplateModel> {
-    // Verificar se o template existe e pertence ao contrato
+    // Verificar se o template existe (e pertence ao contrato se contractId fornecido)
+    const whereClause: any = { id: data.id };
+    if (data.contractId) {
+      whereClause.contractId = data.contractId;
+    }
+
     const existingTemplate = await prisma.checklistTemplate.findFirst({
-      where: {
-        id: data.id,
-        contractId: data.contractId,
+      where: whereClause,
+      include: {
+        fields: {
+          orderBy: { order: "asc" },
+        },
       },
     });
 
@@ -127,29 +139,86 @@ export class ChecklistPostgresqlRepository
       throw new Error("Invalid triggerMoment");
     }
 
-    // Atualizar template - deletar campos antigos e criar novos
-    const result = await prisma.$transaction(async (tx) => {
-      // Deletar campos antigos
-      await tx.checklistTemplateField.deleteMany({
-        where: { checklistTemplateId: data.id },
-      });
+    // Verificar se há respostas vinculadas ao template
+    const hasResponses = await prisma.checklistResponse.count({
+      where: { checklistTemplateId: data.id },
+    });
 
-      // Atualizar template e criar novos campos
-      return await tx.checklistTemplate.update({
+    // Atualizar template e campos
+    // Preservar o contractId original do template (não permitir alteração)
+    const result = await prisma.$transaction(async (tx) => {
+      // Atualizar template (sem alterar contractId)
+      await tx.checklistTemplate.update({
         where: { id: data.id },
         data: {
           name: data.name,
           triggerMoment: data.triggerMoment,
           isRequired: data.isRequired,
-          fields: {
-            create: data.fields.map((field) => ({
+          // contractId não é alterado - mantém o valor original
+        },
+      });
+
+      // Se não há respostas, podemos deletar e recriar os campos normalmente
+      if (hasResponses === 0) {
+        // Deletar campos antigos
+        await tx.checklistTemplateField.deleteMany({
+          where: { checklistTemplateId: data.id },
+        });
+
+        // Criar novos campos
+        if (data.fields.length > 0) {
+          await tx.checklistTemplateField.createMany({
+            data: data.fields.map((field) => ({
+              checklistTemplateId: data.id,
               label: field.label,
               fieldType: field.fieldType,
               options: field.options ?? [],
               order: field.order,
             })),
-          },
-        },
+          });
+        }
+      } else {
+        // Se há respostas, não podemos deletar campos
+        // Apenas atualizar campos existentes e adicionar novos
+        const existingFieldIds = new Set(existingTemplate.fields.map((f) => f.id));
+
+        // Atualizar campos existentes que foram enviados com ID
+        for (const field of data.fields) {
+          const fieldId = (field as any).id;
+          if (fieldId && existingFieldIds.has(fieldId)) {
+            await tx.checklistTemplateField.update({
+              where: { id: fieldId },
+              data: {
+                label: field.label,
+                fieldType: field.fieldType,
+                options: field.options ?? [],
+                order: field.order,
+              },
+            });
+          }
+        }
+
+        // Criar novos campos (sem ID ou com ID que não existe)
+        const fieldsToCreate = data.fields.filter(
+          (field: any) => !field.id || !existingFieldIds.has(field.id)
+        );
+
+        if (fieldsToCreate.length > 0) {
+          await tx.checklistTemplateField.createMany({
+            data: fieldsToCreate.map((field: any) => ({
+              checklistTemplateId: data.id,
+              label: field.label,
+              fieldType: field.fieldType,
+              options: field.options ?? [],
+              order: field.order,
+            })),
+          });
+        }
+      }
+
+      // Retornar template atualizado com todos os campos
+      return await tx.checklistTemplate.findUnique({
+        where: { id: data.id },
         include: {
           fields: {
             orderBy: { order: "asc" },
@@ -157,6 +226,10 @@ export class ChecklistPostgresqlRepository
         },
       });
     });
+
+    if (!result) {
+      throw new Error("Failed to update checklist template");
+    }
 
     return result;
   }
@@ -208,10 +281,33 @@ export class ChecklistPostgresqlRepository
       throw new Error("Checklist template not found");
     }
 
+    // Validar accountId não é vazio
+    if (!data.accountId) {
+      throw new Error("accountId is required");
+    }
+
+    // Validar account existe
+    const account = await prisma.account.findUnique({
+      where: { id: data.accountId },
+    });
+    if (!account) {
+      throw new Error("Invalid accountId");
+    }
+
     // Validar vinculação correta baseada no triggerMoment
     if (template.triggerMoment === TriggerMoment.SHIFT_START) {
       if (!data.serviceBasketId) {
         throw new Error("SHIFT_START checklists must be linked to a serviceBasketId");
+      }
+      // Validar serviceBasket existe e pertence ao contrato
+      const serviceBasket = await prisma.serviceBasket.findFirst({
+        where: {
+          id: data.serviceBasketId,
+          contractId: data.contractId,
+        },
+      });
+      if (!serviceBasket) {
+        throw new Error("Invalid serviceBasketId or serviceBasket does not belong to contract");
       }
     } else {
       // BEFORE_SERVICE ou AFTER_SERVICE
@@ -219,6 +315,16 @@ export class ChecklistPostgresqlRepository
         throw new Error(
           `${template.triggerMoment} checklists must be linked to an orderId`
         );
+      }
+      // Validar order existe e pertence ao contrato
+      const order = await prisma.order.findFirst({
+        where: {
+          id: data.orderId,
+          contractId: data.contractId,
+        },
+      });
+      if (!order) {
+        throw new Error("Invalid orderId or order does not belong to contract");
       }
     }
 
@@ -240,34 +346,48 @@ export class ChecklistPostgresqlRepository
     }
 
     // Criar resposta com respostas de campos
-    const result = await prisma.checklistResponse.create({
-      data: {
-        checklistTemplateId: data.checklistTemplateId,
-        accountId: data.accountId,
-        orderId: data.orderId ?? null,
-        serviceBasketId: data.serviceBasketId ?? null,
-        contractId: data.contractId,
-        fieldResponses: {
-          create: data.fieldResponses.map((response) => ({
-            checklistTemplateFieldId: response.checklistTemplateFieldId,
-            value: response.value,
-          })),
+    try {
+      const result = await prisma.checklistResponse.create({
+        data: {
+          checklistTemplateId: data.checklistTemplateId,
+          accountId: data.accountId,
+          orderId: data.orderId ?? null,
+          serviceBasketId: data.serviceBasketId ?? null,
+          contractId: data.contractId,
+          fieldResponses: {
+            create: data.fieldResponses.map((response) => ({
+              checklistTemplateFieldId: response.checklistTemplateFieldId,
+              value: response.value,
+            })),
+          },
         },
-      },
-      include: {
-        fieldResponses: true,
-      },
-    });
+        include: {
+          fieldResponses: true,
+        },
+      });
 
-    return result;
+      return result as ChecklistResponseModel;
+    } catch (prismaError: any) {
+      // Tratar erros específicos do Prisma
+      if (prismaError.code === "P2002") {
+        throw new Error("Checklist response already exists or violates unique constraint");
+      }
+      if (prismaError.code === "P2003") {
+        throw new Error("Foreign key constraint violation - invalid reference ID");
+      }
+      // Re-throw outros erros para manter comportamento original
+      throw prismaError;
+    }
   }
 
   async listResponses(
     filters: ListChecklistResponseFilters
   ): Promise<ChecklistResponseModel[]> {
-    const whereClause: any = {
-      contractId: filters.contractId,
-    };
+    const whereClause: any = {};
+
+    if (filters.contractId) {
+      whereClause.contractId = filters.contractId;
+    }
 
     if (filters.checklistTemplateId) {
       whereClause.checklistTemplateId = filters.checklistTemplateId;
@@ -333,13 +453,16 @@ export class ChecklistPostgresqlRepository
 
   async loadResponse(
     id: string,
-    contractId: string
+    contractId?: string
   ): Promise<ChecklistResponseModel | null> {
+    const whereClause: any = { id };
+
+    if (contractId) {
+      whereClause.contractId = contractId;
+    }
+
     const result = await prisma.checklistResponse.findFirst({
-      where: {
-        id,
-        contractId,
-      },
+      where: whereClause,
       include: {
         checklistTemplate: {
           select: {

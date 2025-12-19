@@ -19,6 +19,14 @@ export class AppCreateChecklistResponseController implements Controller {
       } = httpRequest.body;
       const { accountId, userContractId } = httpRequest.params;
 
+      if (!accountId) {
+        return badRequest(new Error("accountId is required (should come from authentication token)"));
+      }
+
+      if (!userContractId) {
+        return badRequest(new Error("contractId is required (should come from authentication token)"));
+      }
+
       if (!checklistTemplateId) {
         return badRequest(new Error("checklistTemplateId is required"));
       }
@@ -50,17 +58,41 @@ export class AppCreateChecklistResponseController implements Controller {
       });
 
       return ok(checklistResponse);
-    } catch (error) {
+    } catch (error: any) {
+      // Erros de validação conhecidos
       if (
         error instanceof Error &&
-        (error.message === "Checklist template not found" ||
+        (error.message === "accountId is required (should come from authentication token)" ||
+          error.message === "contractId is required (should come from authentication token)" ||
+          error.message === "accountId is required" ||
+          error.message === "Checklist template not found" ||
+          error.message === "Invalid accountId" ||
           error.message === "SHIFT_START checklists must be linked to a serviceBasketId" ||
+          error.message === "Invalid serviceBasketId or serviceBasket does not belong to contract" ||
           error.message.includes("checklists must be linked to an orderId") ||
+          error.message === "Invalid orderId or order does not belong to contract" ||
           error.message === "Missing required field responses" ||
-          error.message === "Invalid field response: field does not belong to this template")
+          error.message === "Invalid field response: field does not belong to this template" ||
+          error.message === "Checklist response already exists or violates unique constraint" ||
+          error.message === "Foreign key constraint violation - invalid reference ID")
       ) {
         return badRequest(error);
       }
+      
+      // Tratar erros do Prisma
+      if (error?.code === "P2002") {
+        return badRequest(new Error("Checklist response already exists or violates unique constraint"));
+      }
+      if (error?.code === "P2003") {
+        return badRequest(new Error("Invalid reference ID - one of the provided IDs does not exist"));
+      }
+      
+      // Log detalhado apenas em caso de erro inesperado
+      console.error("Unexpected error creating checklist response:", error);
+      if (error instanceof Error) {
+        console.error("Error message:", error.message);
+      }
+
       return serverError(error as Error);
     }
   }

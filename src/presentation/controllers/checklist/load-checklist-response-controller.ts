@@ -11,15 +11,16 @@ export class LoadChecklistResponseController implements Controller {
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      const { id, userContractId } = httpRequest.params;
+      const { id, userContractId, root } = httpRequest.params;
 
       if (!id) {
         return badRequest(new Error("id is required"));
       }
 
+      // Root users: can access any checklist response (no contractId filter)
       const checklistResponse = await this.loadChecklistResponse.load(
         id,
-        userContractId
+        root === "true" ? undefined : userContractId
       );
 
       if (!checklistResponse) {

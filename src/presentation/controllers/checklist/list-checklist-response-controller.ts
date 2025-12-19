@@ -14,7 +14,7 @@ export class ListChecklistResponseController implements Controller {
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      const { userContractId } = httpRequest.params;
+      const { userContractId, root } = httpRequest.params;
       const {
         checklistTemplateId,
         accountId,
@@ -24,8 +24,9 @@ export class ListChecklistResponseController implements Controller {
         endDate,
       } = httpRequest.body || {};
 
+      // Root users: can access all checklist responses (no contractId filter)
       const filters: ListChecklistResponseFilters = {
-        contractId: userContractId,
+        contractId: root === "true" ? undefined : userContractId,
       };
 
       if (checklistTemplateId) filters.checklistTemplateId = checklistTemplateId;

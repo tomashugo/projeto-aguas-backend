@@ -1,7 +1,7 @@
 import { type ChecklistTemplateModel } from "../models/checklist";
 
 export interface ListChecklistTemplateFilters {
-  contractId: string;
+  contractId?: string;
   triggerMoment?: string;
 }
 

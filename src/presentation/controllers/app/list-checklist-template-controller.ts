@@ -11,8 +11,7 @@ export class AppListChecklistTemplateController implements Controller {
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      const { userContractId } = httpRequest.params;
-      const { triggerMoment } = httpRequest.body || {};
+      const { userContractId, triggerMoment } = httpRequest.params;
 
       if (!triggerMoment) {
         return badRequest(new Error("triggerMoment is required"));

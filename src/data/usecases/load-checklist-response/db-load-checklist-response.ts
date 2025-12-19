@@ -7,7 +7,7 @@ export class DbLoadChecklistResponse implements LoadChecklistResponse {
     private readonly loadChecklistResponseRepository: LoadChecklistResponseRepository
   ) {}
 
-  async load(id: string, contractId: string): Promise<ChecklistResponseModel | null> {
+  async load(id: string, contractId?: string): Promise<ChecklistResponseModel | null> {
     return await this.loadChecklistResponseRepository.loadResponse(id, contractId);
   }
 }

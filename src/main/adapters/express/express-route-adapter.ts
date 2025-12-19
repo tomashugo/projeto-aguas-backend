@@ -32,14 +32,16 @@ export const adaptRoute = (controller: Controller) => {
 
     // Merge query params first, then middleware params
     // This ensures query params take precedence over middleware params
-    // For accountId specifically: if it's in query string, use that; otherwise don't include middleware accountId
     const mergedParams = { ...params, ...req.query };
-    // If accountId is in query string, it should be used; otherwise, don't include middleware accountId
-    // This prevents middleware accountId from being used as a filter when not explicitly requested
+    
+    // For accountId: preserve it from middleware if route starts with /app/ (operational routes need it)
+    // For other routes: only include accountId if it's explicitly in query string (prevents auto-filtering)
     if (!req.query.accountId && params.accountId) {
-      // Remove accountId from middleware params if not in query string
-      // This prevents automatic filtering by authenticated user's accountId
-      delete mergedParams.accountId;
+      // If route starts with /app/, keep accountId from middleware (needed for creating records)
+      // Otherwise, remove it to prevent automatic filtering
+      if (!req.path?.startsWith("/app/")) {
+        delete mergedParams.accountId;
+      }
     }
 
     const httpRequest: HttpRequest = {
