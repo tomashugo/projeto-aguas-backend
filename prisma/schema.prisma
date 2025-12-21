@@ -134,20 +134,22 @@ model Team {
 }
 
 model ServiceType {
-  id                 String     @id @default(uuid())
-  name               String
-  estimatedTimeMin   Int?
-  estimatedCost      Decimal?   @db.Decimal(12, 2)
-  estimatedMaterial  String?
-  contractId         String
-  skillId            String?
-  createdAt          DateTime   @default(now())
-  updatedAt          DateTime   @updatedAt
-  priority           Int        @default(0)
-  orders             Order[]
-  contract           Contract   @relation(fields: [contractId], references: [id])
-  skill              Skill?     @relation(fields: [skillId], references: [id])
-  suggestedMaterials Material[]
+  id                     String     @id @default(uuid())
+  name                   String
+  estimatedTimeMin       Int?
+  estimatedCost          Decimal?   @db.Decimal(12, 2)
+  estimatedMaterial      String?
+  estimatedReturnSuccess Decimal?   @db.Decimal(12, 2)
+  estimatedReturnFailure Decimal?   @db.Decimal(12, 2)
+  contractId             String
+  skillId                String?
+  createdAt              DateTime   @default(now())
+  updatedAt              DateTime   @updatedAt
+  priority               Int        @default(0)
+  orders                 Order[]
+  contract               Contract   @relation(fields: [contractId], references: [id])
+  skill                  Skill?     @relation(fields: [skillId], references: [id])
+  suggestedMaterials     Material[]
 
   @@index([contractId])
   @@index([skillId])

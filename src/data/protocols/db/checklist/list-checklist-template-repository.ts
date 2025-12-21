@@ -5,3 +5,4 @@ export interface ListChecklistTemplateRepository {
   list(filters: ListChecklistTemplateFilters): Promise<ChecklistTemplateModel[]>;
 }
 
+

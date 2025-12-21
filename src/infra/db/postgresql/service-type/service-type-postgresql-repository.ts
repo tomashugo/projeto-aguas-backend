@@ -45,6 +45,8 @@ export class ServiceTypePostgresqlRepository
         estimatedTimeMin: serviceType.estimatedTimeMin ?? null,
         estimatedCost: serviceType.estimatedCost ?? null,
         estimatedMaterial: serviceType.estimatedMaterial ?? null,
+        estimatedReturnSuccess: serviceType.estimatedReturnSuccess ?? null,
+        estimatedReturnFailure: serviceType.estimatedReturnFailure ?? null,
         priority: serviceType.priority ?? 0,
         contractId: serviceType.contractId,
         skillId: serviceType.skillId ?? null,
@@ -54,6 +56,12 @@ export class ServiceTypePostgresqlRepository
     return {
       ...result,
       estimatedCost: result.estimatedCost ? Number(result.estimatedCost) : null,
+      estimatedReturnSuccess: result.estimatedReturnSuccess
+        ? Number(result.estimatedReturnSuccess)
+        : null,
+      estimatedReturnFailure: result.estimatedReturnFailure
+        ? Number(result.estimatedReturnFailure)
+        : null,
     };
   }
 
@@ -70,6 +78,12 @@ export class ServiceTypePostgresqlRepository
     return result.map((item) => ({
       ...item,
       estimatedCost: item.estimatedCost ? Number(item.estimatedCost) : null,
+      estimatedReturnSuccess: item.estimatedReturnSuccess
+        ? Number(item.estimatedReturnSuccess)
+        : null,
+      estimatedReturnFailure: item.estimatedReturnFailure
+        ? Number(item.estimatedReturnFailure)
+        : null,
     }));
   }
 
@@ -87,6 +101,12 @@ export class ServiceTypePostgresqlRepository
     return {
       ...result,
       estimatedCost: result.estimatedCost ? Number(result.estimatedCost) : null,
+      estimatedReturnSuccess: result.estimatedReturnSuccess
+        ? Number(result.estimatedReturnSuccess)
+        : null,
+      estimatedReturnFailure: result.estimatedReturnFailure
+        ? Number(result.estimatedReturnFailure)
+        : null,
     };
   }
 
@@ -110,6 +130,12 @@ export class ServiceTypePostgresqlRepository
     return {
       ...result,
       estimatedCost: result.estimatedCost ? Number(result.estimatedCost) : null,
+      estimatedReturnSuccess: result.estimatedReturnSuccess
+        ? Number(result.estimatedReturnSuccess)
+        : null,
+      estimatedReturnFailure: result.estimatedReturnFailure
+        ? Number(result.estimatedReturnFailure)
+        : null,
     };
   }
 
@@ -158,6 +184,12 @@ export class ServiceTypePostgresqlRepository
     return {
       ...result,
       estimatedCost: result.estimatedCost ? Number(result.estimatedCost) : null,
+      estimatedReturnSuccess: result.estimatedReturnSuccess
+        ? Number(result.estimatedReturnSuccess)
+        : null,
+      estimatedReturnFailure: result.estimatedReturnFailure
+        ? Number(result.estimatedReturnFailure)
+        : null,
     };
   }
 }

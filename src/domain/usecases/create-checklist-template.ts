@@ -19,3 +19,4 @@ export interface CreateChecklistTemplate {
   create(data: CreateChecklistTemplateInput): Promise<ChecklistTemplateModel>;
 }
 
+

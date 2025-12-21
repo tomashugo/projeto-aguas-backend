@@ -5,3 +5,4 @@ export interface CreateChecklistTemplateRepository {
   create(data: CreateChecklistTemplateInput): Promise<ChecklistTemplateModel>;
 }
 
+
