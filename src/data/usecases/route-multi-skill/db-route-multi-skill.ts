@@ -19,13 +19,19 @@ export class DbRouteMultiSkill implements RouteMultiSkill {
   async route(model: RouteMultiSkillModel): Promise<SimplifiedRouteResponse> {
     const { contractId } = model;
 
-    // 1. Fetch teams
+    // 1. Fetch contract with bases
+    const contract = await prisma.contract.findUnique({
+      where: { id: contractId },
+      include: { bases: true },
+    });
+
+    // 2. Fetch teams
     const teams = await this.listTeamRepository.list(contractId);
 
-    // 2. Fetch service types
+    // 3. Fetch service types
     const serviceTypes = await this.listServiceTypeRepository.list(contractId);
 
-    // 3. Fetch open orders with required data
+    // 4. Fetch open orders with required data
     const orders = await prisma.order.findMany({
       where: {
         contractId,
@@ -41,7 +47,7 @@ export class DbRouteMultiSkill implements RouteMultiSkill {
       },
     });
 
-    // 4. Filter valid data
+    // 5. Filter valid data
     const validTeams = teams.filter((team) => team.skillId !== null);
 
     const validOrders = orders.filter((order) => {
@@ -61,7 +67,44 @@ export class DbRouteMultiSkill implements RouteMultiSkill {
       throw new Error("No valid orders found for this contract");
     }
 
-    // 5. Create ID mappings
+    // 6. Determine base coordinates (fallback to hardcoded if no bases)
+    const defaultCoordinates: [number, number] = [-43.2839889, -22.8384917];
+    let startCoordinates: [number, number] = defaultCoordinates;
+    let endCoordinates: [number, number] = defaultCoordinates;
+
+    if (contract?.bases && contract.bases.length > 0) {
+      // Use first base for start and end
+      const firstBase = contract.bases[0];
+      if (
+        firstBase.latitude !== null &&
+        firstBase.longitude !== null
+      ) {
+        startCoordinates = [
+          firstBase.longitude,
+          firstBase.latitude,
+        ] as [number, number];
+        endCoordinates = [
+          firstBase.longitude,
+          firstBase.latitude,
+        ] as [number, number];
+
+        // If there are multiple bases, use the last one for end
+        if (contract.bases.length > 1) {
+          const lastBase = contract.bases[contract.bases.length - 1];
+          if (
+            lastBase.latitude !== null &&
+            lastBase.longitude !== null
+          ) {
+            endCoordinates = [
+              lastBase.longitude,
+              lastBase.latitude,
+            ] as [number, number];
+          }
+        }
+      }
+    }
+
+    // 7. Create ID mappings
     const teamIdToVehicleId = new Map<string, number>();
     const vehicleIdToTeamId = new Map<number, string>();
     validTeams.forEach((team, index) => {
@@ -86,11 +129,11 @@ export class DbRouteMultiSkill implements RouteMultiSkill {
       }
     });
 
-    // 6. Build VROOM input
+    // 8. Build VROOM input
     const vehicles = validTeams.map((team) => ({
       id: teamIdToVehicleId.get(team.id)!,
-      start: [-43.2839889, -22.8384917] as [number, number],
-      end: [-43.2839889, -22.8384917] as [number, number],
+      start: startCoordinates,
+      end: endCoordinates,
       capacity: [12],
       skills: team.skillId ? [skillIdToInt.get(team.skillId) || 0] : [],
     }));
@@ -131,7 +174,7 @@ export class DbRouteMultiSkill implements RouteMultiSkill {
     console.log(`   - Coordenadas de jobs: ${jobCoordinates}`);
     console.log(`   - Total de coordenadas: ${totalCoordinates}`);
 
-    // 7. Call VROOM API
+    // 9. Call VROOM API
     let vroomResponse;
     try {
       const response = await axios.post(
@@ -155,7 +198,7 @@ export class DbRouteMultiSkill implements RouteMultiSkill {
       throw error;
     }
 
-    // 8. Transform response - map IDs back to real IDs
+    // 10. Transform response - map IDs back to real IDs
     const transformedRoutes = vroomResponse.routes.map((route: any) => {
       const realTeamId = vehicleIdToTeamId.get(route.vehicle);
 

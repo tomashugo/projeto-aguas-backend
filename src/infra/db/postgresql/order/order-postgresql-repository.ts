@@ -81,7 +81,11 @@ export class OrderPostgresqlRepository
         statusId: order.statusId ?? null,
       },
       include: {
-        contract: true,
+        contract: {
+          include: {
+            bases: true,
+          },
+        },
         consumerUnit: {
           include: {
             partner: true,
@@ -99,7 +103,11 @@ export class OrderPostgresqlRepository
     return (await prisma.order.findMany({
       where: whereClause,
       include: {
-        contract: true,
+        contract: {
+          include: {
+            bases: true,
+          },
+        },
         consumerUnit: {
           include: {
             partner: true,
@@ -119,7 +127,11 @@ export class OrderPostgresqlRepository
       skip: skip,
       take: 20, // Limite padrão do sistema
       include: {
-        contract: true,
+        contract: {
+          include: {
+            bases: true,
+          },
+        },
         consumerUnit: {
           include: {
             partner: true,
@@ -141,7 +153,11 @@ export class OrderPostgresqlRepository
     return (await prisma.order.findUnique({
       where: { id },
       include: {
-        contract: true,
+        contract: {
+          include: {
+            bases: true,
+          },
+        },
         consumerUnit: {
           include: {
             partner: true,
@@ -163,7 +179,11 @@ export class OrderPostgresqlRepository
         contractId,
       },
       include: {
-        contract: true,
+        contract: {
+          include: {
+            bases: true,
+          },
+        },
         consumerUnit: {
           include: {
             partner: true,
@@ -237,7 +257,11 @@ export class OrderPostgresqlRepository
       where: { id },
       data: filteredData,
       include: {
-        contract: true,
+        contract: {
+          include: {
+            bases: true,
+          },
+        },
         consumerUnit: {
           include: {
             partner: true,
@@ -273,7 +297,11 @@ export class OrderPostgresqlRepository
       },
       take: limit,
       include: {
-        contract: true,
+        contract: {
+          include: {
+            bases: true,
+          },
+        },
         consumerUnit: {
           include: {
             partner: true,
@@ -366,7 +394,11 @@ export class OrderPostgresqlRepository
         where: { id: orderData.id },
         data: updateData,
         include: {
-          contract: true,
+          contract: {
+          include: {
+            bases: true,
+          },
+        },
           consumerUnit: {
             include: {
               partner: true,
@@ -444,7 +476,11 @@ export class OrderPostgresqlRepository
       where: { id: orderData.id },
       data: updateData,
       include: {
-        contract: true,
+        contract: {
+          include: {
+            bases: true,
+          },
+        },
         consumerUnit: {
           include: {
             partner: true,

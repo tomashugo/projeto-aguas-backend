@@ -170,6 +170,10 @@ describe("ChecklistPostgresqlRepository - edit", () => {
             ],
           }),
         },
+        checklistTemplateField: {
+          deleteMany: jest.fn().mockResolvedValue({ count: 2 }),
+          createMany: jest.fn().mockResolvedValue({ count: 2 }),
+        },
       };
 
       mockTransaction.mockImplementation(async (callback) => {

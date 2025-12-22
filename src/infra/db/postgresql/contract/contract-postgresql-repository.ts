@@ -45,6 +45,7 @@ export class ContractPostgresqlRepository
             name: true,
           },
         },
+        bases: true,
       },
     });
   }
@@ -84,6 +85,7 @@ export class ContractPostgresqlRepository
             name: true,
           },
         },
+        bases: true,
       },
     });
   }

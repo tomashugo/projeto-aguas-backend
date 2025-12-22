@@ -41,7 +41,11 @@ export class ServiceBasketPostgresqlRepository
       include: {
         orders: {
           include: {
-            contract: true,
+            contract: {
+              include: {
+                bases: true,
+              },
+            },
             consumerUnit: {
               include: {
                 partner: true,
@@ -80,7 +84,11 @@ export class ServiceBasketPostgresqlRepository
       include: {
         orders: {
           include: {
-            contract: true,
+            contract: {
+              include: {
+                bases: true,
+              },
+            },
             consumerUnit: {
               include: {
                 partner: true,
@@ -107,7 +115,11 @@ export class ServiceBasketPostgresqlRepository
       include: {
         orders: {
           include: {
-            contract: true,
+            contract: {
+              include: {
+                bases: true,
+              },
+            },
             consumerUnit: {
               include: {
                 partner: true,
@@ -130,7 +142,11 @@ export class ServiceBasketPostgresqlRepository
       include: {
         orders: {
           include: {
-            contract: true,
+            contract: {
+              include: {
+                bases: true,
+              },
+            },
             consumerUnit: {
               include: {
                 partner: true,
@@ -170,7 +186,11 @@ export class ServiceBasketPostgresqlRepository
       include: {
         orders: {
           include: {
-            contract: true,
+            contract: {
+              include: {
+                bases: true,
+              },
+            },
             consumerUnit: {
               include: {
                 partner: true,
@@ -249,7 +269,11 @@ export class ServiceBasketPostgresqlRepository
       include: {
         orders: {
           include: {
-            contract: true,
+            contract: {
+              include: {
+                bases: true,
+              },
+            },
             consumerUnit: {
               include: {
                 partner: true,
