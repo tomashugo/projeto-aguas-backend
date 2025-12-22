@@ -11,10 +11,16 @@ export class ListBaseController implements Controller {
 
   async handle(httpRequest: HttpRequest): Promise<HttpResponse> {
     try {
-      const contractId = httpRequest.query?.contractId as string | undefined;
-      // Tratar string vazia como undefined
-      const filteredContractId = contractId && contractId.trim() !== "" ? contractId : undefined;
-      const bases = await this.listBase.list(filteredContractId);
+      const contractId = httpRequest.params?.contractId as string | undefined;
+      
+      if (!contractId || contractId.trim() === "") {
+        return {
+          statusCode: 400,
+          body: { error: "contractId is required" },
+        };
+      }
+
+      const bases = await this.listBase.list(contractId.trim());
       return ok({ bases });
     } catch (error) {
       console.error("Error in ListBaseController:", error);

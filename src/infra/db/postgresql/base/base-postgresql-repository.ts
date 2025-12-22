@@ -42,17 +42,14 @@ export class BasePostgresqlRepository
     });
   }
 
-  async list(contractId?: string): Promise<BaseModel[]> {
-    const whereClause = contractId ? { contractId } : {};
-    console.log("BasePostgresqlRepository.list - contractId:", contractId, "whereClause:", whereClause);
+  async list(contractId: string): Promise<BaseModel[]> {
     try {
       const result = await prisma.base.findMany({
-        where: whereClause,
+        where: { contractId },
         orderBy: {
           createdAt: "desc",
         },
       });
-      console.log("BasePostgresqlRepository.list - result count:", result.length);
       return result;
     } catch (error) {
       console.error("BasePostgresqlRepository.list - error:", error);
