@@ -10,4 +10,5 @@ export default {
   fullPath: process.env.FULL_PATH ?? "/home/tomas/dev/backend-aguas",
   vroomApiUrl: process.env.VROOM_API_URL ?? "http://localhost:3000",
   vroomApiKey: process.env.VROOM_API_KEY ?? "",
+  geocodingApiKey: process.env.GEOCODING_API_KEY ?? "",
 };
